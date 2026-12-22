@@ -6,140 +6,252 @@
   <title>代数破盾：因式分解卡牌原型</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #131b31;
-      --panel-light: #1b2644;
+      --bg: #080c18;
+      --bg-deep: #050811;
+      --panel: rgba(15, 22, 42, 0.88);
+      --panel-solid: #11182f;
+      --panel-light: #192444;
       --border: #2a3a66;
       --text: #e6eefc;
       --muted: #8fa3cc;
       --accent: #38bdf8;
       --gold: #fbbf24;
+      --gold-deep: #b45309;
       --danger: #f43f5e;
       --success: #34d399;
       --purple: #a78bfa;
     }
 
-    * { box-sizing: border-box; user-select: none; }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
       font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at 50% 0%, #162244 0%, var(--bg) 70%);
+      background:
+        radial-gradient(ellipse at 50% -10%, #1d2c59 0%, rgba(11, 16, 32, 0.96) 52%, var(--bg-deep) 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px;
+      padding: 10px 14px 16px;
+      overflow-x: hidden;
     }
 
     .game-shell {
       width: 100%;
-      max-width: 980px;
+      max-width: 1120px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      position: relative;
     }
 
-    /* 顶部状态栏 */
+    /* =========================================================
+       顶部精简奥术 HUD
+    ========================================================= */
     .hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(19, 28, 54, 0.9), rgba(10, 15, 30, 0.82));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 7px 12px;
       flex-wrap: wrap;
       gap: 8px;
+      z-index: 30;
     }
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
     .badge {
-      background: var(--panel-light);
+      background: rgba(25, 36, 68, 0.85);
       border: 1px solid var(--border);
-      padding: 4px 11px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       white-space: nowrap;
+      letter-spacing: 0.2px;
     }
-    .badge.plan-tag {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(244, 63, 94, 0.2));
-      border-color: rgba(251, 191, 36, 0.55);
-      color: #fde68a;
+    .badge.wave {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.1);
     }
-    .badge.energy { color: var(--gold); border-color: rgba(251, 191, 36, 0.4); }
-    .badge.wave { color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
-    .badge.stats { color: var(--purple); border-color: rgba(167, 139, 250, 0.35); font-size: 12px; }
+    .badge.stats {
+      color: #ddd6fe;
+      border-color: rgba(167, 139, 250, 0.35);
+      background: rgba(167, 139, 250, 0.1);
+    }
 
     .wave-select {
-      background: var(--panel-light);
+      background: rgba(25, 36, 68, 0.9);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 4px 8px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      outline: none;
     }
+    .wave-select:hover { border-color: var(--accent); }
 
     .toggle-btn {
-      background: var(--panel-light);
+      background: rgba(25, 36, 68, 0.85);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
+    .toggle-btn:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.5); }
     .toggle-btn.active {
       color: var(--gold);
-      border-color: rgba(251, 191, 36, 0.55);
-      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.58);
+      background: rgba(251, 191, 36, 0.12);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.16);
+    }
+    .btn-scroll.active {
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.15);
     }
 
-    /* 战场区域 */
-    .arena {
-      background:
-        radial-gradient(ellipse at 22% 45%, rgba(56, 189, 248, 0.12) 0%, transparent 48%),
-        radial-gradient(ellipse at 78% 45%, rgba(244, 63, 94, 0.13) 0%, transparent 48%),
-        linear-gradient(180deg, #101932 0%, #0b1020 68%, #090e1c 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px 18px;
+    /* 可折叠战报卷轴抽屉（默认隐藏） */
+    .scroll-drawer {
+      display: none;
       position: relative;
+      background: linear-gradient(180deg, rgba(20, 29, 54, 0.96), rgba(11, 16, 32, 0.96));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      flex-direction: column;
+      gap: 6px;
+      z-index: 25;
+      animation: drawerDrop 0.2s ease;
+    }
+    .scroll-drawer.open { display: flex; }
+    .scroll-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #fde68a;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .scroll-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .history-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      font-size: 14px;
+      color: #dbeafe;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+    .history-eq { color: var(--gold); font-weight: 700; }
+    .history-step {
+      background: rgba(27, 38, 68, 0.8);
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+    .history-step.cancelled {
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #ede9fe;
+    }
+
+    /* =========================================================
+       一体化三栏战斗舞台（左：玩家 · 中：符文结界祭坛 · 右：怪物）
+    ========================================================= */
+    .arena {
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid rgba(71, 98, 168, 0.42);
+      background:
+        radial-gradient(ellipse at 16% 52%, rgba(56, 189, 248, 0.16) 0%, transparent 44%),
+        radial-gradient(ellipse at 84% 52%, rgba(244, 63, 94, 0.17) 0%, transparent 44%),
+        radial-gradient(ellipse at 50% 48%, rgba(167, 139, 250, 0.11) 0%, transparent 46%),
+        linear-gradient(180deg, #101933 0%, #0a0f22 66%, #070b17 100%);
+      box-shadow:
+        inset 0 0 60px rgba(0, 0, 0, 0.55),
+        0 14px 40px rgba(0, 0, 0, 0.48);
+      padding: 16px 18px 46px;
+      min-height: 360px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 14px;
+      justify-content: center;
       overflow: hidden;
     }
-
-    /* 杀戮尖塔式左右对峙舞台 */
-    .battle-stage {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: end;
-      gap: 12px;
-      padding: 8px 12px 4px;
-      position: relative;
-      min-height: 238px;
-    }
-    .battle-stage::after {
+    /* 地面透视能量线 */
+    .arena::before {
       content: "";
       position: absolute;
-      left: 6%;
-      right: 6%;
-      bottom: 24px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.28), rgba(251, 191, 36, 0.35), rgba(244, 63, 94, 0.28), transparent);
+      inset: auto 0 0 0;
+      height: 112px;
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(18, 28, 56, 0.48) 100%);
+      border-top: 1px solid rgba(56, 189, 248, 0.12);
       pointer-events: none;
+    }
+    .arena::after {
+      content: "";
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 62px;
+      height: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(56, 189, 248, 0.35),
+        rgba(251, 191, 36, 0.32),
+        rgba(244, 63, 94, 0.35),
+        transparent
+      );
+      pointer-events: none;
+    }
+
+    /* 背景微弱星尘光点 */
+    .arena-ambient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 14% 24%, rgba(125, 211, 252, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 32% 18%, rgba(251, 191, 36, 0.4), transparent),
+        radial-gradient(2px 2px at 68% 16%, rgba(196, 181, 253, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 88% 28%, rgba(253, 164, 175, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 52% 12%, rgba(255, 255, 255, 0.35), transparent);
+    }
+
+    .battle-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(185px, 230px) minmax(260px, 1fr) minmax(185px, 230px);
+      align-items: center;
+      gap: 14px;
     }
 
     .combatant {
@@ -148,40 +260,52 @@
       align-items: center;
       gap: 6px;
       position: relative;
-      z-index: 2;
     }
-
     .combatant-top {
       min-height: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .intent-pill {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       color: #fecdd3;
-      background: rgba(244, 63, 94, 0.18);
-      border: 1px solid rgba(244, 63, 94, 0.5);
-      padding: 3px 11px;
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      padding: 3px 12px;
       border-radius: 999px;
-      box-shadow: 0 0 12px rgba(244, 63, 94, 0.2);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.25);
       animation: intentBob 2.2s ease-in-out infinite;
     }
     .intent-pill.stunned {
       color: #fde68a;
-      background: rgba(251, 191, 36, 0.18);
-      border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(251, 191, 36, 0.6);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.25);
+    }
+
+    .player-aura-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 2px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .player-aura-pill.exhausted {
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(148, 163, 184, 0.1);
     }
 
     .sprite-stage {
       position: relative;
-      width: 196px;
-      height: 186px;
+      width: 210px;
+      height: 205px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -189,33 +313,32 @@
     .sprite-shadow {
       position: absolute;
       bottom: 4px;
-      width: 128px;
-      height: 20px;
+      width: 142px;
+      height: 22px;
       border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.65) 0%, transparent 72%);
+      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72) 0%, transparent 72%);
       z-index: 0;
     }
     .sprite-img {
       position: relative;
       z-index: 2;
-      max-width: 188px;
-      max-height: 180px;
+      max-width: 202px;
+      max-height: 196px;
       object-fit: contain;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
-      transition: filter 0.25s ease, opacity 0.4s ease, transform 0.25s ease;
       transform-origin: bottom center;
+      transition: filter 0.25s ease, opacity 0.4s ease, transform 0.25s ease;
     }
     .player-sprite {
       animation: idleBreath 3.2s ease-in-out infinite;
-      filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.28));
+      filter: drop-shadow(0 8px 20px rgba(56, 189, 248, 0.3));
     }
     .monster-sprite {
       animation: idleFloat 3.4s ease-in-out infinite;
-      filter: drop-shadow(0 6px 18px var(--monster-glow, rgba(244, 63, 94, 0.3)));
+      filter: drop-shadow(0 8px 22px var(--monster-glow, rgba(244, 63, 94, 0.35)));
     }
     .monster-sprite.stunned {
       animation: stunWobble 1.6s ease-in-out infinite;
-      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.55)) saturate(0.85);
+      filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.6)) saturate(0.85);
     }
     .monster-sprite.defeated {
       animation: none;
@@ -224,105 +347,74 @@
       transform: scale(0.88) translateY(10px);
     }
 
-    /* 攻击 / 受击演出 */
-    .sprite-stage.lunge-right .sprite-img {
-      animation: lungeRight 0.36s cubic-bezier(0.2, 0.9, 0.3, 1);
-    }
-    .sprite-stage.lunge-left .sprite-img {
-      animation: lungeLeft 0.36s cubic-bezier(0.2, 0.9, 0.3, 1);
-    }
-    .sprite-stage.hit-flash .sprite-img {
-      animation: hitFlash 0.42s ease;
-    }
-    .sprite-stage.hurt-shake .sprite-img {
-      animation: hurtShake 0.4s ease;
-    }
+    .sprite-stage.lunge-right .sprite-img { animation: lungeRight 0.36s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .sprite-stage.lunge-left .sprite-img { animation: lungeLeft 0.36s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .sprite-stage.hit-flash .sprite-img { animation: hitFlash 0.44s ease; }
+    .sprite-stage.hurt-shake .sprite-img { animation: hurtShake 0.42s ease; }
 
-    /* 眩晕星星 */
     .stun-stars {
       position: absolute;
       top: 4px;
       left: 50%;
       transform: translateX(-50%);
       display: none;
-      gap: 6px;
+      gap: 7px;
       font-size: 16px;
       color: var(--gold);
-      text-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
       z-index: 4;
       pointer-events: none;
     }
-    .stun-stars.show {
-      display: flex;
-      animation: starOrbit 1.4s ease-in-out infinite;
-    }
+    .stun-stars.show { display: flex; animation: starOrbit 1.4s ease-in-out infinite; }
 
-    /* 中央对峙标记 */
-    .stage-center {
+    .combatant-footer {
+      width: 100%;
+      max-width: 215px;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .combatant-name-row {
+      display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding-bottom: 58px;
-      z-index: 2;
-    }
-    .vs-crest {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(251, 191, 36, 0.45);
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.16), rgba(19, 27, 49, 0.9));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 14px;
-      color: var(--gold);
-      letter-spacing: 1px;
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.16);
-    }
-    .monster-tier {
-      font-size: 11px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(167, 139, 250, 0.16);
-      border: 1px solid rgba(167, 139, 250, 0.45);
-      color: #ddd6fe;
-      white-space: nowrap;
-    }
-
-    /* 角色底部名称与血条 */
-    .combatant-footer {
-      width: 100%;
-      max-width: 240px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
+      flex-wrap: wrap;
     }
     .combatant-name {
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #f1f5f9;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+    .monster-tier {
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.48);
+      color: #ddd6fe;
       font-weight: 700;
-      color: #fff;
-      text-align: center;
     }
     .hp-bar-wrap {
       width: 100%;
-      height: 17px;
-      background: #0d1326;
-      border: 1px solid var(--border);
+      height: 16px;
+      background: rgba(6, 10, 22, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 999px;
       overflow: hidden;
       position: relative;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
     }
     .hp-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #e11d48, #fb7185);
+      background: linear-gradient(90deg, #be123c, #fb7185);
       transition: width 0.35s ease;
     }
     .hp-bar-fill.player-fill {
-      background: linear-gradient(90deg, #059669, #34d399);
+      background: linear-gradient(90deg, #047857, #34d399);
     }
     .hp-bar-text {
       position: absolute;
@@ -331,321 +423,612 @@
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-shadow: 0 1px 2px #000;
     }
+
+    /* 中央：奥术符文结界祭坛 */
+    .shield-altar {
+      position: relative;
+      min-height: 226px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 12px;
+    }
+    /* 旋转魔法阵底纹 */
+    .altar-sigil {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0.38;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+    .altar-sigil svg {
+      width: 100%;
+      height: 100%;
+      animation: slowSpin 38s linear infinite;
+    }
+    .shield-altar.broken .altar-sigil {
+      opacity: 0.14;
+      filter: hue-rotate(85deg);
+    }
+
+    /* 破盾冲击波环 */
+    .shockwave-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 4px solid var(--gold);
+      box-shadow: 0 0 28px var(--gold), inset 0 0 20px var(--accent);
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .shockwave-ring.burst {
+      animation: shockwaveExpand 0.65s cubic-bezier(0.15, 0.8, 0.25, 1) forwards;
+    }
+
+    .altar-caption {
+      position: relative;
+      z-index: 2;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: rgba(186, 230, 253, 0.72);
+      text-transform: uppercase;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+    }
+    .shield-altar.broken .altar-caption {
+      color: #6ee7b7;
+    }
+
+    .fraction-wrap {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .fraction-bar {
+      width: min(92%, 380px);
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #e0f2fe, #a78bfa, transparent);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+    }
+    .part-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(186, 230, 253, 0.75);
+      background: rgba(12, 20, 42, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .blocks-row {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 58px;
+    }
+    .mul-dot {
+      font-size: 20px;
+      color: rgba(251, 191, 36, 0.85);
+      font-weight: 800;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+    }
+
+    /* 符文石碑（原多项式块升级） */
+    .rune-tablet {
+      position: relative;
+      padding: 13px 20px;
+      border-radius: 14px;
+      font-size: 23px;
+      font-weight: 700;
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      background:
+        linear-gradient(160deg, rgba(30, 48, 92, 0.94) 0%, rgba(13, 21, 44, 0.96) 100%);
+      border: 2px solid rgba(56, 189, 248, 0.75);
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.52),
+        0 0 18px rgba(56, 189, 248, 0.24),
+        inset 0 1px 0 rgba(224, 242, 254, 0.28);
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .rune-tablet.pop-in {
+      animation: popIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+    }
+    .rune-tablet:hover:not(.irreducible) {
+      transform: translateY(-3px) scale(1.03);
+      border-color: #7dd3fc;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.55),
+        0 0 24px rgba(56, 189, 248, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* 四角瞄准锁定准星 */
+    .reticle {
+      display: none;
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-color: var(--gold);
+      border-style: solid;
+      border-width: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 0 5px var(--gold));
+    }
+    .reticle.tl { top: -6px; left: -6px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 4px; }
+    .reticle.tr { top: -6px; right: -6px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 4px; }
+    .reticle.bl { bottom: -6px; left: -6px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 4px; }
+    .reticle.br { bottom: -6px; right: -6px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 4px; }
+
+    .rune-tablet.selected {
+      border-color: var(--gold);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        0 0 26px rgba(251, 191, 36, 0.42),
+        inset 0 0 14px rgba(251, 191, 36, 0.14);
+      transform: translateY(-3px);
+    }
+    .rune-tablet.selected .reticle { display: block; }
+
+    .rune-tablet.aim-target {
+      border-color: #fde047 !important;
+      transform: translateY(-4px) scale(1.09) !important;
+      box-shadow:
+        0 0 0 3px rgba(251, 191, 36, 0.45),
+        0 0 34px rgba(251, 191, 36, 0.78),
+        inset 0 0 16px rgba(253, 224, 71, 0.25) !important;
+    }
+    .rune-tablet.aim-target .reticle { display: block; animation: reticlePulse 0.6s ease-in-out infinite; }
+
+    .rune-tablet.irreducible {
+      border-color: rgba(52, 211, 153, 0.8);
+      background: linear-gradient(160deg, rgba(6, 78, 59, 0.42), rgba(6, 40, 30, 0.65));
+      color: #a7f3d0;
+      cursor: default;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.18);
+      text-shadow: 0 0 8px rgba(52, 211, 153, 0.35);
+    }
+    .rune-tablet.irreducible::after {
+      content: "最简";
+      position: absolute;
+      top: -10px;
+      right: -7px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 10px;
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #032117;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(52, 211, 153, 0.45);
+    }
+    .rune-tablet.shake {
+      animation: shake 0.38s ease;
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 28px rgba(244, 63, 94, 0.75) !important;
+    }
+    .rune-tablet sup { font-size: 0.62em; }
+
+    /* 战场底部悬浮战报提示 */
+    .feedback-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 12;
+      max-width: 92%;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(9, 14, 28, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+    .feedback-toast.ok { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.5); }
+    .feedback-toast.err { color: #fda4af; border-color: rgba(244, 63, 94, 0.6); background: rgba(45, 10, 22, 0.92); }
+    .feedback-toast.info { color: #bae6fd; border-color: rgba(56, 189, 248, 0.35); }
 
     /* 飘字伤害 */
     .floating-text {
       position: absolute;
       font-weight: 900;
-      font-size: 28px;
+      font-size: 32px;
       pointer-events: none;
       z-index: 25;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.95);
       animation: floatUp 0.95s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
     }
-    .floating-text.crit { color: var(--gold); left: 74%; top: 56px; }
-    .floating-text.cancel { color: var(--purple); font-size: 20px; left: 50%; top: 170px; }
-    .floating-text.hurt { color: var(--danger); font-size: 22px; left: 26%; top: 64px; }
+    .floating-text.crit { color: #fde047; left: 82%; top: 58px; }
+    .floating-text.cancel { color: #d8b4fe; font-size: 22px; left: 50%; top: 90px; }
+    .floating-text.hurt { color: #fb7185; font-size: 24px; left: 18%; top: 64px; }
 
-    /* 护盾多项式展示区 */
-    .shield-box {
-      width: 100%;
-      min-height: 112px;
-      background: rgba(56, 189, 248, 0.05);
-      border: 1.5px dashed rgba(56, 189, 248, 0.38);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
-    }
-    .shield-box.broken {
-      border-color: rgba(52, 211, 153, 0.65);
-      background: rgba(52, 211, 153, 0.1);
-      box-shadow: inset 0 0 28px rgba(52, 211, 153, 0.12);
-    }
-    .shield-label {
-      font-size: 12px;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .fraction-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-    }
-    .fraction-bar {
-      width: min(85%, 560px);
-      height: 3px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: 0.85;
-    }
-    .part-tag {
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-right: 4px;
-    }
-
-    .blocks-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 50px;
-    }
-    .mul-dot {
-      font-size: 20px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    /* 多项式胶囊块 */
-    .poly-block {
-      position: relative;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 22px;
-      font-weight: 700;
-      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
-      background: var(--panel-light);
-      border: 2px solid var(--accent);
-      color: #fff;
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.18);
-    }
-    .poly-block.pop-in {
-      animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-    }
-    .poly-block:hover:not(.irreducible) {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
-    }
-    .poly-block.selected {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35), 0 8px 22px rgba(251, 191, 36, 0.25);
-      transform: translateY(-3px);
-    }
-    .poly-block.drag-over {
-      border-color: var(--purple);
-      transform: scale(1.06);
-      box-shadow: 0 0 22px rgba(167, 139, 250, 0.6);
-    }
-    .poly-block.irreducible {
-      border-color: var(--success);
-      background: rgba(52, 211, 153, 0.14);
-      color: #a7f3d0;
-      cursor: default;
-      box-shadow: none;
-    }
-    .poly-block.irreducible::after {
-      content: "最简";
-      position: absolute;
-      top: -9px;
-      right: -6px;
-      font-family: "Segoe UI", sans-serif;
-      font-size: 10px;
-      background: var(--success);
-      color: #06281e;
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-weight: 800;
-    }
-    .poly-block.shake {
-      animation: shake 0.38s ease;
-      border-color: var(--danger) !important;
-      box-shadow: 0 0 18px rgba(244, 63, 94, 0.45) !important;
-    }
-    .poly-block sup { font-size: 0.65em; }
-
-    /* 步骤推导链 */
-    .history-panel {
-      width: 100%;
-      background: rgba(11, 16, 32, 0.55);
-      border: 1px solid rgba(42, 58, 102, 0.7);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-height: 104px;
-      overflow-y: auto;
-    }
-    .history-title { font-size: 11px; color: var(--muted); opacity: 0.85; }
-    .history-chain {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
-      font-size: 14px;
-      color: #cfe0ff;
-    }
-    .history-eq { color: var(--gold); font-weight: 700; }
-    .history-step {
-      background: rgba(27, 38, 68, 0.75);
-      padding: 2px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(56, 189, 248, 0.2);
-    }
-    .history-step.cancelled {
-      border-color: rgba(167, 139, 250, 0.5);
-      color: #e9d5ff;
-    }
-
-    /* 反馈提示条 */
-    .feedback {
-      min-height: 26px;
-      font-size: 14px;
-      font-weight: 600;
-      text-align: center;
-      padding: 4px 12px;
-      border-radius: 8px;
-    }
-    .feedback.ok { color: var(--success); background: rgba(52, 211, 153, 0.08); }
-    .feedback.err { color: #fda4af; background: rgba(244, 63, 94, 0.14); }
-    .feedback.info { color: var(--accent); }
-
-    /* 卡牌手牌区 */
-    .hand-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .hand-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .cards-grid {
+    /* =========================================================
+       底部三段式指挥台（法力球 · 扇形手牌 · 铸铁回合按钮）
+    ========================================================= */
+    .command-deck {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
+      grid-template-columns: 112px 1fr 142px;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 4px;
+      position: relative;
+      z-index: 20;
     }
-    .card {
-      background: linear-gradient(160deg, #1d2a4d 0%, #141d36 100%);
-      border: 1.5px solid #354a80;
-      border-radius: 12px;
-      padding: 12px;
-      cursor: grab;
+
+    /* 左侧：奥术法力球 */
+    .mana-orb-wrap {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 6px;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .card:hover:not(.disabled) {
-      transform: translateY(-4px);
-      border-color: var(--gold);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    .mana-orb {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 34% 28%, #fef08a 0%, #f59e0b 38%, #92400e 78%, #451a03 100%);
+      border: 3px solid #fde68a;
+      box-shadow:
+        0 0 26px rgba(251, 191, 36, 0.55),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.45),
+        inset 0 6px 12px rgba(255, 255, 255, 0.4);
+      transition: filter 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
     }
-    .card:active:not(.disabled) { cursor: grabbing; }
-    .card.disabled { opacity: 0.42; cursor: not-allowed; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .card-name-wrap { display: flex; align-items: center; gap: 6px; }
-    .card-hotkey {
+    .mana-orb::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(251, 191, 36, 0.5);
+      animation: slowSpin 16s linear infinite;
+      pointer-events: none;
+    }
+    .mana-orb.empty {
+      filter: grayscale(0.8) brightness(0.6);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5), inset 0 -8px 18px rgba(0, 0, 0, 0.65);
+    }
+    .mana-orb-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fffbeb;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      line-height: 1;
+    }
+    .mana-orb-sub {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #fef3c7;
+      margin-top: 2px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+    .deck-hint {
       font-size: 11px;
       color: var(--muted);
-      border: 1px solid var(--border);
-      background: rgba(11, 16, 32, 0.7);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* 中央：杀戮尖塔式弧形扇面手牌 */
+    .hand-fan {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 196px;
+      padding-top: 18px;
+      position: relative;
+    }
+    .spell-card {
+      --card-accent: #38bdf8;
+      --card-glow: rgba(56, 189, 248, 0.45);
+      --fan-rot: 0deg;
+      --fan-y: 0px;
+      position: relative;
+      width: 146px;
+      height: 186px;
+      margin: 0 -10px;
+      border-radius: 14px;
+      padding: 9px 9px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: grab;
+      touch-action: none;
+      background:
+        linear-gradient(170deg, #1b284b 0%, #0f172e 58%, #0a1022 100%);
+      border: 2px solid color-mix(in srgb, var(--card-accent) 68%, #ffffff 10%);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.62),
+        0 0 14px color-mix(in srgb, var(--card-glow) 35%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transform: translateY(var(--fan-y)) rotate(var(--fan-rot));
+      transform-origin: bottom center;
+      transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+      z-index: 2;
+    }
+    .spell-card[data-idx="0"] { --fan-rot: -7deg; --fan-y: 14px; z-index: 1; }
+    .spell-card[data-idx="1"] { --fan-rot: -2.4deg; --fan-y: 2px; z-index: 2; }
+    .spell-card[data-idx="2"] { --fan-rot: 2.4deg; --fan-y: 2px; z-index: 3; }
+    .spell-card[data-idx="3"] { --fan-rot: 7deg; --fan-y: 14px; z-index: 2; }
+
+    .spell-card[data-card-id="common"] { --card-accent: #38bdf8; --card-glow: rgba(56, 189, 248, 0.6); }
+    .spell-card[data-card-id="diffSq"] { --card-accent: #a78bfa; --card-glow: rgba(167, 139, 250, 0.62); }
+    .spell-card[data-card-id="perfSq"] { --card-accent: #fbbf24; --card-glow: rgba(251, 191, 36, 0.62); }
+    .spell-card[data-card-id="cross"]  { --card-accent: #f43f5e; --card-glow: rgba(244, 63, 94, 0.62); }
+
+    .spell-card::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--card-accent) 30%, transparent);
+      pointer-events: none;
+    }
+
+    .spell-card:hover:not(.disabled),
+    .spell-card.aiming {
+      transform: translateY(-28px) rotate(0deg) scale(1.08);
+      border-color: var(--card-accent);
+      box-shadow:
+        0 20px 36px rgba(0, 0, 0, 0.72),
+        0 0 28px var(--card-glow),
+        inset 0 0 18px color-mix(in srgb, var(--card-accent) 18%, transparent);
+      z-index: 20 !important;
+    }
+    .spell-card.aiming { cursor: grabbing; }
+    .spell-card.disabled {
+      opacity: 0.42;
+      filter: grayscale(0.55);
+      cursor: not-allowed;
+    }
+
+    .card-cost-gem {
+      position: absolute;
+      top: -9px;
+      left: -8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #d97706 72%, #78350f);
+      border: 2px solid #fef3c7;
+      color: #fffbeb;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), 0 0 10px rgba(251, 191, 36, 0.45);
+      text-shadow: 0 1px 2px #000;
+    }
+    .card-hotkey {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 10px;
+      color: rgba(203, 213, 225, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(6, 10, 22, 0.72);
       padding: 0 5px;
       border-radius: 4px;
       font-family: monospace;
     }
-    .card-name { font-size: 16px; font-weight: 700; color: #fff; }
-    .card-cost {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: var(--gold);
-      color: #1f1600;
-      font-weight: 800;
-      font-size: 13px;
+
+    .card-art {
+      width: 100%;
+      height: 82px;
+      border-radius: 9px;
+      margin-top: 6px;
+      background:
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--card-accent) 30%, transparent), rgba(6, 10, 22, 0.92) 76%);
+      border: 1px solid color-mix(in srgb, var(--card-accent) 38%, transparent);
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+      overflow: hidden;
     }
-    .card-formula {
-      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
-      font-size: 14px;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-      padding: 4px 8px;
-      border-radius: 6px;
+    .card-art svg {
+      width: 66px;
+      height: 66px;
+      filter: drop-shadow(0 0 10px var(--card-glow));
     }
-    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
-    /* 底部操作按钮 */
-    .actions {
+    .card-title-group {
+      text-align: center;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .card-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+    .card-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--card-accent);
+      text-transform: uppercase;
+    }
+
+    .card-formula-ribbon {
+      width: 100%;
+      text-align: center;
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(8, 13, 28, 0.85);
+      border: 1px solid color-mix(in srgb, var(--card-accent) 34%, transparent);
+      border-radius: 6px;
+      padding: 4px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 右侧：铸铁符文回合按钮 */
+    .turn-action-wrap {
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
     button {
       border: none;
       border-radius: 10px;
-      padding: 9px 16px;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
-      transition: filter 0.15s, transform 0.1s, opacity 0.15s;
+      transition: filter 0.15s, transform 0.12s, box-shadow 0.2s, opacity 0.15s;
     }
-    button:hover:not(:disabled) { filter: brightness(1.1); }
-    button:active:not(:disabled) { transform: scale(0.97); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-end { background: var(--gold); color: #1f1600; }
-    .btn-next { background: var(--success); color: #052e16; }
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-forged {
+      width: 132px;
+      padding: 13px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      color: #fef3c7;
+      background: linear-gradient(180deg, #92400e 0%, #451a03 100%);
+      border: 2px solid #f59e0b;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(254, 243, 199, 0.45);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+    .btn-forged.pulse {
+      animation: forgedPulse 1.4s ease-in-out infinite;
+    }
+    .btn-forged.victory {
+      color: #022c22;
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 55%, #047857 100%);
+      border-color: #a7f3d0;
+      text-shadow: none;
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      animation: forgedPulseGreen 1.3s ease-in-out infinite;
+    }
+
     .btn-reset {
-      background: var(--panel-light);
+      background: rgba(25, 36, 68, 0.9);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      font-size: 13px;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
     }
     .btn-danger-ghost {
       background: transparent;
       color: #fda4af;
       border: 1px solid rgba(244, 63, 94, 0.35);
-      padding: 6px 12px;
-      font-size: 13px;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
     }
     .btn-danger-ghost.confirming {
-      background: rgba(244, 63, 94, 0.22);
+      background: rgba(244, 63, 94, 0.25);
       border-color: var(--danger);
       color: #fff;
     }
+    .btn-next {
+      background: linear-gradient(180deg, #34d399, #059669);
+      color: #042f2e;
+      padding: 10px 18px;
+      font-size: 14px;
+    }
 
-    /* 弹窗 */
+    .kbd-tip {
+      font-size: 11px;
+      color: rgba(143, 163, 204, 0.72);
+      text-align: center;
+      margin-top: -2px;
+    }
+
+    /* =========================================================
+       全屏 SVG 特效层（贝塞尔瞄准箭 & 法术光束）
+    ========================================================= */
+    #vfxLayer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+      overflow: visible;
+    }
+    #aimPath {
+      fill: none;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 12 9;
+      animation: dashFlow 0.45s linear infinite;
+    }
+    .beam-line {
+      fill: none;
+      stroke-linecap: round;
+      animation: beamFade 0.42s ease-out forwards;
+    }
+    .beam-impact {
+      fill: none;
+      stroke-width: 3;
+      animation: impactRing 0.45s ease-out forwards;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* =========================================================
+       弹窗（奖励 / 挑战模式 / 结算）
+    ========================================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 10, 22, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(4, 7, 16, 0.8);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -656,14 +1039,14 @@
     .modal {
       width: 100%;
       max-width: 560px;
-      background: var(--panel);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
+      background: linear-gradient(180deg, #16203d, #0d1428);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      border-radius: 18px;
       padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
       animation: popIn 0.24s ease;
     }
     .modal h2 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
@@ -681,8 +1064,8 @@
       gap: 6px;
       cursor: pointer;
     }
-    .option-card:hover { border-color: var(--gold); transform: translateY(-2px); }
-    .option-card .opt-title { font-size: 15px; font-weight: 700; color: var(--gold); }
+    .option-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 0 18px rgba(251, 191, 36, 0.2); }
+    .option-card .opt-title { font-size: 15px; font-weight: 800; color: var(--gold); }
     .option-card .opt-desc { font-size: 12px; color: var(--muted); font-weight: 500; line-height: 1.4; }
     .option-card.math-opt {
       font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
@@ -696,55 +1079,34 @@
     .stat-tile { background: var(--panel-light); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
     .stat-val { font-size: 22px; font-weight: 800; color: var(--accent); }
     .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .kbd-tip { font-size: 11px; color: var(--muted); opacity: 0.85; }
 
-    /* 关键帧动画 */
-    @keyframes idleBreath {
-      0%, 100% { transform: translateY(0) scaleY(1); }
-      50% { transform: translateY(-4px) scaleY(1.02); }
-    }
-    @keyframes idleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-7px); }
-    }
-    @keyframes stunWobble {
-      0%, 100% { transform: rotate(-2.5deg) translateY(0); }
-      50% { transform: rotate(2.5deg) translateY(3px); }
-    }
-    @keyframes starOrbit {
-      0%, 100% { transform: translateX(-50%) translateY(0); }
-      50% { transform: translateX(-50%) translateY(-5px); }
-    }
-    @keyframes intentBob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    @keyframes lungeRight {
-      0% { transform: translateX(0) scale(1); }
-      35% { transform: translateX(34px) scale(1.05); }
-      100% { transform: translateX(0) scale(1); }
-    }
-    @keyframes lungeLeft {
-      0% { transform: translateX(0) scale(1); }
-      35% { transform: translateX(-34px) scale(1.06); }
-      100% { transform: translateX(0) scale(1); }
-    }
+    /* =========================================================
+       关键帧动画
+    ========================================================= */
+    @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes dashFlow { from { stroke-dashoffset: 21; } to { stroke-dashoffset: 0; } }
+    @keyframes drawerDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes idleBreath { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.02); } }
+    @keyframes idleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes stunWobble { 0%, 100% { transform: rotate(-2.5deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(3px); } }
+    @keyframes starOrbit { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+    @keyframes intentBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes reticlePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+    @keyframes lungeRight { 0% { transform: translateX(0) scale(1); } 35% { transform: translateX(36px) scale(1.06); } 100% { transform: translateX(0) scale(1); } }
+    @keyframes lungeLeft { 0% { transform: translateX(0) scale(1); } 35% { transform: translateX(-36px) scale(1.06); } 100% { transform: translateX(0) scale(1); } }
     @keyframes hitFlash {
-      0%, 100% { transform: translateX(0); filter: drop-shadow(0 6px 18px rgba(244, 63, 94, 0.3)); }
-      20% { transform: translateX(10px); filter: brightness(2.4) drop-shadow(0 0 24px #fff); }
-      45% { transform: translateX(-8px); filter: brightness(1.7) drop-shadow(0 0 18px var(--gold)); }
+      0%, 100% { transform: translateX(0); filter: drop-shadow(0 8px 22px rgba(244, 63, 94, 0.35)); }
+      20% { transform: translateX(12px); filter: brightness(2.5) drop-shadow(0 0 28px #fff); }
+      45% { transform: translateX(-9px); filter: brightness(1.8) drop-shadow(0 0 20px var(--gold)); }
       70% { transform: translateX(6px); }
     }
     @keyframes hurtShake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-10px); filter: drop-shadow(0 0 18px var(--danger)) brightness(1.35); }
+      20% { transform: translateX(-10px); filter: drop-shadow(0 0 20px var(--danger)) brightness(1.35); }
       50% { transform: translateX(8px); }
       75% { transform: translateX(-5px); }
     }
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.84); }
-      100% { opacity: 1; transform: scale(1); }
-    }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-7px); }
@@ -754,39 +1116,104 @@
     }
     @keyframes floatUp {
       0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
-      25% { opacity: 1; transform: translate(-50%, -18px) scale(1.18); }
-      100% { opacity: 0; transform: translate(-50%, -58px) scale(0.95); }
+      22% { opacity: 1; transform: translate(-50%, -18px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); }
+    }
+    @keyframes shockwaveExpand {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(8.5); opacity: 0; }
+    }
+    @keyframes beamFade {
+      0% { opacity: 1; stroke-width: 10; }
+      100% { opacity: 0; stroke-width: 1.5; }
+    }
+    @keyframes impactRing {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
+    @keyframes forgedPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.4), inset 0 1px 0 rgba(254, 243, 199, 0.45); }
+      50% { box-shadow: 0 0 28px rgba(251, 191, 36, 0.85), inset 0 1px 0 rgba(254, 243, 199, 0.6); }
+    }
+    @keyframes forgedPulseGreen {
+      0%, 100% { box-shadow: 0 0 16px rgba(52, 211, 153, 0.45); }
+      50% { box-shadow: 0 0 32px rgba(52, 211, 153, 0.9); }
     }
 
-    @media (max-width: 680px) {
-      body { padding: 8px; }
-      .battle-stage { min-height: 184px; padding: 4px 2px; gap: 6px; }
-      .sprite-stage { width: 126px; height: 126px; }
-      .sprite-img { max-width: 120px; max-height: 120px; }
-      .vs-crest { width: 34px; height: 34px; font-size: 11px; }
-      .stage-center { padding-bottom: 34px; }
-      .poly-block { font-size: 18px; padding: 9px 14px; }
-      .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .card { padding: 10px; }
-      .card-name { font-size: 14px; }
-      .card-formula { font-size: 12px; }
-      .card-hotkey, .kbd-tip, .drag-only-hint { display: none; }
-    }
-    @media (pointer: coarse) {
-      .drag-only-hint { display: none; }
+    /* =========================================================
+       响应式 / 移动端布局
+    ========================================================= */
+    @media (max-width: 760px) {
+      body { padding: 8px 8px 14px; }
+      .arena { padding: 12px 10px 44px; min-height: auto; }
+      .arena::after { display: none; }
+      .battle-stage {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "player monster"
+          "altar altar";
+        gap: 8px;
+      }
+      .combatant-player { grid-area: player; }
+      .combatant-monster { grid-area: monster; }
+      .shield-altar {
+        grid-area: altar;
+        min-height: 150px;
+        padding: 12px 6px 8px;
+        border-top: 1px solid rgba(56, 189, 248, 0.16);
+      }
+      .altar-sigil { width: 155px; height: 155px; }
+      .sprite-stage { width: 136px; height: 132px; }
+      .sprite-img { max-width: 130px; max-height: 126px; }
+      .sprite-shadow { width: 96px; height: 15px; }
+      .rune-tablet { font-size: 19px; padding: 10px 15px; }
+      .floating-text.crit { left: 76%; top: 34px; font-size: 24px; }
+      .floating-text.hurt { left: 24%; top: 34px; font-size: 20px; }
+
+      .command-deck {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "fan fan"
+          "mana turn";
+        gap: 8px;
+      }
+      .mana-orb-wrap { grid-area: mana; flex-direction: row; justify-content: flex-start; gap: 10px; }
+      .mana-orb { width: 60px; height: 60px; }
+      .mana-orb-val { font-size: 18px; }
+      .turn-action-wrap { grid-area: turn; align-items: flex-end; }
+      .btn-forged { width: auto; min-width: 118px; padding: 11px 14px; font-size: 13px; }
+      .hand-fan {
+        grid-area: fan;
+        min-height: 158px;
+        padding-top: 10px;
+      }
+      .spell-card {
+        width: 24.2%;
+        max-width: 112px;
+        height: 146px;
+        margin: 0 -2px;
+        padding: 7px 6px 8px;
+      }
+      .spell-card[data-idx="0"] { --fan-rot: -3.5deg; --fan-y: 6px; }
+      .spell-card[data-idx="1"] { --fan-rot: -1deg; --fan-y: 0px; }
+      .spell-card[data-idx="2"] { --fan-rot: 1deg; --fan-y: 0px; }
+      .spell-card[data-idx="3"] { --fan-rot: 3.5deg; --fan-y: 6px; }
+      .card-art { height: 54px; }
+      .card-art svg { width: 42px; height: 42px; }
+      .card-name { font-size: 13px; }
+      .card-tag { font-size: 9px; letter-spacing: 1px; }
+      .card-formula-ribbon { font-size: 9.5px; padding: 3px 2px; }
+      .card-hotkey, .kbd-tip { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="game-shell">
-    <!-- 顶部 HUD -->
+    <!-- 精简顶部 HUD -->
     <div class="hud">
       <div class="hud-group">
         <span class="badge wave" id="waveBadge">第 1 关</span>
-        <span class="badge energy" id="energyBadge">能量: 5 / 5</span>
         <span class="badge stats" id="recordBadge">最高: 第 1 关 · 连击 0</span>
-      </div>
-      <div class="hud-group">
         <select class="wave-select" id="wavePreviewSelect" title="选择关卡">
           <option value="1">第 1 关：多项式哨兵</option>
           <option value="2">第 2 关：系数吞噬者</option>
@@ -794,28 +1221,43 @@
           <option value="4">第 4 关：分式裂隙守卫</option>
           <option value="5">第 5 关：因式暴君</option>
         </select>
-        <button class="toggle-btn" id="btnChallengeMode">挑战模式：关</button>
-        <button class="toggle-btn active" id="btnSound">音效：开</button>
-        <button class="btn-reset" id="btnNewEnemy">换一道题</button>
-        <button class="btn-danger-ghost" id="btnRestart">重新开始</button>
+      </div>
+      <div class="hud-group">
+        <button class="toggle-btn btn-scroll" id="btnToggleScroll" title="展开/收起推导战报卷轴 (H)">📜 战报</button>
+        <button class="toggle-btn" id="btnChallengeMode" title="开启后十字相乘需要从候选项中亲自选择分解结果">挑战：关</button>
+        <button class="toggle-btn active" id="btnSound" title="切换音效">音效：开</button>
+        <button class="btn-reset" id="btnNewEnemy">换题</button>
+        <button class="btn-danger-ghost" id="btnRestart">重开</button>
       </div>
     </div>
 
-    <!-- 战场 -->
+    <!-- 可折叠推导战报卷轴（默认隐藏） -->
+    <div class="scroll-drawer" id="scrollDrawer">
+      <div class="scroll-header">
+        <span>📜 推导战报卷轴（等式链）</span>
+        <span class="scroll-meta" id="scrollMeta">破盾伤害 = 10 × 最终因子数 · 错用公式触发逻辑反噬</span>
+      </div>
+      <div class="history-chain" id="historyChain"></div>
+    </div>
+
+    <!-- 一体化战斗舞台 -->
     <div class="arena" id="arena">
-      <!-- 杀戮尖塔式左右对峙舞台 -->
+      <div class="arena-ambient"></div>
+
       <div class="battle-stage">
         <!-- 左侧：玩家 -->
-        <div class="combatant">
+        <div class="combatant combatant-player">
           <div class="combatant-top">
-            <span class="badge energy" id="playerStatusBadge" style="font-size:12px;">⚡ 准备施法</span>
+            <span class="player-aura-pill" id="playerStatusBadge">✦ 奥术充盈</span>
           </div>
           <div class="sprite-stage" id="playerSpriteStage">
             <div class="sprite-shadow"></div>
             <img class="sprite-img player-sprite" id="playerSpriteImg" src="assets/sprites/player_mage.png" alt="代数破盾师" />
           </div>
           <div class="combatant-footer">
-            <div class="combatant-name">代数破盾师</div>
+            <div class="combatant-name-row">
+              <span class="combatant-name">代数破盾师</span>
+            </div>
             <div class="hp-bar-wrap">
               <div class="hp-bar-fill player-fill" id="playerHpBar" style="width: 100%;"></div>
               <div class="hp-bar-text" id="playerHpText">HP 30 / 30</div>
@@ -823,14 +1265,31 @@
           </div>
         </div>
 
-        <!-- 中央：VS 徽章 -->
-        <div class="stage-center">
-          <div class="vs-crest">VS</div>
-          <span class="monster-tier" id="monsterTier">基础</span>
+        <!-- 中央：符文结界祭坛（多项式护盾融入战场） -->
+        <div class="shield-altar" id="shieldAltar">
+          <div class="altar-sigil" aria-hidden="true">
+            <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="110" cy="110" r="102" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="10 7" />
+              <circle cx="110" cy="110" r="88" fill="none" stroke="#fbbf24" stroke-width="1.2" opacity="0.7" />
+              <circle cx="110" cy="110" r="66" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="4 6" />
+              <polygon points="110,18 190,156 30,156" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.6" />
+              <polygon points="110,202 190,64 30,64" fill="none" stroke="#fbbf24" stroke-width="1.1" opacity="0.5" />
+            </svg>
+          </div>
+          <div class="shockwave-ring" id="shockwaveRing"></div>
+
+          <div class="altar-caption" id="altarCaption">✦ 敌方奥术结界 ✦</div>
+
+          <div class="blocks-row" id="blocksRow"></div>
+          <div class="fraction-wrap" id="fractionWrap" style="display:none;">
+            <div class="blocks-row" id="numRow"></div>
+            <div class="fraction-bar"></div>
+            <div class="blocks-row" id="denRow"></div>
+          </div>
         </div>
 
         <!-- 右侧：怪物 -->
-        <div class="combatant">
+        <div class="combatant combatant-monster">
           <div class="combatant-top">
             <span class="intent-pill" id="monsterIntent">⚔️ 攻击 6</span>
           </div>
@@ -840,7 +1299,10 @@
             <img class="sprite-img monster-sprite" id="monsterSpriteImg" src="assets/sprites/monster_sentinel.png" alt="怪物立绘" />
           </div>
           <div class="combatant-footer">
-            <div class="combatant-name" id="monsterName">多项式哨兵 Lv.1</div>
+            <div class="combatant-name-row">
+              <span class="combatant-name" id="monsterName">多项式哨兵 Lv.1</span>
+              <span class="monster-tier" id="monsterTier">基础</span>
+            </div>
             <div class="hp-bar-wrap">
               <div class="hp-bar-fill" id="monsterHpBar" style="width: 100%;"></div>
               <div class="hp-bar-text" id="monsterHpText">HP 27 / 27</div>
@@ -849,53 +1311,43 @@
         </div>
       </div>
 
-      <!-- 护盾多项式展示区 -->
-      <div class="shield-box" id="shieldBox">
-        <div class="shield-label" id="shieldLabel">
-          点击选中一个多项式块，再点击<span class="drag-only-hint">或拖入</span>下方公式卡进行拆解
-        </div>
-        <div class="blocks-row" id="blocksRow"></div>
-        <div class="fraction-wrap" id="fractionWrap" style="display:none;">
-          <div class="blocks-row" id="numRow"></div>
-          <div class="fraction-bar"></div>
-          <div class="blocks-row" id="denRow"></div>
-        </div>
-      </div>
-
-      <!-- 步骤推导链 -->
-      <div class="history-panel" id="historyPanel">
-        <div class="history-title">推导步骤记录（等式链）</div>
-        <div class="history-chain" id="historyChain"></div>
-      </div>
-
-      <div class="feedback info" id="feedback">提示：将所有多项式块分解至「最简」即可触发破盾暴击！</div>
+      <div class="feedback-toast info" id="feedback">拖拽法术卡拉出瞄准箭锁定符文石碑，或直接点击释放！</div>
     </div>
 
-    <!-- 手牌区 -->
-    <div class="hand-panel">
-      <div class="hand-header">
-        <span>公式手牌（点击释放<span class="drag-only-hint">，或直接拖拽到多项式块上</span>）</span>
-        <span id="comboInfo">破盾伤害 = 10 × 最终因子数</span>
+    <!-- 底部指挥台：法力球 · 扇形手牌 · 铸铁回合按钮 -->
+    <div class="command-deck">
+      <div class="mana-orb-wrap">
+        <div class="mana-orb" id="manaOrb">
+          <div class="mana-orb-val" id="manaOrbVal">5/5</div>
+          <div class="mana-orb-sub">法力</div>
+        </div>
+        <div class="deck-hint" id="comboInfo">伤害 ×10</div>
       </div>
-      <div class="cards-grid" id="cardsGrid"></div>
-      <div class="actions">
-        <div>
-          <div style="font-size:12px;color:var(--muted);" id="ruleHint">规则：强行使用不满足条件的公式卡会触发「逻辑反噬」（扣 1 点能量与 2 点 HP）。</div>
-          <div class="kbd-tip">快捷键：1~4 释放卡牌 · Tab 切换块 · Space/Enter 结束回合或下一关</div>
-        </div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn-end" id="btnEndTurn">结束回合（恢复能量）</button>
-          <button class="btn-next" id="btnNextWave" style="display:none;">选择奖励并下一关 →</button>
-        </div>
+
+      <div class="hand-fan" id="handFan"></div>
+
+      <div class="turn-action-wrap">
+        <button class="btn-forged" id="btnEndTurn">结束回合</button>
+        <button class="btn-forged victory" id="btnNextWave" style="display:none;">战利品 →</button>
+        <div class="deck-hint" id="backlashMiniHint">反噬 -1法力 / -2HP</div>
       </div>
     </div>
+
+    <div class="kbd-tip">快捷键：1~4 施法 · 拖拽卡牌瞄准符文 · Tab 切换目标 · H 战报 · Space/Enter 结束回合或领取战利品</div>
   </div>
+
+  <!-- 全屏 SVG 特效层（贝塞尔瞄准箭 & 法术光束） -->
+  <svg id="vfxLayer" xmlns="http://www.w3.org/2000/svg">
+    <path id="aimPath" d="" stroke="#38bdf8" style="display:none;" />
+    <polygon id="aimHead" points="" fill="#38bdf8" style="display:none;" />
+    <circle id="aimRing" cx="0" cy="0" r="14" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="6 4" style="display:none;" />
+  </svg>
 
   <!-- 过关奖励三选一弹窗 -->
   <div class="modal-backdrop" id="rewardModal">
     <div class="modal">
       <h2>🏆 击败敌人！选择一项强化</h2>
-      <p>挑选奖励后将进入下一关，难度与敌人立绘将同步升级。</p>
+      <p>挑选强化后将进入下一关，难度与敌人立绘将同步升级。</p>
       <div class="option-grid" id="rewardOptions"></div>
     </div>
   </div>
@@ -916,7 +1368,7 @@
   <div class="modal-backdrop" id="gameOverModal">
     <div class="modal">
       <h2>💥 挑战失败</h2>
-      <p id="gameOverReason">玩家 HP 归零，护盾未能及时击破。</p>
+      <p id="gameOverReason">玩家 HP 归零，结界未能及时击破。</p>
       <div class="stats-grid" id="gameOverStats"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
         <button class="btn-next" id="btnModalRestart">再来一局</button>
@@ -1194,7 +1646,7 @@
     }
 
     /* =========================================================
-       3. 怪物档案（对应每关立绘）与逆向出题器
+       3. 怪物档案与逆向出题器
     ========================================================= */
     const MONSTERS = [
       { name: "多项式哨兵", sprite: "assets/sprites/monster_sentinel.png", glow: "rgba(56, 189, 248, 0.36)" },
@@ -1269,7 +1721,53 @@
     }
 
     /* =========================================================
-       4. 游戏状态与演出控制
+       4. 奥术法术卡定义（极简美术化 + SVG 魔法阵印记）
+    ========================================================= */
+    const CARD_SIGILS = {
+      common: `
+        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="31" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.7"/>
+          <circle cx="40" cy="40" r="14" fill="rgba(56,189,248,0.22)" stroke="#e0f2fe" stroke-width="2.2"/>
+          <path d="M16 40 H26 M54 40 H64 M40 16 V26 M40 54 V64" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M22 22 L30 30 M58 22 L50 30 M22 58 L30 50 M58 58 L50 50" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="5" fill="#e0f2fe"/>
+        </svg>`,
+      diffSq: `
+        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="18,18 62,18 50,36 18,36" fill="rgba(167,139,250,0.24)" stroke="#c4b5fd" stroke-width="2"/>
+          <polygon points="30,44 62,44 62,62 18,62" fill="rgba(167,139,250,0.24)" stroke="#c4b5fd" stroke-width="2"/>
+          <path d="M10 42 L70 38" stroke="#f5d0fe" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M14 48 L66 32" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="4 4"/>
+          <circle cx="40" cy="40" r="4" fill="#ffffff"/>
+        </svg>`,
+      perfSq: `
+        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="14" width="52" height="52" rx="6" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.7"/>
+          <rect x="23" y="23" width="34" height="34" rx="5" fill="rgba(251,191,36,0.22)" stroke="#fde68a" stroke-width="2.4" transform="rotate(45 40 40)"/>
+          <circle cx="40" cy="40" r="10" fill="rgba(254,240,138,0.28)" stroke="#fef08a" stroke-width="2"/>
+          <circle cx="40" cy="40" r="3.5" fill="#fffbeb"/>
+        </svg>`,
+      cross: `
+        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="30" stroke="#f43f5e" stroke-width="1.4" opacity="0.55"/>
+          <path d="M18 18 L62 62 M62 18 L18 62" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="5" fill="#fda4af" stroke="#fff1f2" stroke-width="1.6"/>
+          <circle cx="62" cy="18" r="5" fill="#fda4af" stroke="#fff1f2" stroke-width="1.6"/>
+          <circle cx="18" cy="62" r="5" fill="#fda4af" stroke="#fff1f2" stroke-width="1.6"/>
+          <circle cx="62" cy="62" r="5" fill="#fda4af" stroke="#fff1f2" stroke-width="1.6"/>
+          <circle cx="40" cy="40" r="5.5" fill="#fff1f2"/>
+        </svg>`
+    };
+
+    const CARDS = [
+      { id: "common", name: "提公因式", tag: "提炼", color: "#38bdf8", cost: 1, hotkey: "1", formula: "ma+mb → m(a+b)", desc: "提取各项的最大公因数、公共字母或首项负号。", fn: tryExtractCommon },
+      { id: "diffSq", name: "平方差",   tag: "裂解", color: "#a78bfa", cost: 1, hotkey: "2", formula: "a²-b² → (a+b)(a-b)", desc: "将异号的两项完全平方差裂解为和差乘积。", fn: tryDiffSquares },
+      { id: "perfSq", name: "完全平方", tag: "折叠", color: "#fbbf24", cost: 1, hotkey: "3", formula: "a²±2ab+b² → (a±b)²", desc: "将满足完全平方结构的三项式折叠为平方块。", fn: tryPerfectSquare },
+      { id: "cross",  name: "十字相乘", tag: "交叉", color: "#f43f5e", cost: 2, hotkey: "4", formula: "ax²+bx+c → (..)(..)", desc: "支持一般二次式、双变量齐次式与双二次式拆解。", fn: tryCrossMultiply }
+    ];
+
+    /* =========================================================
+       5. 游戏状态、SVG 法术 VFX 与 Bezier 瞄准箭
     ========================================================= */
     const STORAGE_KEY = "algebra_shield_stats_v2";
     function loadSavedStats() {
@@ -1284,25 +1782,196 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ bestWave: state.bestWave, totalBroken: state.totalBroken, totalBacklashes: state.totalBacklashes })); } catch {}
     }
 
-    const CARDS = [
-      { id: "common", name: "提公因式", cost: 1, hotkey: "1", formula: "ma + mb → m(a + b)", desc: "提取各项的最大公因数、公共字母或首项负号。", fn: tryExtractCommon },
-      { id: "diffSq", name: "平方差", cost: 1, hotkey: "2", formula: "a² - b² → (a+b)(a-b)", desc: "将异号的两项完全平方差裂解为和差乘积。", fn: tryDiffSquares },
-      { id: "perfSq", name: "完全平方", cost: 1, hotkey: "3", formula: "a² ± 2ab + b² → (a±b)²", desc: "将满足完全平方结构的三项式折叠为平方块。", fn: tryPerfectSquare },
-      { id: "cross", name: "十字相乘", cost: 2, hotkey: "4", formula: "ax²+bx+c → (a₁x+c₁)(a₂x+c₂)", desc: "支持一般二次式、双变量齐次式与双二次式拆解。", fn: tryCrossMultiply }
-    ];
-
     const saved = loadSavedStats();
     const state = {
       wave: 1, playerHp: 30, playerMaxHp: 30, energy: 5, maxEnergy: 5,
       dmgPerFactor: 10, backlashDmg: 2,
       monster: MONSTERS[0], monsterName: "", monsterHp: 27, monsterMaxHp: 27, monsterAtk: 6, monsterStunned: false,
       shield: { numerator: [], denominator: [] }, selectedBlockId: null, shieldBroken: false, gameOver: false,
-      challengeMode: false, history: [], runShieldsBroken: 0, runBacklashes: 0, streak: 0, cancelledBonus: 0,
+      challengeMode: false, scrollOpen: false, history: [], runShieldsBroken: 0, runBacklashes: 0, streak: 0, cancelledBonus: 0,
       bestWave: saved.bestWave, totalBroken: saved.totalBroken, totalBacklashes: saved.totalBacklashes,
       restartConfirmTimer: null
     };
 
     let renderedBlockIds = new Set();
+
+    // Pointer 拖拽瞄准状态
+    const aim = {
+      active: false,
+      dragging: false,
+      pointerId: null,
+      cardId: null,
+      cardEl: null,
+      color: "#38bdf8",
+      startX: 0,
+      startY: 0,
+      originX: 0,
+      originY: 0,
+      targetBlockId: null,
+      targetEl: null
+    };
+
+    function getElCenter(el) {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    function getPlayerStaffPoint() {
+      const stage = document.getElementById("playerSpriteStage");
+      const r = stage.getBoundingClientRect();
+      return { x: r.left + r.width * 0.72, y: r.top + r.height * 0.36 };
+    }
+
+    function fireSpellBeam(fromPt, toPt, color = "#38bdf8") {
+      const svg = document.getElementById("vfxLayer");
+      const ns = "http://www.w3.org/2000/svg";
+      const midX = (fromPt.x + toPt.x) / 2;
+      const midY = Math.min(fromPt.y, toPt.y) - 36;
+
+      const glow = document.createElementNS(ns, "path");
+      glow.setAttribute("d", `M ${fromPt.x} ${fromPt.y} Q ${midX} ${midY} ${toPt.x} ${toPt.y}`);
+      glow.setAttribute("stroke", color);
+      glow.setAttribute("class", "beam-line");
+      glow.style.filter = `drop-shadow(0 0 10px ${color})`;
+
+      const core = document.createElementNS(ns, "path");
+      core.setAttribute("d", `M ${fromPt.x} ${fromPt.y} Q ${midX} ${midY} ${toPt.x} ${toPt.y}`);
+      core.setAttribute("stroke", "#ffffff");
+      core.setAttribute("class", "beam-line");
+
+      const ring = document.createElementNS(ns, "circle");
+      ring.setAttribute("cx", String(toPt.x));
+      ring.setAttribute("cy", String(toPt.y));
+      ring.setAttribute("r", "12");
+      ring.setAttribute("stroke", color);
+      ring.setAttribute("class", "beam-impact");
+
+      svg.appendChild(glow);
+      svg.appendChild(core);
+      svg.appendChild(ring);
+      setTimeout(() => { glow.remove(); core.remove(); ring.remove(); }, 480);
+    }
+
+    function triggerShockwave() {
+      const ring = document.getElementById("shockwaveRing");
+      if (!ring) return;
+      ring.classList.remove("burst");
+      void ring.offsetWidth;
+      ring.classList.add("burst");
+    }
+
+    function updateAimArrow(endX, endY, locked) {
+      const path = document.getElementById("aimPath");
+      const head = document.getElementById("aimHead");
+      const ring = document.getElementById("aimRing");
+      const strokeColor = locked ? "#fde047" : aim.color;
+
+      const sx = aim.originX;
+      const sy = aim.originY;
+      const cx = sx + (endX - sx) * 0.25;
+      const cy = Math.min(sy, endY) - 90;
+
+      path.setAttribute("d", `M ${sx} ${sy} Q ${cx} ${cy} ${endX} ${endY}`);
+      path.setAttribute("stroke", strokeColor);
+      path.style.filter = `drop-shadow(0 0 8px ${strokeColor})`;
+      path.style.display = "block";
+
+      // 切线方向计算箭头三角
+      const tx = endX - cx;
+      const ty = endY - cy;
+      const angle = Math.atan2(ty, tx);
+      const len = 16;
+      const spread = 0.52;
+      const p1x = endX - len * Math.cos(angle - spread);
+      const p1y = endY - len * Math.sin(angle - spread);
+      const p2x = endX - len * Math.cos(angle + spread);
+      const p2y = endY - len * Math.sin(angle + spread);
+      head.setAttribute("points", `${endX},${endY} ${p1x},${p1y} ${p2x},${p2y}`);
+      head.setAttribute("fill", strokeColor);
+      head.style.filter = `drop-shadow(0 0 8px ${strokeColor})`;
+      head.style.display = "block";
+
+      if (locked) {
+        ring.setAttribute("cx", String(endX));
+        ring.setAttribute("cy", String(endY));
+        ring.style.display = "block";
+      } else {
+        ring.style.display = "none";
+      }
+    }
+
+    function hideAimArrow() {
+      document.getElementById("aimPath").style.display = "none";
+      document.getElementById("aimHead").style.display = "none";
+      document.getElementById("aimRing").style.display = "none";
+    }
+
+    function cancelAim() {
+      if (aim.targetEl) aim.targetEl.classList.remove("aim-target");
+      if (aim.cardEl) aim.cardEl.classList.remove("aiming");
+      hideAimArrow();
+      aim.active = false;
+      aim.dragging = false;
+      aim.pointerId = null;
+      aim.cardId = null;
+      aim.cardEl = null;
+      aim.targetBlockId = null;
+      aim.targetEl = null;
+    }
+
+    function findTabletAtPoint(x, y) {
+      const els = document.elementsFromPoint(x, y);
+      for (const el of els) {
+        if (el.classList && el.classList.contains("rune-tablet") && !el.classList.contains("irreducible")) {
+          return el;
+        }
+      }
+      return null;
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (!aim.active || e.pointerId !== aim.pointerId) return;
+      const dist = Math.hypot(e.clientX - aim.startX, e.clientY - aim.startY);
+      if (!aim.dragging && dist > 10) {
+        aim.dragging = true;
+        if (aim.cardEl) {
+          aim.cardEl.classList.add("aiming");
+          const rect = aim.cardEl.getBoundingClientRect();
+          aim.originX = rect.left + rect.width / 2;
+          aim.originY = rect.top + 8;
+        }
+      }
+      if (!aim.dragging) return;
+
+      const tablet = findTabletAtPoint(e.clientX, e.clientY);
+      if (aim.targetEl && aim.targetEl !== tablet) {
+        aim.targetEl.classList.remove("aim-target");
+      }
+      aim.targetEl = tablet;
+      aim.targetBlockId = tablet ? tablet.dataset.blockId : null;
+      if (tablet) {
+        tablet.classList.add("aim-target");
+        const c = getElCenter(tablet);
+        updateAimArrow(c.x, c.y, true);
+      } else {
+        updateAimArrow(e.clientX, e.clientY, false);
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!aim.active || e.pointerId !== aim.pointerId) return;
+      const { dragging, cardId, targetBlockId } = aim;
+      cancelAim();
+      if (dragging) {
+        if (targetBlockId) castCard(cardId, targetBlockId);
+      } else {
+        castCard(cardId);
+      }
+    });
+
+    window.addEventListener("pointercancel", () => {
+      if (aim.active) cancelAim();
+    });
 
     function playStageAnim(stageId, cls) {
       const el = document.getElementById(stageId);
@@ -1310,7 +1979,7 @@
       el.classList.remove("lunge-right", "lunge-left", "hit-flash", "hurt-shake");
       void el.offsetWidth;
       el.classList.add(cls);
-      setTimeout(() => el.classList.remove(cls), 450);
+      setTimeout(() => el.classList.remove(cls), 460);
     }
 
     function spawnFloatingText(text, cls = "crit") {
@@ -1336,6 +2005,7 @@
     }
 
     function spawnEnemy(wave) {
+      cancelAim();
       state.wave = wave;
       if (wave > state.bestWave) { state.bestWave = wave; saveStats(); }
       const m = MONSTERS[(wave - 1) % MONSTERS.length];
@@ -1356,8 +2026,8 @@
       if (sel && wave >= 1 && wave <= 5) sel.value = String(wave);
 
       setFeedback("info", state.shield.denominator.length > 0
-        ? "分式裂隙护盾出现！拆解分子与分母，相同最简因式将自动约分并触发额外伤害！"
-        : `遭遇「${m.name}」！选中多项式块，使用公式卡将其彻底拆解。`);
+        ? "分式裂隙结界出现！拆解分子与分母，相同最简因式将自动约分！"
+        : `遭遇「${m.name}」——拖拽或点击法术卡击碎中央符文结界！`);
       render();
     }
 
@@ -1385,7 +2055,7 @@
 
     function setFeedback(type, text) {
       const el = document.getElementById("feedback");
-      el.className = `feedback ${type}`;
+      el.className = `feedback-toast ${type}`;
       el.textContent = text;
     }
 
@@ -1465,7 +2135,7 @@
       saveStats();
       playStageAnim("playerSpriteStage", "hurt-shake");
       spawnFloatingText(`-${state.backlashDmg} HP`, "hurt");
-      setFeedback("err", `逻辑反噬（-1 能量, -${state.backlashDmg} HP）：${reason}`);
+      setFeedback("err", `逻辑反噬（-1法力, -${state.backlashDmg}HP）：${reason}`);
       if (state.playerHp <= 0) { state.gameOver = true; showGameOver("玩家 HP 归零，挑战失败！"); }
       render();
       triggerBlockShake(blockId);
@@ -1474,6 +2144,13 @@
     function applySuccessfulSplit(card, blockId, result) {
       const ref = findBlockRef(blockId);
       if (!ref) return;
+
+      // 在重绘前捕获目标石碑屏幕坐标用于发射法术光束
+      const targetDom = document.querySelector(`[data-block-id="${blockId}"]`);
+      const targetPt = targetDom ? getElCenter(targetDom) : getElCenter(document.getElementById("shieldAltar"));
+      const staffPt = getPlayerStaffPoint();
+      fireSpellBeam(staffPt, targetPt, card.color);
+
       state.energy -= card.cost;
       ref.list.splice(ref.idx, 1, ...result.blocks);
       playStageAnim("playerSpriteStage", "lunge-right");
@@ -1483,7 +2160,7 @@
       if (cancelled > 0) {
         Sound.cancel();
         spawnFloatingText(`约分 +${cancelled * state.dmgPerFactor}`, "cancel");
-        setFeedback("ok", `${result.msg} 并自动约去 ${cancelled} 个公因式！`);
+        setFeedback("ok", `${result.msg} 并约去 ${cancelled} 个公因式！`);
       } else {
         Sound.split();
         setFeedback("ok", result.msg);
@@ -1503,14 +2180,22 @@
         state.streak += 1; state.runShieldsBroken += 1; state.totalBroken += 1;
         saveStats();
 
-        playStageAnim("monsterSpriteStage", "hit-flash");
-        spawnFloatingText(`-${dmg}`, "crit");
+        // 结界碎裂后从祭坛中心向怪物发射金色暴击光束
+        const altarPt = getElCenter(document.getElementById("shieldAltar"));
+        const monsterPt = getElCenter(document.getElementById("monsterSpriteStage"));
+        setTimeout(() => {
+          triggerShockwave();
+          fireSpellBeam(altarPt, monsterPt, "#fbbf24");
+          playStageAnim("monsterSpriteStage", "hit-flash");
+          spawnFloatingText(`-${dmg}`, "crit");
+        }, 120);
+
         if (state.monsterHp <= 0) {
           Sound.victory();
-          setFeedback("ok", `⚡ 护盾彻底碎裂！造成 ${dmg} 点破盾暴击（${factorCount} 因子连击），击败了 ${state.monsterName}！`);
+          setFeedback("ok", `⚡ 结界碎裂！${dmg} 点暴击（${factorCount} 因子连击），击败了 ${state.monsterName}！`);
         } else {
           Sound.breakShield();
-          setFeedback("ok", `⚡ 破盾成功！造成 ${dmg} 点暴击并击晕怪物！结束回合后怪物将重铸新护盾。`);
+          setFeedback("ok", `⚡ 破盾成功！造成 ${dmg} 点暴击并击晕敌人，结束回合后敌人将重铸结界。`);
         }
       } else {
         autoSelectFirstReducible();
@@ -1522,11 +2207,11 @@
       if (state.gameOver || state.shieldBroken) return;
       const card = CARDS.find((c) => c.id === cardId);
       if (!card) return;
-      if (state.energy < card.cost) { setFeedback("err", "能量不足！请点击「结束回合」恢复能量。"); return; }
+      if (state.energy < card.cost) { setFeedback("err", "法力不足！点击「结束回合」回复法力。"); return; }
       const ref = findBlockRef(blockId);
-      if (!ref) { setFeedback("err", "请先点击选中一个未最简的多项式块。"); return; }
+      if (!ref) { setFeedback("err", "请先选中一个未最简的符文石碑。"); return; }
       const targetBlock = ref.list[ref.idx];
-      if (targetBlock.isIrreducible) { setFeedback("info", "该因子块已经是最简形式，无需继续拆解。"); return; }
+      if (targetBlock.isIrreducible) { setFeedback("info", "该符文已是最简形态，无需继续拆解。"); return; }
       const result = card.fn(targetBlock);
       if (!result.ok) { applyBacklash(targetBlock.id, result.reason); return; }
       if (state.challengeMode && card.id === "cross") { openChallengeModal(card, targetBlock, result); return; }
@@ -1535,6 +2220,7 @@
 
     function endTurn() {
       if (state.gameOver || state.monsterHp <= 0) return;
+      cancelAim();
       if (!state.monsterStunned) {
         state.playerHp = Math.max(0, state.playerHp - state.monsterAtk);
         state.streak = 0;
@@ -1543,7 +2229,7 @@
         playStageAnim("playerSpriteStage", "hurt-shake");
         spawnFloatingText(`-${state.monsterAtk} HP`, "hurt");
         if (state.playerHp <= 0) { state.gameOver = true; showGameOver(`被 ${state.monsterName} 击败！`); render(); return; }
-        setFeedback("err", `${state.monsterName} 发动攻击，造成 ${state.monsterAtk} 点伤害！你的能量已回满。`);
+        setFeedback("err", `${state.monsterName} 发动攻击，造成 ${state.monsterAtk} 点伤害！法力已充盈。`);
       } else {
         state.monsterStunned = false;
         state.shieldBroken = false;
@@ -1551,7 +2237,7 @@
         renderedBlockIds = new Set();
         resetShieldHistory();
         autoSelectFirstReducible();
-        setFeedback("info", `${state.monsterName} 从眩晕中恢复，重铸了新的护盾！`);
+        setFeedback("info", `${state.monsterName} 从眩晕中苏醒，重铸了新的符文结界！`);
       }
       state.energy = state.maxEnergy;
       render();
@@ -1563,7 +2249,7 @@
       grid.innerHTML = "";
       const allRewards = [
         { title: "💚 生命恢复", desc: "恢复 10 点 HP（不超过生命上限）。", apply: () => { state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 10); } },
-        { title: "⚡ 能量强化", desc: `能量上限 +1（当前 ${state.maxEnergy} → ${state.maxEnergy + 1}）。`, apply: () => { state.maxEnergy += 1; } },
+        { title: "⚡ 法力强化", desc: `法力上限 +1（当前 ${state.maxEnergy} → ${state.maxEnergy + 1}）。`, apply: () => { state.maxEnergy += 1; } },
         { title: "🗡️ 破盾精通", desc: `每因子基础伤害 +3（当前 ${state.dmgPerFactor} → ${state.dmgPerFactor + 3}）。`, apply: () => { state.dmgPerFactor += 3; } },
         {
           title: "🛡️ 逻辑护甲",
@@ -1598,6 +2284,7 @@
     }
 
     function restartGame() {
+      cancelAim();
       state.playerMaxHp = 30; state.playerHp = 30; state.maxEnergy = 5;
       state.dmgPerFactor = 10; state.backlashDmg = 2; state.gameOver = false;
       state.runShieldsBroken = 0; state.runBacklashes = 0; state.streak = 0;
@@ -1608,7 +2295,7 @@
     }
 
     /* =========================================================
-       5. 渲染
+       6. 渲染
     ========================================================= */
     function renderBlocksInto(container, blocks, partLabel) {
       container.innerHTML = "";
@@ -1619,35 +2306,32 @@
       }
       if (blocks.length === 0) {
         const one = document.createElement("div");
-        one.className = "poly-block irreducible"; one.textContent = "1";
+        one.className = "rune-tablet irreducible"; one.textContent = "1";
         container.appendChild(one);
         return;
       }
       blocks.forEach((block, i) => {
         if (i > 0) {
           const dot = document.createElement("span");
-          dot.className = "mul-dot"; dot.textContent = "×";
+          dot.className = "mul-dot"; dot.textContent = "·";
           container.appendChild(dot);
         }
         const el = document.createElement("div");
-        el.className = "poly-block";
+        el.className = "rune-tablet";
         if (!renderedBlockIds.has(block.id)) el.classList.add("pop-in");
         el.dataset.blockId = block.id;
         if (block.isIrreducible) el.classList.add("irreducible");
         if (block.id === state.selectedBlockId) el.classList.add("selected");
-        el.innerHTML = formatBlockHTML(block);
+        el.innerHTML = `
+          <span class="reticle tl"></span><span class="reticle tr"></span>
+          <span class="reticle bl"></span><span class="reticle br"></span>
+          ${formatBlockHTML(block)}
+        `;
         el.addEventListener("click", () => {
           if (block.isIrreducible || state.shieldBroken || state.gameOver) return;
-          state.selectedBlockId = block.id; Sound.select(); render();
-        });
-        el.addEventListener("dragover", (e) => {
-          if (!block.isIrreducible && !state.shieldBroken) { e.preventDefault(); el.classList.add("drag-over"); }
-        });
-        el.addEventListener("dragleave", () => el.classList.remove("drag-over"));
-        el.addEventListener("drop", (e) => {
-          e.preventDefault(); el.classList.remove("drag-over");
-          const cardId = e.dataTransfer.getData("text/plain");
-          if (cardId) castCard(cardId, block.id);
+          state.selectedBlockId = block.id;
+          Sound.select();
+          render();
         });
         container.appendChild(el);
       });
@@ -1656,15 +2340,23 @@
     function render() {
       const tier = getTierForWave(state.wave);
       document.getElementById("waveBadge").textContent = `第 ${state.wave} 关`;
-      document.getElementById("energyBadge").textContent = `能量: ${state.energy} / ${state.maxEnergy}`;
       document.getElementById("recordBadge").textContent = `最高: 第 ${state.bestWave} 关 · 连击 ${state.streak}`;
-      document.getElementById("comboInfo").textContent = `破盾伤害 = ${state.dmgPerFactor} × 最终因子数${state.cancelledBonus > 0 ? `（含约分 +${state.cancelledBonus}）` : ""}`;
-      document.getElementById("ruleHint").textContent = `规则：强行使用不满足条件的公式卡会触发「逻辑反噬」（扣 1 点能量与 ${state.backlashDmg} 点 HP）。`;
+      document.getElementById("scrollMeta").textContent =
+        `破盾伤害 = ${state.dmgPerFactor} × 最终因子数${state.cancelledBonus > 0 ? `（含约分 +${state.cancelledBonus}）` : ""} · 错用公式触发逻辑反噬（-1法力 / -${state.backlashDmg}HP）`;
+      document.getElementById("comboInfo").textContent = `每因子 ${state.dmgPerFactor} 伤${state.cancelledBonus > 0 ? ` · 约分+${state.cancelledBonus}` : ""}`;
+      document.getElementById("backlashMiniHint").textContent = `反噬 -1法力 / -${state.backlashDmg}HP`;
+
+      // 法力球
+      const manaOrb = document.getElementById("manaOrb");
+      document.getElementById("manaOrbVal").textContent = `${state.energy}/${state.maxEnergy}`;
+      manaOrb.classList.toggle("empty", state.energy <= 0);
 
       // 玩家状态与血条
       document.getElementById("playerHpBar").style.width = `${(state.playerHp / state.playerMaxHp) * 100}%`;
       document.getElementById("playerHpText").textContent = `HP ${state.playerHp} / ${state.playerMaxHp}`;
-      document.getElementById("playerStatusBadge").textContent = state.energy > 0 ? `⚡ 能量 ${state.energy}/${state.maxEnergy}` : "💤 能量耗尽";
+      const statusBadge = document.getElementById("playerStatusBadge");
+      statusBadge.textContent = state.energy > 0 ? `✦ 奥术充盈` : `◌ 法力枯竭`;
+      statusBadge.classList.toggle("exhausted", state.energy <= 0);
 
       // 怪物立绘与状态
       document.getElementById("monsterName").textContent = state.monsterName;
@@ -1679,13 +2371,18 @@
       const intentEl = document.getElementById("monsterIntent");
       if (state.monsterHp <= 0) { intentEl.textContent = "💀 已击败"; intentEl.className = "intent-pill stunned"; }
       else if (state.monsterStunned) { intentEl.textContent = "💫 眩晕（跳过攻击）"; intentEl.className = "intent-pill stunned"; }
-      else { intentEl.textContent = `⚔️ 意图：攻击 ${state.monsterAtk}`; intentEl.className = "intent-pill"; }
+      else { intentEl.textContent = `⚔️ 攻击 ${state.monsterAtk}`; intentEl.className = "intent-pill"; }
 
       document.getElementById("monsterHpBar").style.width = `${(state.monsterHp / state.monsterMaxHp) * 100}%`;
       document.getElementById("monsterHpText").textContent = `HP ${state.monsterHp} / ${state.monsterMaxHp}`;
 
-      // 护盾区
-      document.getElementById("shieldBox").classList.toggle("broken", state.shieldBroken);
+      // 中央符文结界祭坛
+      const altar = document.getElementById("shieldAltar");
+      altar.classList.toggle("broken", state.shieldBroken);
+      document.getElementById("altarCaption").textContent = state.shieldBroken
+        ? "✧ 结界已碎裂 ✧"
+        : (state.shield.denominator.length > 0 ? "✦ 分式裂隙结界 ✦" : "✦ 敌方奥术结界 ✦");
+
       const blocksRow = document.getElementById("blocksRow");
       const fractionWrap = document.getElementById("fractionWrap");
       if (state.shield.denominator.length > 0) {
@@ -1698,44 +2395,76 @@
       }
       renderedBlockIds = new Set([...state.shield.numerator.map((b) => b.id), ...state.shield.denominator.map((b) => b.id)]);
 
-      // 步骤记录
+      // 步骤战报卷轴内容
       const chainEl = document.getElementById("historyChain");
       chainEl.innerHTML = "";
       state.history.forEach((step, idx) => {
-        if (idx > 0) { const eq = document.createElement("span"); eq.className = "history-eq"; eq.textContent = "="; chainEl.appendChild(eq); }
+        if (idx > 0) {
+          const eq = document.createElement("span");
+          eq.className = "history-eq"; eq.textContent = "=";
+          chainEl.appendChild(eq);
+        }
         const span = document.createElement("span");
         span.className = `history-step ${step.cancelled ? "cancelled" : ""}`;
         span.innerHTML = step.html;
         chainEl.appendChild(span);
       });
 
-      // 手牌
-      const cardsGrid = document.getElementById("cardsGrid");
-      cardsGrid.innerHTML = "";
-      for (const card of CARDS) {
+      // 扇形手牌渲染
+      const handFan = document.getElementById("handFan");
+      handFan.innerHTML = "";
+      CARDS.forEach((card, idx) => {
         const disabled = state.gameOver || state.shieldBroken || state.energy < card.cost;
         const cardEl = document.createElement("div");
-        cardEl.className = `card ${disabled ? "disabled" : ""}`;
-        cardEl.draggable = !disabled;
+        cardEl.className = `spell-card ${disabled ? "disabled" : ""}`;
+        cardEl.dataset.cardId = card.id;
+        cardEl.dataset.idx = String(idx);
+        cardEl.title = `${card.name}（${card.cost} 法力）：${card.desc}`;
         cardEl.innerHTML = `
-          <div class="card-top">
-            <div class="card-name-wrap"><span class="card-hotkey">${card.hotkey}</span><span class="card-name">${card.name}</span></div>
-            <span class="card-cost">${card.cost}</span>
+          <span class="card-cost-gem">${card.cost}</span>
+          <span class="card-hotkey">${card.hotkey}</span>
+          <div class="card-art">${CARD_SIGILS[card.id]}</div>
+          <div class="card-title-group">
+            <span class="card-name">${card.name}</span>
+            <span class="card-tag">${card.tag}</span>
           </div>
-          <div class="card-formula">${card.formula}</div>
-          <div class="card-desc">${card.desc}</div>
+          <div class="card-formula-ribbon">${card.formula}</div>
         `;
-        cardEl.addEventListener("click", () => { if (!disabled) castCard(card.id); });
-        cardEl.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", card.id));
-        cardsGrid.appendChild(cardEl);
-      }
+        cardEl.addEventListener("pointerdown", (e) => {
+          if (disabled) return;
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+          e.preventDefault();
+          aim.active = true;
+          aim.dragging = false;
+          aim.pointerId = e.pointerId;
+          aim.cardId = card.id;
+          aim.cardEl = cardEl;
+          aim.color = card.color;
+          aim.startX = e.clientX;
+          aim.startY = e.clientY;
+        });
+        handFan.appendChild(cardEl);
+      });
 
+      // 按钮状态
       document.getElementById("btnNewEnemy").disabled = state.gameOver || state.monsterHp <= 0;
-      document.getElementById("btnNextWave").style.display = state.monsterHp <= 0 ? "inline-block" : "none";
-      document.getElementById("btnEndTurn").style.display = state.monsterHp > 0 && !state.gameOver ? "inline-block" : "none";
+      const btnEnd = document.getElementById("btnEndTurn");
+      const btnNext = document.getElementById("btnNextWave");
+      btnNext.style.display = state.monsterHp <= 0 ? "inline-block" : "none";
+      btnEnd.style.display = state.monsterHp > 0 && !state.gameOver ? "inline-block" : "none";
+      btnEnd.classList.toggle("pulse", state.energy <= 0 || state.shieldBroken);
     }
 
-    // 交互绑定
+    // =========================================================
+    // 7. 交互事件与快捷键绑定
+    // =========================================================
+    function toggleScroll() {
+      state.scrollOpen = !state.scrollOpen;
+      document.getElementById("scrollDrawer").classList.toggle("open", state.scrollOpen);
+      document.getElementById("btnToggleScroll").classList.toggle("active", state.scrollOpen);
+    }
+
+    document.getElementById("btnToggleScroll").addEventListener("click", toggleScroll);
     document.getElementById("btnEndTurn").addEventListener("click", endTurn);
     document.getElementById("btnNextWave").addEventListener("click", openRewardModal);
     document.getElementById("btnModalRestart").addEventListener("click", restartGame);
@@ -1746,24 +2475,25 @@
     });
     document.getElementById("btnNewEnemy").addEventListener("click", () => {
       if (state.gameOver || state.monsterHp <= 0) return;
+      cancelAim();
       state.monsterStunned = false; state.shieldBroken = false;
       state.shield = generateShieldForWave(state.wave);
       state.energy = state.maxEnergy; renderedBlockIds = new Set();
       resetShieldHistory(); autoSelectFirstReducible();
-      setFeedback("info", "已为你重新生成一道同难度护盾题！");
+      setFeedback("info", "已重铸一道同难度符文结界！");
       render();
     });
 
     const btnRestart = document.getElementById("btnRestart");
     btnRestart.addEventListener("click", () => {
       if (!btnRestart.classList.contains("confirming")) {
-        btnRestart.classList.add("confirming"); btnRestart.textContent = "确认重开？";
+        btnRestart.classList.add("confirming"); btnRestart.textContent = "确认？";
         clearTimeout(state.restartConfirmTimer);
-        state.restartConfirmTimer = setTimeout(() => { btnRestart.classList.remove("confirming"); btnRestart.textContent = "重新开始"; }, 2500);
+        state.restartConfirmTimer = setTimeout(() => { btnRestart.classList.remove("confirming"); btnRestart.textContent = "重开"; }, 2500);
         return;
       }
       clearTimeout(state.restartConfirmTimer);
-      btnRestart.classList.remove("confirming"); btnRestart.textContent = "重新开始";
+      btnRestart.classList.remove("confirming"); btnRestart.textContent = "重开";
       restartGame();
     });
 
@@ -1778,14 +2508,19 @@
     btnChallenge.addEventListener("click", () => {
       state.challengeMode = !state.challengeMode;
       btnChallenge.classList.toggle("active", state.challengeMode);
-      btnChallenge.textContent = state.challengeMode ? "挑战模式：开" : "挑战模式：关";
-      setFeedback("info", state.challengeMode ? "已开启挑战模式：使用「十字相乘」时需亲自选择分解结果。" : "已关闭挑战模式。");
+      btnChallenge.textContent = state.challengeMode ? "挑战：开" : "挑战：关";
+      setFeedback("info", state.challengeMode ? "已开启挑战模式：「十字相乘」需亲自抉择分解组合。" : "已关闭挑战模式。");
     });
 
     window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (aim.active) { cancelAim(); return; }
+        if (state.scrollOpen) { toggleScroll(); return; }
+      }
       if (document.querySelector(".modal-backdrop.open")) return;
       if (e.key >= "1" && e.key <= "4") { const c = CARDS[Number(e.key) - 1]; if (c) castCard(c.id); }
       else if (e.key === "Tab") { e.preventDefault(); cycleSelectedBlock(); }
+      else if (e.key === "h" || e.key === "H") { toggleScroll(); }
       else if (e.key === " " || e.key === "Enter") {
         e.preventDefault();
         if (state.monsterHp <= 0) openRewardModal();
