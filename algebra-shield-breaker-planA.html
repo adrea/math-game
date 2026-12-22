@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>代数破盾：方案 A（手绘立绘版）</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-light: #1b2644;
+      --border: #2a3a66;
+      --text: #e6eefc;
+      --muted: #8fa3cc;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --success: #34d399;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #162244 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 顶部状态栏 */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.plan-tag {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(244, 63, 94, 0.2));
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .badge.energy { color: var(--gold); border-color: rgba(251, 191, 36, 0.4); }
+    .badge.wave { color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
+    .badge.stats { color: var(--purple); border-color: rgba(167, 139, 250, 0.35); font-size: 12px; }
+
+    .wave-select {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-btn {
+      background: var(--panel-light);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-btn.active {
+      color: var(--gold);
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    /* 战场区域 */
+    .arena {
+      background:
+        radial-gradient(ellipse at 22% 45%, rgba(56, 189, 248, 0.12) 0%, transparent 48%),
+        radial-gradient(ellipse at 78% 45%, rgba(244, 63, 94, 0.13) 0%, transparent 48%),
+        linear-gradient(180deg, #101932 0%, #0b1020 68%, #090e1c 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    /* 杀戮尖塔式左右对峙舞台 */
+    .battle-stage {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      gap: 12px;
+      padding: 8px 12px 4px;
+      position: relative;
+      min-height: 238px;
+    }
+    .battle-stage::after {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 24px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.28), rgba(251, 191, 36, 0.35), rgba(244, 63, 94, 0.28), transparent);
+      pointer-events: none;
+    }
+
+    .combatant {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .combatant-top {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .intent-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fecdd3;
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      padding: 3px 11px;
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.2);
+      animation: intentBob 2.2s ease-in-out infinite;
+    }
+    .intent-pill.stunned {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+    }
+
+    .sprite-stage {
+      position: relative;
+      width: 196px;
+      height: 186px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sprite-shadow {
+      position: absolute;
+      bottom: 4px;
+      width: 128px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.65) 0%, transparent 72%);
+      z-index: 0;
+    }
+    .sprite-img {
+      position: relative;
+      z-index: 2;
+      max-width: 188px;
+      max-height: 180px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+      transition: filter 0.25s ease, opacity 0.4s ease, transform 0.25s ease;
+      transform-origin: bottom center;
+    }
+    .player-sprite {
+      animation: idleBreath 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 6px 18px rgba(56, 189, 248, 0.28));
+    }
+    .monster-sprite {
+      animation: idleFloat 3.4s ease-in-out infinite;
+      filter: drop-shadow(0 6px 18px var(--monster-glow, rgba(244, 63, 94, 0.3)));
+    }
+    .monster-sprite.stunned {
+      animation: stunWobble 1.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.55)) saturate(0.85);
+    }
+    .monster-sprite.defeated {
+      animation: none;
+      opacity: 0.18;
+      filter: grayscale(1) blur(1.5px);
+      transform: scale(0.88) translateY(10px);
+    }
+
+    /* 攻击 / 受击演出 */
+    .sprite-stage.lunge-right .sprite-img {
+      animation: lungeRight 0.36s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .sprite-stage.lunge-left .sprite-img {
+      animation: lungeLeft 0.36s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .sprite-stage.hit-flash .sprite-img {
+      animation: hitFlash 0.42s ease;
+    }
+    .sprite-stage.hurt-shake .sprite-img {
+      animation: hurtShake 0.4s ease;
+    }
+
+    /* 眩晕星星 */
+    .stun-stars {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 6px;
+      font-size: 16px;
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .stun-stars.show {
+      display: flex;
+      animation: starOrbit 1.4s ease-in-out infinite;
+    }
+
+    /* 中央对峙标记 */
+    .stage-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding-bottom: 58px;
+      z-index: 2;
+    }
+    .vs-crest {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.16), rgba(19, 27, 49, 0.9));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--gold);
+      letter-spacing: 1px;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.16);
+    }
+    .monster-tier {
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+      white-space: nowrap;
+    }
+
+    /* 角色底部名称与血条 */
+    .combatant-footer {
+      width: 100%;
+      max-width: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .combatant-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+    }
+    .hp-bar-wrap {
+      width: 100%;
+      height: 17px;
+      background: #0d1326;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e11d48, #fb7185);
+      transition: width 0.35s ease;
+    }
+    .hp-bar-fill.player-fill {
+      background: linear-gradient(90deg, #059669, #34d399);
+    }
+    .hp-bar-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    /* 飘字伤害 */
+    .floating-text {
+      position: absolute;
+      font-weight: 900;
+      font-size: 28px;
+      pointer-events: none;
+      z-index: 25;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+      animation: floatUp 0.95s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+    .floating-text.crit { color: var(--gold); left: 74%; top: 56px; }
+    .floating-text.cancel { color: var(--purple); font-size: 20px; left: 50%; top: 170px; }
+    .floating-text.hurt { color: var(--danger); font-size: 22px; left: 26%; top: 64px; }
+
+    /* 护盾多项式展示区 */
+    .shield-box {
+      width: 100%;
+      min-height: 112px;
+      background: rgba(56, 189, 248, 0.05);
+      border: 1.5px dashed rgba(56, 189, 248, 0.38);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    }
+    .shield-box.broken {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(52, 211, 153, 0.1);
+      box-shadow: inset 0 0 28px rgba(52, 211, 153, 0.12);
+    }
+    .shield-label {
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .fraction-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .fraction-bar {
+      width: min(85%, 560px);
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.85;
+    }
+    .part-tag {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .blocks-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 50px;
+    }
+    .mul-dot {
+      font-size: 20px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* 多项式胶囊块 */
+    .poly-block {
+      position: relative;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      background: var(--panel-light);
+      border: 2px solid var(--accent);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.18);
+    }
+    .poly-block.pop-in {
+      animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    .poly-block:hover:not(.irreducible) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    }
+    .poly-block.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35), 0 8px 22px rgba(251, 191, 36, 0.25);
+      transform: translateY(-3px);
+    }
+    .poly-block.drag-over {
+      border-color: var(--purple);
+      transform: scale(1.06);
+      box-shadow: 0 0 22px rgba(167, 139, 250, 0.6);
+    }
+    .poly-block.irreducible {
+      border-color: var(--success);
+      background: rgba(52, 211, 153, 0.14);
+      color: #a7f3d0;
+      cursor: default;
+      box-shadow: none;
+    }
+    .poly-block.irreducible::after {
+      content: "最简";
+      position: absolute;
+      top: -9px;
+      right: -6px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 10px;
+      background: var(--success);
+      color: #06281e;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .poly-block.shake {
+      animation: shake 0.38s ease;
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.45) !important;
+    }
+    .poly-block sup { font-size: 0.65em; }
+
+    /* 步骤推导链 */
+    .history-panel {
+      width: 100%;
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid rgba(42, 58, 102, 0.7);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 104px;
+      overflow-y: auto;
+    }
+    .history-title { font-size: 11px; color: var(--muted); opacity: 0.85; }
+    .history-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      font-size: 14px;
+      color: #cfe0ff;
+    }
+    .history-eq { color: var(--gold); font-weight: 700; }
+    .history-step {
+      background: rgba(27, 38, 68, 0.75);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .history-step.cancelled {
+      border-color: rgba(167, 139, 250, 0.5);
+      color: #e9d5ff;
+    }
+
+    /* 反馈提示条 */
+    .feedback {
+      min-height: 26px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    .feedback.ok { color: var(--success); background: rgba(52, 211, 153, 0.08); }
+    .feedback.err { color: #fda4af; background: rgba(244, 63, 94, 0.14); }
+    .feedback.info { color: var(--accent); }
+
+    /* 卡牌手牌区 */
+    .hand-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: linear-gradient(160deg, #1d2a4d 0%, #141d36 100%);
+      border: 1.5px solid #354a80;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover:not(.disabled) {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .card:active:not(.disabled) { cursor: grabbing; }
+    .card.disabled { opacity: 0.42; cursor: not-allowed; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .card-name-wrap { display: flex; align-items: center; gap: 6px; }
+    .card-hotkey {
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.7);
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+    .card-name { font-size: 16px; font-weight: 700; color: #fff; }
+    .card-cost {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #1f1600;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-formula {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      font-size: 14px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* 底部操作按钮 */
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s, opacity 0.15s;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.1); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-end { background: var(--gold); color: #1f1600; }
+    .btn-next { background: var(--success); color: #052e16; }
+    .btn-reset {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .btn-danger-ghost {
+      background: transparent;
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .btn-danger-ghost.confirming {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* 弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 22, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.24s ease;
+    }
+    .modal h2 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+    .modal p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .option-card {
+      background: var(--panel-light);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .option-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .option-card .opt-title { font-size: 15px; font-weight: 700; color: var(--gold); }
+    .option-card .opt-desc { font-size: 12px; color: var(--muted); font-weight: 500; line-height: 1.4; }
+    .option-card.math-opt {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      font-size: 17px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-tile { background: var(--panel-light); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .kbd-tip { font-size: 11px; color: var(--muted); opacity: 0.85; }
+
+    /* 关键帧动画 */
+    @keyframes idleBreath {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-4px) scaleY(1.02); }
+    }
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes stunWobble {
+      0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+      50% { transform: rotate(2.5deg) translateY(3px); }
+    }
+    @keyframes starOrbit {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-5px); }
+    }
+    @keyframes intentBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes lungeRight {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(34px) scale(1.05); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes lungeLeft {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(-34px) scale(1.06); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes hitFlash {
+      0%, 100% { transform: translateX(0); filter: drop-shadow(0 6px 18px rgba(244, 63, 94, 0.3)); }
+      20% { transform: translateX(10px); filter: brightness(2.4) drop-shadow(0 0 24px #fff); }
+      45% { transform: translateX(-8px); filter: brightness(1.7) drop-shadow(0 0 18px var(--gold)); }
+      70% { transform: translateX(6px); }
+    }
+    @keyframes hurtShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); filter: drop-shadow(0 0 18px var(--danger)) brightness(1.35); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      25% { opacity: 1; transform: translate(-50%, -18px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -58px) scale(0.95); }
+    }
+
+    @media (max-width: 680px) {
+      body { padding: 8px; }
+      .battle-stage { min-height: 184px; padding: 4px 2px; gap: 6px; }
+      .sprite-stage { width: 126px; height: 126px; }
+      .sprite-img { max-width: 120px; max-height: 120px; }
+      .vs-crest { width: 34px; height: 34px; font-size: 11px; }
+      .stage-center { padding-bottom: 34px; }
+      .poly-block { font-size: 18px; padding: 9px 14px; }
+      .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .card { padding: 10px; }
+      .card-name { font-size: 14px; }
+      .card-formula { font-size: 12px; }
+      .card-hotkey, .kbd-tip, .drag-only-hint { display: none; }
+    }
+    @media (pointer: coarse) {
+      .drag-only-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- 顶部 HUD -->
+    <div class="hud">
+      <div class="hud-group">
+        <span class="badge plan-tag">方案 A · 手绘立绘</span>
+        <span class="badge wave" id="waveBadge">第 1 关</span>
+        <span class="badge energy" id="energyBadge">能量: 5 / 5</span>
+        <span class="badge stats" id="recordBadge">最高: 第 1 关 · 连击 0</span>
+      </div>
+      <div class="hud-group">
+        <select class="wave-select" id="wavePreviewSelect" title="快速跳转关卡以预览各关怪物立绘">
+          <option value="1">试看第 1 关：多项式哨兵</option>
+          <option value="2">试看第 2 关：系数吞噬者</option>
+          <option value="3">试看第 3 关：二次方程魔像</option>
+          <option value="4">试看第 4 关：分式裂隙守卫</option>
+          <option value="5">试看第 5 关：因式暴君</option>
+        </select>
+        <button class="toggle-btn" id="btnChallengeMode">挑战模式：关</button>
+        <button class="toggle-btn active" id="btnSound">音效：开</button>
+        <button class="btn-reset" id="btnNewEnemy">换一道题</button>
+        <button class="btn-danger-ghost" id="btnRestart">重新开始</button>
+      </div>
+    </div>
+
+    <!-- 战场 -->
+    <div class="arena" id="arena">
+      <!-- 杀戮尖塔式左右对峙舞台 -->
+      <div class="battle-stage">
+        <!-- 左侧：玩家 -->
+        <div class="combatant">
+          <div class="combatant-top">
+            <span class="badge energy" id="playerStatusBadge" style="font-size:12px;">⚡ 准备施法</span>
+          </div>
+          <div class="sprite-stage" id="playerSpriteStage">
+            <div class="sprite-shadow"></div>
+            <img class="sprite-img player-sprite" id="playerSpriteImg" src="assets/sprites/player_mage.png" alt="代数破盾师" />
+          </div>
+          <div class="combatant-footer">
+            <div class="combatant-name">代数破盾师</div>
+            <div class="hp-bar-wrap">
+              <div class="hp-bar-fill player-fill" id="playerHpBar" style="width: 100%;"></div>
+              <div class="hp-bar-text" id="playerHpText">HP 30 / 30</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央：VS 徽章 -->
+        <div class="stage-center">
+          <div class="vs-crest">VS</div>
+          <span class="monster-tier" id="monsterTier">基础</span>
+        </div>
+
+        <!-- 右侧：怪物 -->
+        <div class="combatant">
+          <div class="combatant-top">
+            <span class="intent-pill" id="monsterIntent">⚔️ 攻击 6</span>
+          </div>
+          <div class="sprite-stage" id="monsterSpriteStage">
+            <div class="stun-stars" id="stunStars"><span>★</span><span>✦</span><span>★</span></div>
+            <div class="sprite-shadow"></div>
+            <img class="sprite-img monster-sprite" id="monsterSpriteImg" src="assets/sprites/monster_sentinel.png" alt="怪物立绘" />
+          </div>
+          <div class="combatant-footer">
+            <div class="combatant-name" id="monsterName">多项式哨兵 Lv.1</div>
+            <div class="hp-bar-wrap">
+              <div class="hp-bar-fill" id="monsterHpBar" style="width: 100%;"></div>
+              <div class="hp-bar-text" id="monsterHpText">HP 27 / 27</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 护盾多项式展示区 -->
+      <div class="shield-box" id="shieldBox">
+        <div class="shield-label" id="shieldLabel">
+          点击选中一个多项式块，再点击<span class="drag-only-hint">或拖入</span>下方公式卡进行拆解
+        </div>
+        <div class="blocks-row" id="blocksRow"></div>
+        <div class="fraction-wrap" id="fractionWrap" style="display:none;">
+          <div class="blocks-row" id="numRow"></div>
+          <div class="fraction-bar"></div>
+          <div class="blocks-row" id="denRow"></div>
+        </div>
+      </div>
+
+      <!-- 步骤推导链 -->
+      <div class="history-panel" id="historyPanel">
+        <div class="history-title">推导步骤记录（等式链）</div>
+        <div class="history-chain" id="historyChain"></div>
+      </div>
+
+      <div class="feedback info" id="feedback">提示：将所有多项式块分解至「最简」即可触发破盾暴击！</div>
+    </div>
+
+    <!-- 手牌区 -->
+    <div class="hand-panel">
+      <div class="hand-header">
+        <span>公式手牌（点击释放<span class="drag-only-hint">，或直接拖拽到多项式块上</span>）</span>
+        <span id="comboInfo">破盾伤害 = 10 × 最终因子数</span>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+      <div class="actions">
+        <div>
+          <div style="font-size:12px;color:var(--muted);" id="ruleHint">规则：强行使用不满足条件的公式卡会触发「逻辑反噬」（扣 1 点能量与 2 点 HP）。</div>
+          <div class="kbd-tip">快捷键：1~4 释放卡牌 · Tab 切换块 · Space/Enter 结束回合或下一关</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-end" id="btnEndTurn">结束回合（恢复能量）</button>
+          <button class="btn-next" id="btnNextWave" style="display:none;">选择奖励并下一关 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 过关奖励三选一弹窗 -->
+  <div class="modal-backdrop" id="rewardModal">
+    <div class="modal">
+      <h2>🏆 击败敌人！选择一项强化</h2>
+      <p>挑选奖励后将进入下一关，难度与敌人立绘将同步升级。</p>
+      <div class="option-grid" id="rewardOptions"></div>
+    </div>
+  </div>
+
+  <!-- 挑战模式弹窗 -->
+  <div class="modal-backdrop" id="challengeModal">
+    <div class="modal">
+      <h2>🧠 挑战模式：十字相乘拆解</h2>
+      <p id="challengePrompt">请选择该多项式正确的分解结果：</p>
+      <div class="option-grid" id="challengeOptions"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn-reset" id="btnCancelChallenge">取消释放（不耗能）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 游戏结束弹窗 -->
+  <div class="modal-backdrop" id="gameOverModal">
+    <div class="modal">
+      <h2>💥 挑战失败</h2>
+      <p id="gameOverReason">玩家 HP 归零，护盾未能及时击破。</p>
+      <div class="stats-grid" id="gameOverStats"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn-next" id="btnModalRestart">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       0. 音效合成器
+    ========================================================= */
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = true;
+      function getCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function tone(freq, dur = 0.1, type = "sine", vol = 0.08, delay = 0) {
+        const ac = getCtx();
+        if (!ac) return;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ac.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, ac.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, ac.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(ac.currentTime + delay);
+        osc.stop(ac.currentTime + delay + dur + 0.02);
+      }
+      return {
+        toggle: () => { enabled = !enabled; return enabled; },
+        select: () => tone(520, 0.055, "triangle", 0.05),
+        split: () => { tone(523.25, 0.09, "triangle", 0.07, 0); tone(659.25, 0.12, "triangle", 0.07, 0.06); },
+        cancel: () => { tone(659.25, 0.09, "sine", 0.08, 0); tone(880, 0.14, "sine", 0.08, 0.06); },
+        breakShield: () => {
+          tone(392, 0.12, "sawtooth", 0.06, 0);
+          tone(523.25, 0.12, "triangle", 0.08, 0.05);
+          tone(659.25, 0.14, "triangle", 0.08, 0.1);
+          tone(783.99, 0.25, "triangle", 0.09, 0.16);
+        },
+        backlash: () => { tone(190, 0.16, "sawtooth", 0.07, 0); tone(140, 0.22, "sawtooth", 0.06, 0.08); },
+        victory: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.18, "triangle", 0.08, i * 0.08)); }
+      };
+    })();
+
+    /* =========================================================
+       1. 核心数据结构与多项式数学引擎
+    ========================================================= */
+    let uidCounter = 1;
+    const nextId = () => "b" + uidCounter++;
+
+    const gcd = (a, b) => {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { [a, b] = [b, a % b]; }
+      return a || 1;
+    };
+    const isPerfectSquare = (n) => n > 0 && Number.isInteger(Math.sqrt(n));
+
+    function halfVars(vars) {
+      const out = {};
+      for (const [k, e] of Object.entries(vars)) {
+        if (e % 2 !== 0) return null;
+        out[k] = e / 2;
+      }
+      return out;
+    }
+
+    function varsKey(vars) {
+      return Object.keys(vars).filter((k) => vars[k] > 0).sort().map((k) => `${k}^${vars[k]}`).join("*");
+    }
+
+    function totalDegree(term) {
+      return Object.values(term.vars).reduce((s, e) => s + e, 0);
+    }
+
+    function normalizeTerms(terms) {
+      const map = new Map();
+      for (const t of terms) {
+        if (t.coeff === 0) continue;
+        const cleanVars = {};
+        for (const [k, v] of Object.entries(t.vars)) {
+          if (v > 0) cleanVars[k] = v;
+        }
+        const key = varsKey(cleanVars);
+        if (!map.has(key)) map.set(key, { coeff: t.coeff, vars: cleanVars });
+        else map.get(key).coeff += t.coeff;
+      }
+      const res = Array.from(map.values()).filter((t) => t.coeff !== 0);
+      res.sort((a, b) => {
+        const degDiff = totalDegree(b) - totalDegree(a);
+        if (degDiff !== 0) return degDiff;
+        const ax = a.vars.x || 0, bx = b.vars.x || 0;
+        if (bx !== ax) return bx - ax;
+        return varsKey(b.vars).localeCompare(varsKey(a.vars));
+      });
+      return res;
+    }
+
+    function polyCanonicalKey(terms) {
+      return terms.map((t) => `${t.coeff}:${varsKey(t.vars)}`).join("|");
+    }
+
+    function multiplyTerms(t1, t2) {
+      const vars = { ...t1.vars };
+      for (const [k, v] of Object.entries(t2.vars)) vars[k] = (vars[k] || 0) + v;
+      return { coeff: t1.coeff * t2.coeff, vars };
+    }
+
+    function multiplyPolys(p1, p2) {
+      const out = [];
+      for (const a of p1) for (const b of p2) out.push(multiplyTerms(a, b));
+      return normalizeTerms(out);
+    }
+
+    function formatTermHTML(term, isFirst) {
+      const sign = term.coeff < 0 ? (isFirst ? "-" : " - ") : (isFirst ? "" : " + ");
+      const absC = Math.abs(term.coeff);
+      const varKeys = Object.keys(term.vars).sort();
+      let varStr = "";
+      for (const k of varKeys) {
+        const e = term.vars[k];
+        varStr += e === 1 ? k : `${k}<sup>${e}</sup>`;
+      }
+      const coeffStr = (absC === 1 && varStr !== "") ? "" : String(absC);
+      return `${sign}${coeffStr}${varStr}`;
+    }
+
+    function formatBlockHTML(block) {
+      const inner = block.terms.map((t, i) => formatTermHTML(t, i === 0)).join("");
+      return block.power > 1 ? `(${inner})<sup>${block.power}</sup>` : inner;
+    }
+
+    function formatBlockListHTML(blocks) {
+      if (!blocks || blocks.length === 0) return "1";
+      return blocks.map((b) => {
+        const html = formatBlockHTML(b);
+        return blocks.length > 1 && b.terms.length > 1 && b.power === 1 ? `(${html})` : html;
+      }).join(" · ");
+    }
+
+    function formatShieldHTML(shield) {
+      const numHTML = formatBlockListHTML(shield.numerator);
+      if (!shield.denominator || shield.denominator.length === 0) return numHTML;
+      return `<span>(${numHTML}) / (${formatBlockListHTML(shield.denominator)})</span>`;
+    }
+
+    function createBlock(terms, power = 1) {
+      const norm = normalizeTerms(terms);
+      const block = { id: nextId(), terms: norm, power, isIrreducible: false };
+      block.isIrreducible = isBlockIrreducible(block);
+      return block;
+    }
+
+    /* =========================================================
+       2. 四大因式分解卡牌算法
+    ========================================================= */
+    function tryExtractCommon(block) {
+      if (block.terms.length < 2) return { ok: false, reason: "单项式无法继续提公因式。" };
+      let numGcd = Math.abs(block.terms[0].coeff);
+      for (let i = 1; i < block.terms.length; i++) numGcd = gcd(numGcd, block.terms[i].coeff);
+      const commonVars = {};
+      for (const k of Object.keys(block.terms[0].vars)) {
+        let minExp = block.terms[0].vars[k];
+        for (let i = 1; i < block.terms.length; i++) minExp = Math.min(minExp, block.terms[i].vars[k] || 0);
+        if (minExp > 0) commonVars[k] = minExp;
+      }
+      const hasVar = Object.keys(commonVars).length > 0;
+      const leadNeg = block.terms[0].coeff < 0;
+      if (numGcd === 1 && !hasVar && !leadNeg) return { ok: false, reason: "各项没有大于 1 的公因数、公共字母或负首项。" };
+
+      const factorCoeff = leadNeg ? -numGcd : numGcd;
+      const factorBlock = createBlock([{ coeff: factorCoeff, vars: commonVars }], block.power);
+      const remainTerms = block.terms.map((t) => {
+        const newVars = { ...t.vars };
+        for (const [k, e] of Object.entries(commonVars)) {
+          newVars[k] -= e;
+          if (newVars[k] <= 0) delete newVars[k];
+        }
+        return { coeff: t.coeff / factorCoeff, vars: newVars };
+      });
+      return { ok: true, blocks: [factorBlock, createBlock(remainTerms, block.power)], msg: leadNeg ? "提取负号/公因式成功！" : "提公因式成功！" };
+    }
+
+    function tryDiffSquares(block) {
+      if (block.terms.length !== 2) return { ok: false, reason: "平方差公式要求多项式恰好有 2 项。" };
+      const [t1, t2] = block.terms;
+      if (t1.coeff * t2.coeff >= 0) return { ok: false, reason: "两项符号相同，无法使用平方差公式！" };
+      const pos = t1.coeff > 0 ? t1 : t2;
+      const neg = t1.coeff < 0 ? t1 : t2;
+      if (!isPerfectSquare(pos.coeff) || !isPerfectSquare(Math.abs(neg.coeff))) {
+        return { ok: false, reason: "系数不是完全平方数（提示：先试试提公因式？）。" };
+      }
+      const vA = halfVars(pos.vars), vB = halfVars(neg.vars);
+      if (!vA || !vB) return { ok: false, reason: "字母的指数必须为偶数才能开方。" };
+      const termA = { coeff: Math.sqrt(pos.coeff), vars: vA };
+      const termB = { coeff: Math.sqrt(Math.abs(neg.coeff)), vars: vB };
+      return {
+        ok: true,
+        blocks: [createBlock([termA, termB], block.power), createBlock([termA, { coeff: -termB.coeff, vars: { ...vB } }], block.power)],
+        msg: "平方差裂解成功！"
+      };
+    }
+
+    function tryPerfectSquare(block) {
+      if (block.terms.length !== 3) return { ok: false, reason: "完全平方公式要求多项式恰好有 3 项。" };
+      const [A, B, C] = block.terms;
+      if (A.coeff <= 0 || C.coeff <= 0) return { ok: false, reason: "首尾两项必须同为正数才能套用完全平方（先检查能否提负号）。" };
+      if (!isPerfectSquare(A.coeff) || !isPerfectSquare(C.coeff)) return { ok: false, reason: "首尾项系数不是完全平方数（先检查能否提公因式）。" };
+      const vA = halfVars(A.vars), vC = halfVars(C.vars);
+      if (!vA || !vC) return { ok: false, reason: "首尾项的字母指数必须为偶数。" };
+      const rootA = { coeff: Math.sqrt(A.coeff), vars: vA };
+      const rootC = { coeff: Math.sqrt(C.coeff), vars: vC };
+      const expectedMid = multiplyTerms(rootA, rootC);
+      if (varsKey(B.vars) !== varsKey(expectedMid.vars) || Math.abs(B.coeff) !== 2 * expectedMid.coeff) {
+        return { ok: false, reason: "中间项不满足 ±2ab，无法使用完全平方！" };
+      }
+      const signedC = { coeff: B.coeff > 0 ? rootC.coeff : -rootC.coeff, vars: vC };
+      return { ok: true, blocks: [createBlock([rootA, signedC], block.power * 2)], msg: "完全平方折叠成功！" };
+    }
+
+    function matchCrossForm(terms) {
+      if (terms.length !== 3) return null;
+      const [t2, t1, t0] = terms;
+      const k2 = Object.keys(t2.vars), k1 = Object.keys(t1.vars), k0 = Object.keys(t0.vars);
+      if (k2.length === 1 && k0.length === 0) {
+        const u = k2[0], deg2 = t2.vars[u];
+        if ((deg2 === 2 || deg2 === 4) && k1.length === 1 && k1[0] === u && t1.vars[u] === deg2 / 2) {
+          return { v1: { [u]: deg2 / 2 }, v2: {} };
+        }
+      }
+      if (k2.length === 1 && k0.length === 1 && k2[0] !== k0[0]) {
+        const u = k2[0], v = k0[0];
+        if (t2.vars[u] === 2 && t0.vars[v] === 2 && k1.length === 2 && t1.vars[u] === 1 && t1.vars[v] === 1) {
+          return { v1: { [u]: 1 }, v2: { [v]: 1 } };
+        }
+      }
+      return null;
+    }
+
+    function tryCrossMultiply(block) {
+      if (block.terms.length !== 3) return { ok: false, reason: "十字相乘需要标准的三项式（如 ax²+bx+c、ax²+bxy+cy² 或 ax⁴+bx²+c）。" };
+      const [t2, t1, t0] = block.terms;
+      const form = matchCrossForm(block.terms);
+      if (!form || t2.coeff <= 0) return { ok: false, reason: "当前块不是首项为正的标准十字相乘形式（若首项为负请先提公因式）。" };
+      const a = t2.coeff, b = t1.coeff, c = t0.coeff;
+      for (let a1 = 1; a1 <= a; a1++) {
+        if (a % a1 !== 0) continue;
+        const a2 = a / a1;
+        for (let c1 = -Math.abs(c); c1 <= Math.abs(c); c1++) {
+          if (c1 === 0 || c % c1 !== 0) continue;
+          const c2 = c / c1;
+          if (a1 * c2 + a2 * c1 === b) {
+            const b1 = createBlock([{ coeff: a1, vars: { ...form.v1 } }, { coeff: c1, vars: { ...form.v2 } }], block.power);
+            const b2 = createBlock([{ coeff: a2, vars: { ...form.v1 } }, { coeff: c2, vars: { ...form.v2 } }], block.power);
+            return { ok: true, blocks: [b1, b2], msg: "十字相乘精准拆解！", meta: { a1, a2, c1, c2, form } };
+          }
+        }
+      }
+      return { ok: false, reason: "在整数范围内找不到满足十字相乘的因数组合。" };
+    }
+
+    function isBlockIrreducible(block) {
+      if (block.terms.length <= 1) return true;
+      return !(tryExtractCommon(block).ok || tryDiffSquares(block).ok || tryPerfectSquare(block).ok || tryCrossMultiply(block).ok);
+    }
+
+    /* =========================================================
+       3. 怪物档案（对应每关立绘）与逆向出题器
+    ========================================================= */
+    const MONSTERS = [
+      { name: "多项式哨兵", sprite: "assets/sprites/monster_sentinel.png", glow: "rgba(56, 189, 248, 0.36)" },
+      { name: "系数吞噬者", sprite: "assets/sprites/monster_devourer.png", glow: "rgba(167, 139, 250, 0.42)" },
+      { name: "二次方程魔像", sprite: "assets/sprites/monster_golem.png", glow: "rgba(251, 146, 60, 0.42)" },
+      { name: "分式裂隙守卫", sprite: "assets/sprites/monster_warden.png", glow: "rgba(56, 189, 248, 0.45)" },
+      { name: "因式暴君", sprite: "assets/sprites/monster_tyrant.png", glow: "rgba(244, 63, 94, 0.48)" }
+    ];
+
+    const randPick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    function getTierForWave(wave) {
+      if (wave === 1) return { key: "easy", label: "基础" };
+      if (wave === 2) return { key: "medium", label: "进阶" };
+      if (wave === 4) return { key: "fraction", label: "分式裂隙" };
+      if (wave >= 5) return { key: "boss", label: "首领" };
+      return { key: "hard", label: "高难" };
+    }
+
+    function generateShieldForWave(wave) {
+      const templatesEasy = [
+        () => ({ num: [multiplyPolys([{ coeff: randPick([2, 3, 4]), vars: { x: 1 } }], [{ coeff: 1, vars: { x: 1 } }, { coeff: randPick([2, 3, -5]), vars: {} }])] }),
+        () => { const n = randPick([2, 3, 4, 5]); return { num: [multiplyPolys([{ coeff: 1, vars: { x: 1 } }, { coeff: n, vars: {} }], [{ coeff: 1, vars: { x: 1 } }, { coeff: -n, vars: {} }])] }; },
+        () => { const n = randPick([2, 3, -2, -4]); return { num: [multiplyPolys([{ coeff: 1, vars: { x: 1 } }, { coeff: n, vars: {} }], [{ coeff: 1, vars: { x: 1 } }, { coeff: n, vars: {} }])] }; },
+        () => { const p = randPick([1, 2, -2, -3]), q = randPick([3, 4, -5]); return { num: [multiplyPolys([{ coeff: 1, vars: { x: 1 } }, { coeff: p, vars: {} }], [{ coeff: 1, vars: { x: 1 } }, { coeff: q, vars: {} }])] }; }
+      ];
+
+      const templatesMedium = [
+        () => { const k = randPick([2, 3, 5]), n = randPick([2, 3, 4]); return { num: [multiplyPolys([{ coeff: k, vars: {} }], multiplyPolys([{ coeff: 1, vars: { x: 1 } }, { coeff: n, vars: {} }], [{ coeff: 1, vars: { x: 1 } }, { coeff: -n, vars: {} }]))] }; },
+        () => { const k = randPick([2, 3]), n = randPick([2, 3, -2, -3]); return { num: [multiplyPolys([{ coeff: k, vars: {} }], multiplyPolys([{ coeff: 1, vars: { x: 1 } }, { coeff: n, vars: {} }], [{ coeff: 1, vars: { x: 1 } }, { coeff: n, vars: {} }]))] }; },
+        () => { const k = randPick([2, 3]), p = randPick([1, 2, -2]), q = randPick([3, 4, -3]); return { num: [multiplyPolys([{ coeff: k, vars: { x: 1 } }], multiplyPolys([{ coeff: 1, vars: { x: 1 } }, { coeff: p, vars: {} }], [{ coeff: 1, vars: { x: 1 } }, { coeff: q, vars: {} }]))] }; },
+        () => { const n = randPick([1, 2]); return { num: [multiplyPolys([{ coeff: 1, vars: { x: 2 } }, { coeff: n * n, vars: {} }], [{ coeff: 1, vars: { x: 2 } }, { coeff: -n * n, vars: {} }])] }; }
+      ];
+
+      const templateFraction = () => {
+        const common = randPick([2, 3, -2, -3]);
+        const other = randPick([1, 4, -4, 5].filter((v) => v !== common));
+        const fCommon = [{ coeff: 1, vars: { x: 1 } }, { coeff: common, vars: {} }];
+        const fOther = [{ coeff: 1, vars: { x: 1 } }, { coeff: other, vars: {} }];
+        const fNeg = [{ coeff: 1, vars: { x: 1 } }, { coeff: -common, vars: {} }];
+        if (randPick([0, 1]) === 0) return { num: [multiplyPolys(fCommon, fNeg)], den: [fCommon] };
+        return { num: [multiplyPolys(fCommon, fOther)], den: [multiplyPolys([{ coeff: 2, vars: {} }], fCommon)] };
+      };
+
+      const templatesHard = [
+        () => { const a1 = randPick([2, 3]), c1 = randPick([1, -1, 3]), c2 = randPick([2, 3, -2]); return { num: [multiplyPolys([{ coeff: a1, vars: { x: 1 } }, { coeff: c1, vars: {} }], [{ coeff: 1, vars: { x: 1 } }, { coeff: c2, vars: {} }])] }; },
+        () => { const n = randPick([2, 3, -2]); return { num: [multiplyPolys([{ coeff: -1, vars: {} }], multiplyPolys([{ coeff: 1, vars: { x: 1 } }, { coeff: n, vars: {} }], [{ coeff: 1, vars: { x: 1 } }, { coeff: n, vars: {} }]))] }; },
+        () => { const p = randPick([1, 2, -2]), q = randPick([3, 4, -3]); return { num: [multiplyPolys([{ coeff: 1, vars: { x: 1 } }, { coeff: p, vars: { y: 1 } }], [{ coeff: 1, vars: { x: 1 } }, { coeff: q, vars: { y: 1 } }])] }; },
+        () => { const a = randPick([1, 2, 3]), b = randPick([1, 2, 3]); return { num: [multiplyPolys([{ coeff: a, vars: { x: 1 } }, { coeff: b, vars: { y: 1 } }], [{ coeff: a, vars: { x: 1 } }, { coeff: -b, vars: { y: 1 } }])] }; },
+        () => ({ num: [multiplyPolys([{ coeff: 1, vars: { x: 2 } }, { coeff: -1, vars: {} }], [{ coeff: 1, vars: { x: 2 } }, { coeff: -4, vars: {} }])] }),
+        templateFraction
+      ];
+
+      let chosen;
+      if (wave === 1) chosen = randPick(templatesEasy)();
+      else if (wave === 2) chosen = randPick(templatesMedium)();
+      else if (wave === 4) chosen = templateFraction();
+      else chosen = randPick(templatesHard)();
+
+      return {
+        numerator: chosen.num.map((t) => createBlock(t, 1)),
+        denominator: (chosen.den || []).map((t) => createBlock(t, 1))
+      };
+    }
+
+    /* =========================================================
+       4. 游戏状态与演出控制
+    ========================================================= */
+    const STORAGE_KEY = "algebra_shield_stats_planA";
+    function loadSavedStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { bestWave: 1, totalBroken: 0, totalBacklashes: 0 };
+        const p = JSON.parse(raw);
+        return { bestWave: Number(p.bestWave) || 1, totalBroken: Number(p.totalBroken) || 0, totalBacklashes: Number(p.totalBacklashes) || 0 };
+      } catch { return { bestWave: 1, totalBroken: 0, totalBacklashes: 0 }; }
+    }
+    function saveStats() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ bestWave: state.bestWave, totalBroken: state.totalBroken, totalBacklashes: state.totalBacklashes })); } catch {}
+    }
+
+    const CARDS = [
+      { id: "common", name: "提公因式", cost: 1, hotkey: "1", formula: "ma + mb → m(a + b)", desc: "提取各项的最大公因数、公共字母或首项负号。", fn: tryExtractCommon },
+      { id: "diffSq", name: "平方差", cost: 1, hotkey: "2", formula: "a² - b² → (a+b)(a-b)", desc: "将异号的两项完全平方差裂解为和差乘积。", fn: tryDiffSquares },
+      { id: "perfSq", name: "完全平方", cost: 1, hotkey: "3", formula: "a² ± 2ab + b² → (a±b)²", desc: "将满足完全平方结构的三项式折叠为平方块。", fn: tryPerfectSquare },
+      { id: "cross", name: "十字相乘", cost: 2, hotkey: "4", formula: "ax²+bx+c → (a₁x+c₁)(a₂x+c₂)", desc: "支持一般二次式、双变量齐次式与双二次式拆解。", fn: tryCrossMultiply }
+    ];
+
+    const saved = loadSavedStats();
+    const state = {
+      wave: 1, playerHp: 30, playerMaxHp: 30, energy: 5, maxEnergy: 5,
+      dmgPerFactor: 10, backlashDmg: 2,
+      monster: MONSTERS[0], monsterName: "", monsterHp: 27, monsterMaxHp: 27, monsterAtk: 6, monsterStunned: false,
+      shield: { numerator: [], denominator: [] }, selectedBlockId: null, shieldBroken: false, gameOver: false,
+      challengeMode: false, history: [], runShieldsBroken: 0, runBacklashes: 0, streak: 0, cancelledBonus: 0,
+      bestWave: saved.bestWave, totalBroken: saved.totalBroken, totalBacklashes: saved.totalBacklashes,
+      restartConfirmTimer: null
+    };
+
+    let renderedBlockIds = new Set();
+
+    function playStageAnim(stageId, cls) {
+      const el = document.getElementById(stageId);
+      if (!el) return;
+      el.classList.remove("lunge-right", "lunge-left", "hit-flash", "hurt-shake");
+      void el.offsetWidth;
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 450);
+    }
+
+    function spawnFloatingText(text, cls = "crit") {
+      const arena = document.getElementById("arena");
+      const el = document.createElement("div");
+      el.className = `floating-text ${cls}`;
+      el.textContent = text;
+      arena.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+    }
+
+    function triggerBlockShake(blockId) {
+      const domBlock = document.querySelector(`[data-block-id="${blockId}"]`);
+      if (!domBlock) return;
+      domBlock.classList.remove("shake");
+      void domBlock.offsetWidth;
+      domBlock.classList.add("shake");
+    }
+
+    function resetShieldHistory() {
+      state.cancelledBonus = 0;
+      state.history = [{ html: formatShieldHTML(state.shield), cancelled: false }];
+    }
+
+    function spawnEnemy(wave) {
+      state.wave = wave;
+      if (wave > state.bestWave) { state.bestWave = wave; saveStats(); }
+      const m = MONSTERS[(wave - 1) % MONSTERS.length];
+      state.monster = m;
+      state.monsterName = `${m.name} Lv.${wave}`;
+      state.monsterMaxHp = 15 + wave * 12;
+      state.monsterHp = state.monsterMaxHp;
+      state.monsterAtk = 5 + Math.floor(wave * 1.4);
+      state.monsterStunned = false;
+      state.shield = generateShieldForWave(wave);
+      state.shieldBroken = false;
+      state.energy = state.maxEnergy;
+      renderedBlockIds = new Set();
+      resetShieldHistory();
+      autoSelectFirstReducible();
+
+      const sel = document.getElementById("wavePreviewSelect");
+      if (sel && wave >= 1 && wave <= 5) sel.value = String(wave);
+
+      setFeedback("info", state.shield.denominator.length > 0
+        ? "分式裂隙护盾出现！拆解分子与分母，相同最简因式将自动约分并触发额外伤害！"
+        : `遭遇「${m.name}」！选中多项式块，使用公式卡将其彻底拆解。`);
+      render();
+    }
+
+    function getAllReducibleRefs() {
+      const refs = [];
+      for (const b of state.shield.numerator) if (!b.isIrreducible) refs.push(b.id);
+      for (const b of state.shield.denominator) if (!b.isIrreducible) refs.push(b.id);
+      return refs;
+    }
+
+    function autoSelectFirstReducible() {
+      const refs = getAllReducibleRefs();
+      state.selectedBlockId = refs.length > 0 ? refs[0] : null;
+    }
+
+    function cycleSelectedBlock() {
+      if (state.gameOver || state.shieldBroken) return;
+      const refs = getAllReducibleRefs();
+      if (refs.length === 0) return;
+      const curIdx = refs.indexOf(state.selectedBlockId);
+      state.selectedBlockId = refs[(curIdx + 1) % refs.length];
+      Sound.select();
+      render();
+    }
+
+    function setFeedback(type, text) {
+      const el = document.getElementById("feedback");
+      el.className = `feedback ${type}`;
+      el.textContent = text;
+    }
+
+    function findBlockRef(blockId) {
+      let idx = state.shield.numerator.findIndex((b) => b.id === blockId);
+      if (idx !== -1) return { list: state.shield.numerator, idx };
+      idx = state.shield.denominator.findIndex((b) => b.id === blockId);
+      if (idx !== -1) return { list: state.shield.denominator, idx };
+      return null;
+    }
+
+    function cancelCommonFactors() {
+      if (state.shield.denominator.length === 0) return 0;
+      let cancelledCount = 0;
+      for (let i = state.shield.numerator.length - 1; i >= 0; i--) {
+        const nb = state.shield.numerator[i];
+        if (!nb.isIrreducible) continue;
+        const nKey = polyCanonicalKey(nb.terms);
+        for (let j = state.shield.denominator.length - 1; j >= 0; j--) {
+          const db = state.shield.denominator[j];
+          if (!db.isIrreducible) continue;
+          if (polyCanonicalKey(db.terms) === nKey) {
+            const minP = Math.min(nb.power, db.power);
+            nb.power -= minP; db.power -= minP; cancelledCount += minP;
+            if (db.power <= 0) state.shield.denominator.splice(j, 1);
+            if (nb.power <= 0) { state.shield.numerator.splice(i, 1); break; }
+          }
+        }
+      }
+      if (cancelledCount > 0) state.cancelledBonus += cancelledCount;
+      return cancelledCount;
+    }
+
+    function buildCrossChallengeOptions(block, correctResult) {
+      const { a1, a2, c1, c2, form } = correctResult.meta;
+      const makeHTML = (pA1, pC1, pA2, pC2) => {
+        const b1 = { terms: normalizeTerms([{ coeff: pA1, vars: { ...form.v1 } }, { coeff: pC1, vars: { ...form.v2 } }]), power: block.power };
+        const b2 = { terms: normalizeTerms([{ coeff: pA2, vars: { ...form.v1 } }, { coeff: pC2, vars: { ...form.v2 } }]), power: block.power };
+        return `${formatBlockHTML(b1)} · ${formatBlockHTML(b2)}`;
+      };
+      const correctHTML = makeHTML(a1, c1, a2, c2);
+      const seen = new Set([correctHTML]);
+      const options = [{ html: correctHTML, isCorrect: true }];
+      for (const cand of [[a1, -c1, a2, -c2], [a1, -c1, a2, c2], [a1, c1, a2, -c2], [a1, c2, a2, c1], [a1, c1 + 1 || 2, a2, c2 - 1 || -2]]) {
+        if (options.length >= 4) break;
+        if (cand[1] === 0 || cand[3] === 0) continue;
+        const html = makeHTML(cand[0], cand[1], cand[2], cand[3]);
+        if (!seen.has(html)) { seen.add(html); options.push({ html, isCorrect: false }); }
+      }
+      return shuffle(options);
+    }
+
+    function openChallengeModal(card, targetBlock, result) {
+      const modal = document.getElementById("challengeModal");
+      document.getElementById("challengePrompt").innerHTML = `请为 <b>${formatBlockHTML(targetBlock)}</b> 选择正确的十字相乘分解结果：`;
+      const grid = document.getElementById("challengeOptions");
+      grid.innerHTML = "";
+      for (const opt of buildCrossChallengeOptions(targetBlock, result)) {
+        const btn = document.createElement("button");
+        btn.className = "option-card math-opt";
+        btn.innerHTML = opt.html;
+        btn.addEventListener("click", () => {
+          modal.classList.remove("open");
+          if (opt.isCorrect) applySuccessfulSplit(card, targetBlock.id, result);
+          else applyBacklash(targetBlock.id, "选错了十字相乘因数组合！");
+        });
+        grid.appendChild(btn);
+      }
+      modal.classList.add("open");
+    }
+
+    function applyBacklash(blockId, reason) {
+      Sound.backlash();
+      state.energy = Math.max(0, state.energy - 1);
+      state.playerHp = Math.max(0, state.playerHp - state.backlashDmg);
+      state.streak = 0; state.runBacklashes += 1; state.totalBacklashes += 1;
+      saveStats();
+      playStageAnim("playerSpriteStage", "hurt-shake");
+      spawnFloatingText(`-${state.backlashDmg} HP`, "hurt");
+      setFeedback("err", `逻辑反噬（-1 能量, -${state.backlashDmg} HP）：${reason}`);
+      if (state.playerHp <= 0) { state.gameOver = true; showGameOver("玩家 HP 归零，挑战失败！"); }
+      render();
+      triggerBlockShake(blockId);
+    }
+
+    function applySuccessfulSplit(card, blockId, result) {
+      const ref = findBlockRef(blockId);
+      if (!ref) return;
+      state.energy -= card.cost;
+      ref.list.splice(ref.idx, 1, ...result.blocks);
+      playStageAnim("playerSpriteStage", "lunge-right");
+
+      const cancelled = cancelCommonFactors();
+      state.history.push({ html: formatShieldHTML(state.shield), cancelled: cancelled > 0 });
+      if (cancelled > 0) {
+        Sound.cancel();
+        spawnFloatingText(`约分 +${cancelled * state.dmgPerFactor}`, "cancel");
+        setFeedback("ok", `${result.msg} 并自动约去 ${cancelled} 个公因式！`);
+      } else {
+        Sound.split();
+        setFeedback("ok", result.msg);
+      }
+
+      const allDone = state.shield.numerator.every((b) => b.isIrreducible) && state.shield.denominator.every((b) => b.isIrreducible);
+      if (allDone) {
+        const factorCount =
+          state.shield.numerator.reduce((sum, b) => sum + b.power, 0) +
+          state.shield.denominator.reduce((sum, b) => sum + b.power, 0) +
+          state.cancelledBonus;
+        const dmg = state.dmgPerFactor * Math.max(1, factorCount);
+        state.monsterHp = Math.max(0, state.monsterHp - dmg);
+        state.monsterStunned = true;
+        state.shieldBroken = true;
+        state.selectedBlockId = null;
+        state.streak += 1; state.runShieldsBroken += 1; state.totalBroken += 1;
+        saveStats();
+
+        playStageAnim("monsterSpriteStage", "hit-flash");
+        spawnFloatingText(`-${dmg}`, "crit");
+        if (state.monsterHp <= 0) {
+          Sound.victory();
+          setFeedback("ok", `⚡ 护盾彻底碎裂！造成 ${dmg} 点破盾暴击（${factorCount} 因子连击），击败了 ${state.monsterName}！`);
+        } else {
+          Sound.breakShield();
+          setFeedback("ok", `⚡ 破盾成功！造成 ${dmg} 点暴击并击晕怪物！结束回合后怪物将重铸新护盾。`);
+        }
+      } else {
+        autoSelectFirstReducible();
+      }
+      render();
+    }
+
+    function castCard(cardId, blockId = state.selectedBlockId) {
+      if (state.gameOver || state.shieldBroken) return;
+      const card = CARDS.find((c) => c.id === cardId);
+      if (!card) return;
+      if (state.energy < card.cost) { setFeedback("err", "能量不足！请点击「结束回合」恢复能量。"); return; }
+      const ref = findBlockRef(blockId);
+      if (!ref) { setFeedback("err", "请先点击选中一个未最简的多项式块。"); return; }
+      const targetBlock = ref.list[ref.idx];
+      if (targetBlock.isIrreducible) { setFeedback("info", "该因子块已经是最简形式，无需继续拆解。"); return; }
+      const result = card.fn(targetBlock);
+      if (!result.ok) { applyBacklash(targetBlock.id, result.reason); return; }
+      if (state.challengeMode && card.id === "cross") { openChallengeModal(card, targetBlock, result); return; }
+      applySuccessfulSplit(card, targetBlock.id, result);
+    }
+
+    function endTurn() {
+      if (state.gameOver || state.monsterHp <= 0) return;
+      if (!state.monsterStunned) {
+        state.playerHp = Math.max(0, state.playerHp - state.monsterAtk);
+        state.streak = 0;
+        Sound.backlash();
+        playStageAnim("monsterSpriteStage", "lunge-left");
+        playStageAnim("playerSpriteStage", "hurt-shake");
+        spawnFloatingText(`-${state.monsterAtk} HP`, "hurt");
+        if (state.playerHp <= 0) { state.gameOver = true; showGameOver(`被 ${state.monsterName} 击败！`); render(); return; }
+        setFeedback("err", `${state.monsterName} 发动攻击，造成 ${state.monsterAtk} 点伤害！你的能量已回满。`);
+      } else {
+        state.monsterStunned = false;
+        state.shieldBroken = false;
+        state.shield = generateShieldForWave(state.wave);
+        renderedBlockIds = new Set();
+        resetShieldHistory();
+        autoSelectFirstReducible();
+        setFeedback("info", `${state.monsterName} 从眩晕中恢复，重铸了新的护盾！`);
+      }
+      state.energy = state.maxEnergy;
+      render();
+    }
+
+    function openRewardModal() {
+      const modal = document.getElementById("rewardModal");
+      const grid = document.getElementById("rewardOptions");
+      grid.innerHTML = "";
+      const allRewards = [
+        { title: "💚 生命恢复", desc: "恢复 10 点 HP（不超过生命上限）。", apply: () => { state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 10); } },
+        { title: "⚡ 能量强化", desc: `能量上限 +1（当前 ${state.maxEnergy} → ${state.maxEnergy + 1}）。`, apply: () => { state.maxEnergy += 1; } },
+        { title: "🗡️ 破盾精通", desc: `每因子基础伤害 +3（当前 ${state.dmgPerFactor} → ${state.dmgPerFactor + 3}）。`, apply: () => { state.dmgPerFactor += 3; } },
+        {
+          title: "🛡️ 逻辑护甲",
+          desc: state.backlashDmg > 1 ? `反噬伤害 -1（${state.backlashDmg} → ${state.backlashDmg - 1}），并回复 5 HP。` : "生命上限 +5 并回复 8 HP。",
+          apply: () => {
+            if (state.backlashDmg > 1) { state.backlashDmg -= 1; state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 5); }
+            else { state.playerMaxHp += 5; state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 8); }
+          }
+        }
+      ];
+      for (const r of shuffle(allRewards).slice(0, 3)) {
+        const btn = document.createElement("button");
+        btn.className = "option-card";
+        btn.innerHTML = `<span class="opt-title">${r.title}</span><span class="opt-desc">${r.desc}</span>`;
+        btn.addEventListener("click", () => { r.apply(); modal.classList.remove("open"); spawnEnemy(state.wave + 1); });
+        grid.appendChild(btn);
+      }
+      modal.classList.add("open");
+    }
+
+    function showGameOver(reason) {
+      document.getElementById("gameOverReason").textContent = reason;
+      const totalAttempts = state.runShieldsBroken + state.runBacklashes;
+      const acc = totalAttempts > 0 ? Math.round((state.runShieldsBroken / totalAttempts) * 100) : 0;
+      document.getElementById("gameOverStats").innerHTML = `
+        <div class="stat-tile"><div class="stat-val">第 ${state.wave} 关</div><div class="stat-lbl">本次抵达（最高 ${state.bestWave}）</div></div>
+        <div class="stat-tile"><div class="stat-val">${state.runShieldsBroken}</div><div class="stat-lbl">本局破盾次数</div></div>
+        <div class="stat-tile"><div class="stat-val">${state.runBacklashes}</div><div class="stat-lbl">本局逻辑反噬</div></div>
+        <div class="stat-tile"><div class="stat-val">${acc}%</div><div class="stat-lbl">破盾稳定率</div></div>
+      `;
+      document.getElementById("gameOverModal").classList.add("open");
+    }
+
+    function restartGame() {
+      state.playerMaxHp = 30; state.playerHp = 30; state.maxEnergy = 5;
+      state.dmgPerFactor = 10; state.backlashDmg = 2; state.gameOver = false;
+      state.runShieldsBroken = 0; state.runBacklashes = 0; state.streak = 0;
+      document.getElementById("gameOverModal").classList.remove("open");
+      document.getElementById("rewardModal").classList.remove("open");
+      document.getElementById("challengeModal").classList.remove("open");
+      spawnEnemy(1);
+    }
+
+    /* =========================================================
+       5. 渲染
+    ========================================================= */
+    function renderBlocksInto(container, blocks, partLabel) {
+      container.innerHTML = "";
+      if (partLabel) {
+        const tag = document.createElement("span");
+        tag.className = "part-tag"; tag.textContent = partLabel;
+        container.appendChild(tag);
+      }
+      if (blocks.length === 0) {
+        const one = document.createElement("div");
+        one.className = "poly-block irreducible"; one.textContent = "1";
+        container.appendChild(one);
+        return;
+      }
+      blocks.forEach((block, i) => {
+        if (i > 0) {
+          const dot = document.createElement("span");
+          dot.className = "mul-dot"; dot.textContent = "×";
+          container.appendChild(dot);
+        }
+        const el = document.createElement("div");
+        el.className = "poly-block";
+        if (!renderedBlockIds.has(block.id)) el.classList.add("pop-in");
+        el.dataset.blockId = block.id;
+        if (block.isIrreducible) el.classList.add("irreducible");
+        if (block.id === state.selectedBlockId) el.classList.add("selected");
+        el.innerHTML = formatBlockHTML(block);
+        el.addEventListener("click", () => {
+          if (block.isIrreducible || state.shieldBroken || state.gameOver) return;
+          state.selectedBlockId = block.id; Sound.select(); render();
+        });
+        el.addEventListener("dragover", (e) => {
+          if (!block.isIrreducible && !state.shieldBroken) { e.preventDefault(); el.classList.add("drag-over"); }
+        });
+        el.addEventListener("dragleave", () => el.classList.remove("drag-over"));
+        el.addEventListener("drop", (e) => {
+          e.preventDefault(); el.classList.remove("drag-over");
+          const cardId = e.dataTransfer.getData("text/plain");
+          if (cardId) castCard(cardId, block.id);
+        });
+        container.appendChild(el);
+      });
+    }
+
+    function render() {
+      const tier = getTierForWave(state.wave);
+      document.getElementById("waveBadge").textContent = `第 ${state.wave} 关`;
+      document.getElementById("energyBadge").textContent = `能量: ${state.energy} / ${state.maxEnergy}`;
+      document.getElementById("recordBadge").textContent = `最高: 第 ${state.bestWave} 关 · 连击 ${state.streak}`;
+      document.getElementById("comboInfo").textContent = `破盾伤害 = ${state.dmgPerFactor} × 最终因子数${state.cancelledBonus > 0 ? `（含约分 +${state.cancelledBonus}）` : ""}`;
+      document.getElementById("ruleHint").textContent = `规则：强行使用不满足条件的公式卡会触发「逻辑反噬」（扣 1 点能量与 ${state.backlashDmg} 点 HP）。`;
+
+      // 玩家状态与血条
+      document.getElementById("playerHpBar").style.width = `${(state.playerHp / state.playerMaxHp) * 100}%`;
+      document.getElementById("playerHpText").textContent = `HP ${state.playerHp} / ${state.playerMaxHp}`;
+      document.getElementById("playerStatusBadge").textContent = state.energy > 0 ? `⚡ 能量 ${state.energy}/${state.maxEnergy}` : "💤 能量耗尽";
+
+      // 怪物立绘与状态
+      document.getElementById("monsterName").textContent = state.monsterName;
+      document.getElementById("monsterTier").textContent = tier.label;
+      const mImg = document.getElementById("monsterSpriteImg");
+      if (mImg.getAttribute("src") !== state.monster.sprite) mImg.setAttribute("src", state.monster.sprite);
+      mImg.style.setProperty("--monster-glow", state.monster.glow);
+      mImg.classList.toggle("stunned", state.monsterStunned && state.monsterHp > 0);
+      mImg.classList.toggle("defeated", state.monsterHp <= 0);
+      document.getElementById("stunStars").classList.toggle("show", state.monsterStunned && state.monsterHp > 0);
+
+      const intentEl = document.getElementById("monsterIntent");
+      if (state.monsterHp <= 0) { intentEl.textContent = "💀 已击败"; intentEl.className = "intent-pill stunned"; }
+      else if (state.monsterStunned) { intentEl.textContent = "💫 眩晕（跳过攻击）"; intentEl.className = "intent-pill stunned"; }
+      else { intentEl.textContent = `⚔️ 意图：攻击 ${state.monsterAtk}`; intentEl.className = "intent-pill"; }
+
+      document.getElementById("monsterHpBar").style.width = `${(state.monsterHp / state.monsterMaxHp) * 100}%`;
+      document.getElementById("monsterHpText").textContent = `HP ${state.monsterHp} / ${state.monsterMaxHp}`;
+
+      // 护盾区
+      document.getElementById("shieldBox").classList.toggle("broken", state.shieldBroken);
+      const blocksRow = document.getElementById("blocksRow");
+      const fractionWrap = document.getElementById("fractionWrap");
+      if (state.shield.denominator.length > 0) {
+        blocksRow.style.display = "none"; fractionWrap.style.display = "flex";
+        renderBlocksInto(document.getElementById("numRow"), state.shield.numerator, "分子");
+        renderBlocksInto(document.getElementById("denRow"), state.shield.denominator, "分母");
+      } else {
+        fractionWrap.style.display = "none"; blocksRow.style.display = "flex";
+        renderBlocksInto(blocksRow, state.shield.numerator, "");
+      }
+      renderedBlockIds = new Set([...state.shield.numerator.map((b) => b.id), ...state.shield.denominator.map((b) => b.id)]);
+
+      // 步骤记录
+      const chainEl = document.getElementById("historyChain");
+      chainEl.innerHTML = "";
+      state.history.forEach((step, idx) => {
+        if (idx > 0) { const eq = document.createElement("span"); eq.className = "history-eq"; eq.textContent = "="; chainEl.appendChild(eq); }
+        const span = document.createElement("span");
+        span.className = `history-step ${step.cancelled ? "cancelled" : ""}`;
+        span.innerHTML = step.html;
+        chainEl.appendChild(span);
+      });
+
+      // 手牌
+      const cardsGrid = document.getElementById("cardsGrid");
+      cardsGrid.innerHTML = "";
+      for (const card of CARDS) {
+        const disabled = state.gameOver || state.shieldBroken || state.energy < card.cost;
+        const cardEl = document.createElement("div");
+        cardEl.className = `card ${disabled ? "disabled" : ""}`;
+        cardEl.draggable = !disabled;
+        cardEl.innerHTML = `
+          <div class="card-top">
+            <div class="card-name-wrap"><span class="card-hotkey">${card.hotkey}</span><span class="card-name">${card.name}</span></div>
+            <span class="card-cost">${card.cost}</span>
+          </div>
+          <div class="card-formula">${card.formula}</div>
+          <div class="card-desc">${card.desc}</div>
+        `;
+        cardEl.addEventListener("click", () => { if (!disabled) castCard(card.id); });
+        cardEl.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", card.id));
+        cardsGrid.appendChild(cardEl);
+      }
+
+      document.getElementById("btnNewEnemy").disabled = state.gameOver || state.monsterHp <= 0;
+      document.getElementById("btnNextWave").style.display = state.monsterHp <= 0 ? "inline-block" : "none";
+      document.getElementById("btnEndTurn").style.display = state.monsterHp > 0 && !state.gameOver ? "inline-block" : "none";
+    }
+
+    // 交互绑定
+    document.getElementById("btnEndTurn").addEventListener("click", endTurn);
+    document.getElementById("btnNextWave").addEventListener("click", openRewardModal);
+    document.getElementById("btnModalRestart").addEventListener("click", restartGame);
+    document.getElementById("btnCancelChallenge").addEventListener("click", () => document.getElementById("challengeModal").classList.remove("open"));
+    document.getElementById("wavePreviewSelect").addEventListener("change", (e) => {
+      if (state.gameOver) return;
+      spawnEnemy(Number(e.target.value));
+    });
+    document.getElementById("btnNewEnemy").addEventListener("click", () => {
+      if (state.gameOver || state.monsterHp <= 0) return;
+      state.monsterStunned = false; state.shieldBroken = false;
+      state.shield = generateShieldForWave(state.wave);
+      state.energy = state.maxEnergy; renderedBlockIds = new Set();
+      resetShieldHistory(); autoSelectFirstReducible();
+      setFeedback("info", "已为你重新生成一道同难度护盾题！");
+      render();
+    });
+
+    const btnRestart = document.getElementById("btnRestart");
+    btnRestart.addEventListener("click", () => {
+      if (!btnRestart.classList.contains("confirming")) {
+        btnRestart.classList.add("confirming"); btnRestart.textContent = "确认重开？";
+        clearTimeout(state.restartConfirmTimer);
+        state.restartConfirmTimer = setTimeout(() => { btnRestart.classList.remove("confirming"); btnRestart.textContent = "重新开始"; }, 2500);
+        return;
+      }
+      clearTimeout(state.restartConfirmTimer);
+      btnRestart.classList.remove("confirming"); btnRestart.textContent = "重新开始";
+      restartGame();
+    });
+
+    const btnSound = document.getElementById("btnSound");
+    btnSound.addEventListener("click", () => {
+      const on = Sound.toggle();
+      btnSound.classList.toggle("active", on);
+      btnSound.textContent = on ? "音效：开" : "音效：关";
+    });
+
+    const btnChallenge = document.getElementById("btnChallengeMode");
+    btnChallenge.addEventListener("click", () => {
+      state.challengeMode = !state.challengeMode;
+      btnChallenge.classList.toggle("active", state.challengeMode);
+      btnChallenge.textContent = state.challengeMode ? "挑战模式：开" : "挑战模式：关";
+      setFeedback("info", state.challengeMode ? "已开启挑战模式：使用「十字相乘」时需亲自选择分解结果。" : "已关闭挑战模式。");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.querySelector(".modal-backdrop.open")) return;
+      if (e.key >= "1" && e.key <= "4") { const c = CARDS[Number(e.key) - 1]; if (c) castCard(c.id); }
+      else if (e.key === "Tab") { e.preventDefault(); cycleSelectedBlock(); }
+      else if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        if (state.monsterHp <= 0) openRewardModal();
+        else if (!state.gameOver) endTurn();
+      }
+    });
+
+    spawnEnemy(1);
+  </script>
+</body>
+</html>
