@@ -45,7 +45,7 @@
       max-width: 1140px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
       position: relative;
     }
 
@@ -1272,6 +1272,338 @@
       .card-name { font-size: 12px; }
       .card-effect-box { font-size: 9.5px; min-height: 40px; }
       .card-hotkey, .kbd-tip { display: none; }
+      .relic-bar { padding: 6px 10px; gap: 6px; }
+      .map-board { padding: 14px 8px; gap: 20px; }
+      .map-node { width: 54px; height: 54px; font-size: 20px; }
+      .map-node-label { font-size: 9px; }
+      .shop-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+    }
+
+    /* =========================================================
+       遗物栏 / 升级卡面 / 分支地图 / 商店 / 奇遇事件
+    ========================================================= */
+    .relic-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(16, 24, 48, 0.9), rgba(10, 15, 32, 0.9));
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .relic-bar-left, .relic-list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .badge.gold {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-weight: 800;
+    }
+    .badge.act {
+      background: rgba(167, 139, 250, 0.14);
+      border-color: rgba(167, 139, 250, 0.4);
+      color: #ddd6fe;
+      font-weight: 700;
+    }
+    .btn-map {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.16), rgba(180, 83, 9, 0.18));
+    }
+    .btn-map:hover { border-color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.25); }
+    .relic-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(22, 34, 64, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 12px;
+      color: #e2e8f0;
+      cursor: help;
+      user-select: none;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .relic-chip:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .relic-chip.ready {
+      border-color: #fde047;
+      background: rgba(251, 191, 36, 0.2);
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.45);
+      animation: chargedPulse 1.6s ease-in-out infinite;
+    }
+    .relic-chip.boss { border-color: rgba(244, 63, 94, 0.65); background: rgba(136, 19, 55, 0.32); }
+    .relic-chip.rare { border-color: rgba(251, 191, 36, 0.65); }
+    .relic-chip.uncommon { border-color: rgba(56, 189, 248, 0.55); }
+    .relic-chip .r-name { font-size: 11px; font-weight: 700; color: #f1f5f9; }
+    .relic-empty { font-size: 11.5px; color: var(--muted); }
+
+    /* 升级卡牌与零费高亮 */
+    .upgraded-name {
+      color: #6ee7b7 !important;
+      text-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+    }
+    .spell-card.upgraded, .mini-card.upgraded {
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.22), inset 0 0 12px rgba(52, 211, 153, 0.08);
+    }
+    .card-cost-gem.discounted {
+      background: radial-gradient(circle at 35% 30%, #bbf7d0, #10b981 70%, #064e3b);
+      border-color: #dcfce7;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.8), 0 3px 10px rgba(0, 0, 0, 0.65);
+    }
+    .upgrade-tag {
+      position: absolute;
+      bottom: 6px;
+      right: 7px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      color: #022c22;
+      background: #6ee7b7;
+    }
+
+    /* 奖励弹窗内嵌遗物区 */
+    .reward-relic-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .reward-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .relic-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .relic-card-btn {
+      background: linear-gradient(160deg, #1b284b, #0e162c);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .relic-card-btn:hover:not(:disabled) {
+      border-color: #fde047;
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
+    }
+    .relic-card-btn.claimed {
+      opacity: 0.55;
+      border-color: rgba(52, 211, 153, 0.65);
+      cursor: default;
+    }
+    .relic-card-icon {
+      font-size: 26px;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .relic-card-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .relic-card-name { font-size: 13.5px; font-weight: 800; color: #fde68a; }
+    .relic-card-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+    .reward-gold-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde047;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+
+    /* 分支地图弹窗 */
+    .modal.map-modal { max-width: 620px; }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(8, 13, 28, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .map-board {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 15%, rgba(244, 63, 94, 0.12), transparent 45%),
+                  radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.12), transparent 45%),
+                  linear-gradient(180deg, rgba(11, 16, 33, 0.96), rgba(8, 12, 26, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+    .map-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .map-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      width: 100%;
+    }
+    .map-node-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 82px;
+    }
+    .map-node {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(20, 30, 56, 0.96);
+      border: 2px solid rgba(148, 163, 184, 0.42);
+      color: #e2e8f0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      cursor: default;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .map-node.type-boss { width: 58px; height: 58px; font-size: 25px; border-color: rgba(244, 63, 94, 0.65); }
+    .map-node.type-elite { border-color: rgba(251, 146, 60, 0.65); }
+    .map-node.type-campfire { border-color: rgba(52, 211, 153, 0.6); }
+    .map-node.type-shop { border-color: rgba(251, 191, 36, 0.6); }
+    .map-node.type-event { border-color: rgba(167, 139, 250, 0.6); }
+    .map-node.visited {
+      opacity: 0.55;
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(30, 41, 59, 0.85);
+    }
+    .map-node.current {
+      opacity: 1;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), 0 0 22px rgba(56, 189, 248, 0.55);
+    }
+    .map-node.available {
+      opacity: 1;
+      cursor: pointer;
+      border-color: #fde047;
+      background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.28), rgba(20, 30, 56, 0.96) 72%);
+      animation: forgedPulse 1.5s ease-in-out infinite;
+    }
+    .map-node.available:hover { transform: scale(1.12); }
+    .map-node-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      background: rgba(8, 12, 26, 0.9);
+      padding: 1px 6px;
+      border-radius: 5px;
+      line-height: 1.25;
+    }
+    .map-node-wrap.is-avail .map-node-label { color: #fde68a; }
+    .map-node-wrap.is-current .map-node-label { color: #7dd3fc; }
+
+    /* 商店弹窗 */
+    .modal.shop-modal { max-width: 740px; }
+    .shop-section { display: flex; flex-direction: column; gap: 8px; }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 11px;
+      justify-items: center;
+    }
+    .shop-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .shop-price-btn {
+      width: 100%;
+      max-width: 176px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .shop-price-btn:hover:not(:disabled) { background: rgba(251, 191, 36, 0.28); }
+    .shop-price-btn.sold {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .shop-services {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    /* 奇遇事件弹窗 */
+    .event-story {
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #e2e8f0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .event-result {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #d1fae5;
+      font-size: 13.5px;
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -1298,6 +1630,16 @@
         <button class="btn-reset" id="btnNewEnemy">重铸结界</button>
         <button class="btn-danger-ghost" id="btnRestart">重开</button>
       </div>
+    </div>
+
+    <!-- 遗物 / 金币 / 地图状态栏 -->
+    <div class="relic-bar" id="relicBar">
+      <div class="relic-bar-left">
+        <span class="badge act" id="actFloorBadge">第 1 幕 · 1/7 层</span>
+        <span class="badge gold" id="goldBadge">🪙 50</span>
+        <button class="toggle-btn btn-map" id="btnOpenMap" title="查看分支地图 (M)">🗺️ 地图</button>
+      </div>
+      <div class="relic-list" id="relicList"></div>
     </div>
 
     <!-- 可折叠推导战报卷轴 -->
@@ -1413,7 +1755,7 @@
       </div>
     </div>
 
-    <div class="kbd-tip">快捷键：1~9 打出手牌 · 拖拽公式→符文 / 攻击→敌人 / 防御·策略→上划 · Tab 切换符文 · D 牌库 · H 战报 · Space/Enter 结束回合</div>
+    <div class="kbd-tip">快捷键：1~9 打出手牌 · 拖拽公式→符文 / 攻击→敌人 / 防御·策略→上划 · Tab 切换符文 · M 地图 · D 牌库 · H 战报 · Space/Enter 结束回合</div>
   </div>
 
   <!-- 全屏 SVG 特效层 -->
@@ -1454,6 +1796,54 @@
       <div class="modal-footer">
         <button class="btn-reset" id="btnCancelChallenge">取消释放（不耗能）</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 分支地图弹窗 -->
+  <div class="modal-backdrop" id="mapModal">
+    <div class="modal map-modal">
+      <div class="modal-header">
+        <h2 id="mapTitle">🗺️ 探索地图 · 第 1 幕</h2>
+        <button class="btn-reset" id="btnCloseMap">关闭</button>
+      </div>
+      <p id="mapDesc">选择下一处高光节点推进冒险（自下而上前往首领）：</p>
+      <div class="map-legend">
+        <span>⚔️ 普通战</span>
+        <span>💀 精英（必掉遗物）</span>
+        <span>❓ 奇遇事件</span>
+        <span>🛒 奥术商店</span>
+        <span>🔥 营火整备</span>
+        <span>👑 首领</span>
+      </div>
+      <div class="map-board" id="mapBoard">
+        <svg class="map-lines" id="mapLines" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="modal-footer" id="mapFooter"></div>
+    </div>
+  </div>
+
+  <!-- 商店弹窗 -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal shop-modal">
+      <div class="modal-header">
+        <h2>🛒 奥术行商</h2>
+        <span class="badge gold" id="shopGoldBadge">🪙 50</span>
+      </div>
+      <p>挑选卡牌、遗物或服务来强化你的构筑，离开后继续探索地图：</p>
+      <div id="shopContent"></div>
+      <div class="modal-footer">
+        <button class="btn-next" id="btnLeaveShop">离开商店 → 地图</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 奇遇事件弹窗 -->
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal">
+      <h2 id="eventTitle">❓ 奇遇事件</h2>
+      <div class="event-story" id="eventStory"></div>
+      <div id="eventChoices"></div>
+      <div class="modal-footer" id="eventFooter"></div>
     </div>
   </div>
 
@@ -1865,37 +2255,37 @@
 
     const CARD_CATALOG = {
       // 基础公式卡
-      common: { id: "common", name: "提公因式", kind: "formula", formulaKey: "common", cost: 1, theme: "cyan", rarity: "common", sigil: "common", color: "#38bdf8", text: "ma+mb → m(a+b)" },
-      diffSq: { id: "diffSq", name: "平方差", kind: "formula", formulaKey: "diffSq", cost: 1, theme: "violet", rarity: "common", sigil: "diffSq", color: "#a78bfa", text: "a²-b² → (a+b)(a-b)" },
-      perfSq: { id: "perfSq", name: "完全平方", kind: "formula", formulaKey: "perfSq", cost: 1, theme: "gold", rarity: "common", sigil: "perfSq", color: "#fbbf24", text: "a²±2ab+b² → (a±b)²" },
-      cross:  { id: "cross",  name: "十字相乘", kind: "formula", formulaKey: "cross", cost: 2, theme: "crimson", rarity: "common", sigil: "cross", color: "#f43f5e", text: "ax²+bx+c → (..)(..)" },
+      common: { id: "common", name: "提公因式", kind: "formula", formulaKey: "common", cost: 1, theme: "cyan", rarity: "common", sigil: "common", color: "#38bdf8", text: "ma+mb → m(a+b)", upgrade: { cost: 0, text: "0费！ma+mb → m(a+b)" } },
+      diffSq: { id: "diffSq", name: "平方差", kind: "formula", formulaKey: "diffSq", cost: 1, theme: "violet", rarity: "common", sigil: "diffSq", color: "#a78bfa", text: "a²-b² → (a+b)(a-b)", upgrade: { cost: 0, text: "0费！a²-b² → (a+b)(a-b)" } },
+      perfSq: { id: "perfSq", name: "完全平方", kind: "formula", formulaKey: "perfSq", cost: 1, theme: "gold", rarity: "common", sigil: "perfSq", color: "#fbbf24", text: "a²±2ab+b² → (a±b)²", upgrade: { cost: 0, text: "0费！a²±2ab+b² → (a±b)²" } },
+      cross:  { id: "cross",  name: "十字相乘", kind: "formula", formulaKey: "cross", cost: 2, theme: "crimson", rarity: "common", sigil: "cross", color: "#f43f5e", text: "ax²+bx+c → (..)(..)", upgrade: { cost: 1, text: "1费！ax²+bx+c → (..)(..)" } },
 
       // 基础防攻策略
-      barrier: { id: "barrier", name: "奥术护壁", kind: "defense", cost: 1, theme: "steel", rarity: "common", sigil: "shield", color: "#60a5fa", text: "获得 6 点格挡" },
-      bolt:    { id: "bolt",    name: "奥术飞弹", kind: "attack",  cost: 1, theme: "crimson", rarity: "common", sigil: "sword",  color: "#fb7185", text: "造成 6 点伤害" },
-      tutor:   { id: "tutor",   name: "灵感检索", kind: "tactic",  cost: 0, theme: "emerald", rarity: "common", sigil: "tactic", color: "#34d399", text: "检索1张可用公式卡；无则抽1" },
+      barrier: { id: "barrier", name: "奥术护壁", kind: "defense", cost: 1, theme: "steel", rarity: "common", sigil: "shield", color: "#60a5fa", text: "获得 6 点格挡", upgrade: { text: "获得 9 点格挡" } },
+      bolt:    { id: "bolt",    name: "奥术飞弹", kind: "attack",  cost: 1, theme: "crimson", rarity: "common", sigil: "sword",  color: "#fb7185", text: "造成 6 点伤害", upgrade: { text: "造成 9 点伤害" } },
+      tutor:   { id: "tutor",   name: "灵感检索", kind: "tactic",  cost: 0, theme: "emerald", rarity: "common", sigil: "tactic", color: "#34d399", text: "检索1张可用公式卡；无则抽1", upgrade: { text: "检索1可用公式并回1法力；无则抽2" } },
 
       // 可构筑公式进阶（5张）
-      commonPlus:  { id: "commonPlus",  name: "提公因式+", kind: "formula", formulaKey: "common", cost: 1, theme: "cyan",    rarity: "uncommon", sigil: "common", color: "#38bdf8", text: "提公因式，成功时抽 1 张牌" },
-      diffBurst:   { id: "diffBurst",   name: "平方差·瞬裂", kind: "formula", formulaKey: "diffSq", cost: 1, theme: "violet",  rarity: "uncommon", sigil: "diffSq", color: "#a78bfa", text: "平方差拆解，造成 6 点穿透伤" },
-      perfWall:    { id: "perfWall",    name: "完全平方·壁垒", kind: "formula", formulaKey: "perfSq", cost: 1, theme: "gold",    rarity: "uncommon", sigil: "perfSq", color: "#fbbf24", text: "完全平方折叠，获得 7 点格挡" },
-      crossMaster: { id: "crossMaster", name: "十字相乘+", kind: "formula", formulaKey: "cross", cost: 1, theme: "crimson", rarity: "rare",     sigil: "cross",  color: "#f43f5e", text: "仅1费十字相乘，成功回复1法力" },
-      omni:        { id: "omni",        name: "万能解构", kind: "formula", formulaKey: "omni",   cost: 2, theme: "gold",    rarity: "rare",     sigil: "omni",   color: "#fde047", text: "自动匹配公式并造成6穿透伤" },
+      commonPlus:  { id: "commonPlus",  name: "提公因式·汲取", kind: "formula", formulaKey: "common", cost: 1, theme: "cyan",    rarity: "uncommon", sigil: "common", color: "#38bdf8", text: "提公因式，成功时抽 1 张牌", upgrade: { text: "提公因式，成功时抽 2 张牌" } },
+      diffBurst:   { id: "diffBurst",   name: "平方差·瞬裂", kind: "formula", formulaKey: "diffSq", cost: 1, theme: "violet",  rarity: "uncommon", sigil: "diffSq", color: "#a78bfa", text: "平方差拆解，造成 6 点穿透伤", upgrade: { text: "平方差拆解，造成 10 点穿透伤" } },
+      perfWall:    { id: "perfWall",    name: "完全平方·壁垒", kind: "formula", formulaKey: "perfSq", cost: 1, theme: "gold",    rarity: "uncommon", sigil: "perfSq", color: "#fbbf24", text: "完全平方折叠，获得 7 点格挡", upgrade: { text: "完全平方折叠，获得 11 点格挡" } },
+      crossMaster: { id: "crossMaster", name: "十字相乘·精通", kind: "formula", formulaKey: "cross", cost: 1, theme: "crimson", rarity: "rare",     sigil: "cross",  color: "#f43f5e", text: "仅1费十字相乘，成功回复1法力", upgrade: { cost: 0, text: "0费十字相乘，成功回复1法力" } },
+      omni:        { id: "omni",        name: "万能解构", kind: "formula", formulaKey: "omni",   cost: 2, theme: "gold",    rarity: "rare",     sigil: "omni",   color: "#fde047", text: "自动匹配公式并造成6穿透伤", upgrade: { cost: 1, text: "1费自动匹配公式并造成9穿透伤" } },
 
       // 可构筑攻击（3张）
-      factorSlash: { id: "factorSlash", name: "因式斩击", kind: "attack", cost: 1, theme: "crimson", rarity: "common",   sigil: "sword", color: "#fb7185", text: "造成 4+因子数×3 点伤害" },
-      chainStrike: { id: "chainStrike", name: "连环推导", kind: "attack", cost: 1, theme: "crimson", rarity: "uncommon", sigil: "sword", color: "#f43f5e", text: "造成5伤；本回合每拆1次追加1段" },
-      verdict:     { id: "verdict",     name: "真理裁决", kind: "attack", cost: 2, theme: "gold",    rarity: "rare",     sigil: "omni",  color: "#fbbf24", text: "造成14伤；破盾后翻倍为28" },
+      factorSlash: { id: "factorSlash", name: "因式斩击", kind: "attack", cost: 1, theme: "crimson", rarity: "common",   sigil: "sword", color: "#fb7185", text: "造成 4+因子数×3 点伤害", upgrade: { text: "造成 6+因子数×4 点伤害" } },
+      chainStrike: { id: "chainStrike", name: "连环推导", kind: "attack", cost: 1, theme: "crimson", rarity: "uncommon", sigil: "sword", color: "#f43f5e", text: "造成5伤；本回合每拆1次追加1段", upgrade: { text: "造成7伤；本回合每拆1次追加1段" } },
+      verdict:     { id: "verdict",     name: "真理裁决", kind: "attack", cost: 2, theme: "gold",    rarity: "rare",     sigil: "omni",  color: "#fbbf24", text: "造成14伤；破盾后翻倍为28", upgrade: { text: "造成18伤；破盾后翻倍为36" } },
 
       // 可构筑防御（3张）
-      deflect:      { id: "deflect",      name: "逻辑偏折", kind: "defense", cost: 1, theme: "steel",   rarity: "common",   sigil: "shield", color: "#60a5fa", text: "得5格挡；本回合拆过则+5" },
-      weakenWard:   { id: "weakenWard",   name: "解构力场", kind: "defense", cost: 1, theme: "violet",  rarity: "uncommon", sigil: "shield", color: "#a78bfa", text: "得5格挡，敌人虚弱 2 回合" },
-      mirrorShield: { id: "mirrorShield", name: "等式镜像", kind: "defense", cost: 2, theme: "steel",   rarity: "uncommon", sigil: "shield", color: "#38bdf8", text: "得12格挡，抽 1 张牌" },
+      deflect:      { id: "deflect",      name: "逻辑偏折", kind: "defense", cost: 1, theme: "steel",   rarity: "common",   sigil: "shield", color: "#60a5fa", text: "得5格挡；本回合拆过则+5", upgrade: { text: "得7格挡；本回合拆过则+7" } },
+      weakenWard:   { id: "weakenWard",   name: "解构力场", kind: "defense", cost: 1, theme: "violet",  rarity: "uncommon", sigil: "shield", color: "#a78bfa", text: "得5格挡，敌人虚弱 2 回合", upgrade: { text: "得8格挡，敌人虚弱 3 回合" } },
+      mirrorShield: { id: "mirrorShield", name: "等式镜像", kind: "defense", cost: 2, theme: "steel",   rarity: "uncommon", sigil: "shield", color: "#38bdf8", text: "得12格挡，抽 1 张牌", upgrade: { text: "得16格挡，抽 2 张牌" } },
 
       // 可构筑策略与能力（3张）
-      accelerate:     { id: "accelerate",     name: "思维加速", kind: "tactic", cost: 0, theme: "emerald", rarity: "uncommon", sigil: "tactic", color: "#34d399", text: "抽2张牌；本回合拆过回1法力" },
-      powerArmor:     { id: "powerArmor",     name: "奥术充能", kind: "power",  cost: 1, theme: "gold",    rarity: "rare",     sigil: "power",  color: "#fbbf24", exhaust: true, text: "能力：每次拆解获得3点格挡" },
-      powerResonance: { id: "powerResonance", name: "链式共鸣", kind: "power",  cost: 1, theme: "emerald", rarity: "rare",     sigil: "power",  color: "#34d399", exhaust: true, text: "能力：每次拆解造成4穿透伤" },
+      accelerate:     { id: "accelerate",     name: "思维加速", kind: "tactic", cost: 0, theme: "emerald", rarity: "uncommon", sigil: "tactic", color: "#34d399", text: "抽2张牌；本回合拆过回1法力", upgrade: { text: "抽3张牌；本回合拆过回1法力" } },
+      powerArmor:     { id: "powerArmor",     name: "奥术充能", kind: "power",  cost: 1, theme: "gold",    rarity: "rare",     sigil: "power",  color: "#fbbf24", exhaust: true, text: "能力：每次拆解获得3点格挡", upgrade: { text: "能力：每次拆解获得5点格挡" } },
+      powerResonance: { id: "powerResonance", name: "链式共鸣", kind: "power",  cost: 1, theme: "emerald", rarity: "rare",     sigil: "power",  color: "#34d399", exhaust: true, text: "能力：每次拆解造成4穿透伤", upgrade: { text: "能力：每次拆解造成6穿透伤" } },
 
       // 敌方施加的诅咒/噪点牌
       noise: { id: "noise", name: "逻辑噪点", kind: "curse", cost: 1, theme: "curse", rarity: "common", sigil: "noise", color: "#9333ea", exhaust: true, text: "消耗净化；留手回合末受2伤" }
@@ -1913,6 +2303,21 @@
       "accelerate", "powerArmor", "powerResonance"
     ];
 
+    const RELIC_CATALOG = {
+      primerLens:      { id: "primerLens",      name: "解析透镜",   icon: "🔍", rarity: "starter",  desc: "每场战斗开始时获得 4 点格挡。" },
+      zeroCatalyst:    { id: "zeroCatalyst",    name: "零费触媒",   icon: "✨", rarity: "rare",     desc: "每回合打出的第 1 张公式牌费用为 0。" },
+      shatterVamp:     { id: "shatterVamp",     name: "破盾虹吸",   icon: "🩸", rarity: "uncommon", desc: "每次击碎结界回复 4 点 HP。" },
+      factorPrism:     { id: "factorPrism",     name: "因式棱镜",   icon: "💎", rarity: "uncommon", desc: "每因子破盾伤害 +3。" },
+      ironTheorem:     { id: "ironTheorem",     name: "铁壁定理",   icon: "🛡️", rarity: "uncommon", desc: "每次拆解因式额外获得 2 点格挡。" },
+      manaCore:        { id: "manaCore",        name: "奥术核心",   icon: "⚡", rarity: "boss",     desc: "最大法力上限 +1。" },
+      scholarQuill:    { id: "scholarQuill",    name: "学者鹅毛笔", icon: "🪶", rarity: "uncommon", desc: "每场战斗第 1 回合额外抽 2 张牌。" },
+      cancelAmplifier: { id: "cancelAmplifier", name: "约分增幅器", icon: "🌀", rarity: "uncommon", desc: "每次破盾额外施加 1 层易伤与 1 层虚弱。" },
+      goldCompass:     { id: "goldCompass",     name: "炼金罗盘",   icon: "🧭", rarity: "common",   desc: "每次战斗胜利额外获得 +20 金币。" },
+      calmMind:        { id: "calmMind",        name: "冷静护符",   icon: "🧿", rarity: "rare",     desc: "逻辑反噬不再扣除 HP（仅扣 1 法力）。" }
+    };
+    const RELIC_POOL = Object.keys(RELIC_CATALOG).filter((id) => id !== "primerLens");
+    const BOSS_RELIC_POOL = ["manaCore", "zeroCatalyst", "calmMind", "factorPrism", "scholarQuill", "shatterVamp", "cancelAmplifier", "ironTheorem"];
+
     const KIND_LABELS = {
       formula: "公式",
       attack: "攻击",
@@ -1922,6 +2327,15 @@
       curse: "噪点"
     };
     const RARITY_LABELS = { common: "普通", uncommon: "精良", rare: "稀有" };
+    const CARD_PRICES = { common: 45, uncommon: 70, rare: 100 };
+    const MAP_NODE_META = {
+      battle:   { icon: "⚔️", label: "普通战" },
+      elite:    { icon: "💀", label: "精英战" },
+      event:    { icon: "❓", label: "奇遇" },
+      shop:     { icon: "🛒", label: "商店" },
+      campfire: { icon: "🔥", label: "营火" },
+      boss:     { icon: "👑", label: "首领" }
+    };
 
     /* =========================================================
        5. 游戏状态、伤害/格挡引擎与 VFX
@@ -1940,7 +2354,47 @@
     }
 
     let cardUidSeq = 1;
-    const makeCardInst = (id, temp = false) => ({ uid: "c" + cardUidSeq++, id, temp });
+    const makeCardInst = (id, temp = false, upgraded = false) => ({ uid: "c" + cardUidSeq++, id, temp, upgraded: Boolean(upgraded) });
+
+    function getCardDef(instOrId, upgraded = false) {
+      const id = typeof instOrId === "string" ? instOrId : instOrId.id;
+      const isUp = typeof instOrId === "string" ? Boolean(upgraded) : Boolean(instOrId.upgraded);
+      const base = CARD_CATALOG[id];
+      if (!base) return null;
+      if (isUp && base.upgrade) {
+        return { ...base, ...base.upgrade, name: `${base.name}+`, upgraded: true };
+      }
+      return { ...base, upgraded: false };
+    }
+
+    function hasRelic(id) {
+      return state.relics.includes(id);
+    }
+
+    function grantRelic(id) {
+      if (!RELIC_CATALOG[id] || hasRelic(id)) return false;
+      state.relics.push(id);
+      if (id === "manaCore") state.maxEnergy += 1;
+      return true;
+    }
+
+    function pickRandomRelics(count, pool = RELIC_POOL) {
+      const avail = pool.filter((id) => !hasRelic(id));
+      if (avail.length >= count) return shuffle(avail).slice(0, count);
+      const fallback = RELIC_POOL.filter((id) => !hasRelic(id) && !avail.includes(id));
+      return [...shuffle(avail), ...shuffle(fallback)].slice(0, count);
+    }
+
+    function getEffectiveCardCost(inst) {
+      const def = getCardDef(inst);
+      if (!def) return 0;
+      if (hasRelic("zeroCatalyst") && def.kind === "formula" && !state.freeFormulaUsedThisTurn) return 0;
+      return def.cost;
+    }
+
+    function getEffectiveDmgPerFactor() {
+      return state.dmgPerFactor + (hasRelic("factorPrism") ? 3 : 0);
+    }
 
     const HAND_DRAW = 5;
     const MAX_HAND = 9;
@@ -1948,6 +2402,17 @@
 
     const state = {
       wave: 1,
+      act: 1,
+      floor: 1,
+      gold: 50,
+      relics: [],
+      freeFormulaUsedThisTurn: false,
+      isEliteFight: false,
+      isBossFight: false,
+      map: null,
+      mapRequireChoice: false,
+      usedEvents: [],
+
       playerHp: 40,
       playerMaxHp: 40,
       playerBlock: 0,
@@ -2181,18 +2646,18 @@
       return keys;
     }
 
-    function tutorUsableFormula() {
+    function tutorUsableFormula(upgraded = false) {
       if (state.shieldBroken) {
-        const d = drawCards(1);
-        return d > 0 ? "结界已碎，改为抽取 1 张牌！" : "手牌已满或无牌可抽。";
+        const d = drawCards(upgraded ? 2 : 1);
+        return d > 0 ? `结界已碎，改为抽取 ${d} 张牌！` : "手牌已满或无牌可抽。";
       }
       const usableKeys = findUsableFormulaKeys();
       if (usableKeys.length === 0) {
-        drawCards(1);
-        return "未找到可用公式，抽取 1 张牌。";
+        const d = drawCards(upgraded ? 2 : 1);
+        return `未找到可用公式，抽取 ${d} 张牌。`;
       }
       const isMatch = (inst) => {
-        const def = CARD_CATALOG[inst.id];
+        const def = getCardDef(inst);
         return def && def.kind === "formula" && (def.formulaKey === "omni" || usableKeys.includes(def.formulaKey));
       };
       // 优先从抽牌堆、再从弃牌堆检索
@@ -2201,21 +2666,24 @@
         if (idx !== -1 && state.hand.length < MAX_HAND) {
           const [found] = pile.splice(idx, 1);
           state.hand.push(found);
+          if (upgraded) state.energy += 1;
           Sound.draw();
-          return `从${label}检索到「${CARD_CATALOG[found.id].name}」！`;
+          return `从${label}检索到「${getCardDef(found).name}」${upgraded ? "并回复 1 法力" : ""}！`;
         }
       }
-      // 若手牌已持有可用卡，改为抽 1 张牌
+      // 若手牌已持有可用卡，改为抽牌
       if (state.hand.some(isMatch)) {
-        const d = drawCards(1);
-        return d > 0 ? "手牌已有可用公式，改为抽 1 张牌。" : "手牌已有可用公式。";
+        const d = drawCards(upgraded ? 2 : 1);
+        if (upgraded) state.energy += 1;
+        return d > 0 ? `手牌已有可用公式，改为抽 ${d} 张牌${upgraded ? "并回复 1 法力" : ""}。` : "手牌已有可用公式。";
       }
       // 极端保底：玩家若删光了所需公式卡，临时构筑一张（消耗）防止死局
       if (state.hand.length < MAX_HAND) {
         const tempId = usableKeys[0];
         state.hand.push(makeCardInst(tempId, true));
+        if (upgraded) state.energy += 1;
         Sound.draw();
-        return `牌库缺少对应公式，已临时构筑「${CARD_CATALOG[tempId].name}」！`;
+        return `牌库缺少对应公式，已临时构筑「${CARD_CATALOG[tempId].name}」${upgraded ? "并回复 1 法力" : ""}！`;
       }
       return "手牌已满，无法继续检索。";
     }
@@ -2287,47 +2755,75 @@
     /* =========================================================
        7. 战斗流程：开战 / 出牌 / 破盾 / 敌方行动
     ========================================================= */
-    function spawnEnemy(wave) {
+    function spawnEnemy(wave, opts = {}) {
       cancelAim();
+      const nodeType = opts.nodeType || "battle";
+      const act = opts.act || state.act || 1;
       state.wave = wave;
-      if (wave > state.bestWave) { state.bestWave = wave; saveStats(); }
-      const m = MONSTERS[(wave - 1) % MONSTERS.length];
+      state.isEliteFight = nodeType === "elite";
+      state.isBossFight = nodeType === "boss";
+      const progressRank = Math.max(wave, (act - 1) * 7 + state.floor);
+      if (progressRank > state.bestWave) { state.bestWave = progressRank; saveStats(); }
+
+      let m;
+      if (nodeType === "boss") {
+        m = MONSTERS[4];
+      } else {
+        m = MONSTERS[(wave - 1) % MONSTERS.length];
+      }
       state.monster = m;
-      state.monsterName = `${m.name} Lv.${wave}`;
-      state.monsterMaxHp = m.baseHp + (wave > 5 ? (wave - 5) * 18 : 0);
+
+      if (nodeType === "boss") {
+        state.monsterName = `【首领】${m.name} Lv.${wave}`;
+        state.monsterMaxHp = 105 + (act - 1) * 35;
+        state.monsterStr = act > 1 ? act - 1 : 0;
+        state.monsterBlock = 0;
+      } else if (nodeType === "elite") {
+        state.monsterName = `【精英】${m.name} Lv.${wave}`;
+        state.monsterMaxHp = Math.round((m.baseHp + (wave > 5 ? (wave - 5) * 18 : 0)) * 1.35);
+        state.monsterStr = 1 + (act > 1 ? act - 1 : 0);
+        state.monsterBlock = 6;
+      } else {
+        state.monsterName = `${m.name} Lv.${wave}`;
+        state.monsterMaxHp = m.baseHp + (wave > 5 ? (wave - 5) * 18 : 0);
+        state.monsterStr = act > 1 ? act - 1 : 0;
+        state.monsterBlock = 0;
+      }
+
       state.monsterHp = state.monsterMaxHp;
-      state.monsterBlock = 0;
       state.monsterVuln = 0;
       state.monsterWeak = 0;
-      state.monsterStr = 0;
       state.monsterTurnIdx = 0;
       state.monsterStunned = false;
 
-      state.playerBlock = 0;
+      state.playerBlock = hasRelic("primerLens") ? 4 : 0;
       state.powers = { splitBlock: 0, splitDmg: 0 };
       state.turnSplits = 0;
       state.tutorUsedThisTurn = false;
+      state.freeFormulaUsedThisTurn = false;
       state.energy = state.maxEnergy;
 
-      state.shield = generateShieldForWave(wave);
+      state.shield = generateShieldForWave(nodeType === "boss" ? Math.max(wave, 5) : wave);
       state.shieldBroken = false;
       renderedBlockIds = new Set();
       resetShieldHistory();
       autoSelectFirstReducible();
 
-      // 重置牌堆并起手抽 5 张
-      state.drawPile = shuffle(state.masterDeck.map((c) => makeCardInst(c.id)));
+      // 重置牌堆（保留升级状态）并起手抽牌
+      state.drawPile = shuffle(state.masterDeck.map((c) => makeCardInst(c.id, false, c.upgraded)));
       state.hand = [];
       state.discardPile = [];
       state.exhaustPile = [];
-      drawCards(HAND_DRAW);
+      const firstDraw = HAND_DRAW + (hasRelic("scholarQuill") ? 2 : 0);
+      drawCards(firstDraw);
 
       const sel = document.getElementById("wavePreviewSelect");
       if (sel && wave >= 1 && wave <= 5) sel.value = String(wave);
 
+      const tag = nodeType === "boss" ? "首领降临！" : (nodeType === "elite" ? "精英强敌（必掉遗物）！" : "");
       setFeedback("info", state.shield.denominator.length > 0
-        ? `遭遇「${m.name}」分式结界！拆解分子分母自动约分，注意防守敌方攻势！`
-        : `遭遇「${m.name}」！结界存在时攻击减半，破盾施加易伤，打断蓄力可眩晕！`);
+        ? `${tag}遭遇「${state.monsterName}」分式结界！拆解分子分母自动约分，注意防守敌方攻势！`
+        : `${tag}遭遇「${state.monsterName}」！结界存在时攻击减半，破盾施加易伤，打断蓄力可眩晕！`);
       render();
     }
 
@@ -2374,8 +2870,13 @@
       state.energy = Math.max(0, state.energy - 1);
       state.streak = 0; state.runBacklashes += 1; state.totalBacklashes += 1;
       saveStats();
-      dealDamageToPlayer(state.backlashDmg, { bypassBlock: true });
-      setFeedback("err", `逻辑反噬（-1法力, -${state.backlashDmg}HP）：${reason}`);
+      if (hasRelic("calmMind")) {
+        spawnFloatingText("冷静护符免疫HP", "block");
+        setFeedback("err", `逻辑反噬（-1法力，冷静护符免除 HP 伤害）：${reason}`);
+      } else {
+        dealDamageToPlayer(state.backlashDmg, { bypassBlock: true });
+        setFeedback("err", `逻辑反噬（-1法力, -${state.backlashDmg}HP）：${reason}`);
+      }
       if (state.playerHp <= 0) { state.gameOver = true; showGameOver("玩家 HP 归零，挑战失败！"); }
       render();
       triggerBlockShake(blockId);
@@ -2383,20 +2884,28 @@
 
     function applyFormulaExtras(def) {
       const extras = [];
+      const up = Boolean(def.upgraded);
       if (def.id === "commonPlus") {
-        if (drawCards(1) > 0) extras.push("抽 1 张牌");
+        const cnt = up ? 2 : 1;
+        const drawn = drawCards(cnt);
+        if (drawn > 0) extras.push(`抽 ${drawn} 张牌`);
       } else if (def.id === "diffBurst") {
-        const d = dealDamageToMonster(6, { isPiercing: true });
+        const d = dealDamageToMonster(up ? 10 : 6, { isPiercing: true });
         extras.push(`穿透 ${d.finalDmg} 伤`);
       } else if (def.id === "perfWall") {
-        gainPlayerBlock(7);
-        extras.push("格挡 +7");
+        const blk = up ? 11 : 7;
+        gainPlayerBlock(blk);
+        extras.push(`格挡 +${blk}`);
       } else if (def.id === "crossMaster") {
         state.energy += 1;
         extras.push("回复 1 法力");
       } else if (def.id === "omni") {
-        const d = dealDamageToMonster(6, { isPiercing: true });
+        const d = dealDamageToMonster(up ? 9 : 6, { isPiercing: true });
         extras.push(`穿透 ${d.finalDmg} 伤`);
+      }
+      if (hasRelic("ironTheorem")) {
+        gainPlayerBlock(2);
+        extras.push("铁壁+2盾");
       }
       if (state.powers.splitBlock > 0) {
         gainPlayerBlock(state.powers.splitBlock);
@@ -2416,7 +2925,11 @@
       const targetPt = targetDom ? getElCenter(targetDom) : getElCenter(document.getElementById("shieldAltar"));
       fireSpellBeam(getPlayerStaffPoint(), targetPt, def.color);
 
-      state.energy -= def.cost;
+      const usedZeroRelic = hasRelic("zeroCatalyst") && def.kind === "formula" && !state.freeFormulaUsedThisTurn;
+      const paidCost = getEffectiveCardCost(inst);
+      state.energy = Math.max(0, state.energy - paidCost);
+      if (usedZeroRelic) state.freeFormulaUsedThisTurn = true;
+
       consumeCardFromHand(inst);
       ref.list.splice(ref.idx, 1, ...result.blocks);
       state.turnSplits += 1;
@@ -2425,10 +2938,12 @@
       const cancelled = cancelCommonFactors();
       state.history.push({ html: formatShieldHTML(state.shield), cancelled: cancelled > 0 });
       const extras = applyFormulaExtras(def);
+      if (usedZeroRelic) extras.unshift("零费触媒");
 
+      const perFactor = getEffectiveDmgPerFactor();
       if (cancelled > 0) {
         Sound.cancel();
-        spawnFloatingText(`约分 +${cancelled * state.dmgPerFactor}`, "cancel");
+        spawnFloatingText(`约分 +${cancelled * perFactor}`, "cancel");
       } else {
         Sound.split();
       }
@@ -2436,9 +2951,18 @@
       const allDone = state.shield.numerator.every((b) => b.isIrreducible) && state.shield.denominator.every((b) => b.isIrreducible);
       if (allDone && state.monsterHp > 0) {
         const factorCount = Math.max(1, countCurrentFactors());
-        const rawDmg = state.dmgPerFactor * factorCount;
+        const rawDmg = perFactor * factorCount;
         const dmgRes = dealDamageToMonster(rawDmg, { ignoreShield: true });
-        state.monsterVuln += 2;
+        const vulnAdd = hasRelic("cancelAmplifier") ? 3 : 2;
+        state.monsterVuln += vulnAdd;
+        if (hasRelic("cancelAmplifier")) state.monsterWeak += 1;
+
+        if (hasRelic("shatterVamp")) {
+          const healAmt = Math.min(4, state.playerMaxHp - state.playerHp);
+          state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 4);
+          if (healAmt > 0) spawnFloatingText(`+${healAmt} HP 虹吸`, "cancel");
+        }
+
         state.shieldBroken = true;
         state.selectedBlockId = null;
         state.streak += 1; state.runShieldsBroken += 1; state.totalBroken += 1;
@@ -2455,6 +2979,7 @@
           fireSpellBeam(altarPt, monsterPt, "#fbbf24");
         }, 90);
 
+        const ampNote = hasRelic("cancelAmplifier") ? `易伤${vulnAdd}+虚弱1` : `易伤${vulnAdd}`;
         if (state.monsterHp <= 0) {
           Sound.victory();
           setFeedback("ok", `⚡ 结界碎裂！暴击 ${dmgRes.finalDmg}（${factorCount} 因子），击败 ${state.monsterName}！`);
@@ -2463,8 +2988,8 @@
           setFeedback(
             "ok",
             interrupted
-              ? `⚡ 蓄力打断！破盾 ${dmgRes.finalDmg} + 易伤2 + 眩晕敌人！抓紧输出！`
-              : `⚡ 破盾 ${dmgRes.finalDmg} + 易伤2！（敌人未眩晕，请格挡或爆发斩杀！）`
+              ? `⚡ 蓄力打断！破盾 ${dmgRes.finalDmg} + ${ampNote} + 眩晕敌人！抓紧输出！`
+              : `⚡ 破盾 ${dmgRes.finalDmg} + ${ampNote}！（敌人未眩晕，请格挡或爆发斩杀！）`
           );
         }
       } else if (state.monsterHp <= 0) {
@@ -2482,9 +3007,10 @@
       if (state.gameOver || state.monsterHp <= 0) return;
       const inst = state.hand.find((c) => c.uid === uid);
       if (!inst) return;
-      const def = CARD_CATALOG[inst.id];
+      const def = getCardDef(inst);
       if (!def) return;
-      if (state.energy < def.cost) {
+      const cost = getEffectiveCardCost(inst);
+      if (state.energy < cost) {
         setFeedback("err", "法力不足！点击「结束回合」回复法力。");
         return;
       }
@@ -2520,7 +3046,8 @@
       }
 
       // 攻击 / 防御 / 策略 / 能力 / 噪点牌
-      state.energy -= def.cost;
+      const up = Boolean(def.upgraded);
+      state.energy -= cost;
       consumeCardFromHand(inst);
 
       if (def.kind === "attack") {
@@ -2532,23 +3059,25 @@
 
         let msg = "";
         if (def.id === "bolt") {
-          const r = dealDamageToMonster(6);
-          msg = `奥术飞弹造成 ${r.finalDmg} 伤害${!state.shieldBroken ? "（结界减伤）" : ""}。`;
+          const r = dealDamageToMonster(up ? 9 : 6);
+          msg = `${def.name}造成 ${r.finalDmg} 伤害${!state.shieldBroken ? "（结界减伤）" : ""}。`;
         } else if (def.id === "factorSlash") {
-          const raw = 4 + countCurrentFactors() * 3;
+          const raw = (up ? 6 : 4) + countCurrentFactors() * (up ? 4 : 3);
           const r = dealDamageToMonster(raw);
-          msg = `因式斩击造成 ${r.finalDmg} 伤害！`;
+          msg = `${def.name}造成 ${r.finalDmg} 伤害！`;
         } else if (def.id === "chainStrike") {
           const hits = 1 + state.turnSplits;
+          const per = up ? 7 : 5;
           let total = 0;
           for (let h = 0; h < hits && state.monsterHp > 0; h++) {
-            total += dealDamageToMonster(5).finalDmg;
+            total += dealDamageToMonster(per).finalDmg;
           }
-          msg = `连环推导 ${hits} 段共造成 ${total} 伤害！`;
+          msg = `${def.name} ${hits} 段共造成 ${total} 伤害！`;
         } else if (def.id === "verdict") {
-          const raw = state.shieldBroken ? 28 : 14;
+          const base = up ? 18 : 14;
+          const raw = state.shieldBroken ? base * 2 : base;
           const r = dealDamageToMonster(raw);
-          msg = state.shieldBroken ? `真理裁决破盾双倍：${r.finalDmg} 伤害！` : `真理裁决造成 ${r.finalDmg} 伤害。`;
+          msg = state.shieldBroken ? `${def.name}破盾双倍：${r.finalDmg} 伤害！` : `${def.name}造成 ${r.finalDmg} 伤害。`;
         }
         if (state.monsterHp <= 0) {
           Sound.victory();
@@ -2558,42 +3087,50 @@
         }
       } else if (def.kind === "defense") {
         if (def.id === "barrier") {
-          gainPlayerBlock(6);
-          setFeedback("ok", "获得 6 点格挡！");
+          const blk = up ? 9 : 6;
+          gainPlayerBlock(blk);
+          setFeedback("ok", `获得 ${blk} 点格挡！`);
         } else if (def.id === "deflect") {
-          const bonus = state.turnSplits > 0 ? 5 : 0;
-          gainPlayerBlock(5 + bonus);
-          setFeedback("ok", bonus ? "推导共振！获得 10 点格挡！" : "获得 5 点格挡。");
+          const base = up ? 7 : 5;
+          const bonus = state.turnSplits > 0 ? base : 0;
+          gainPlayerBlock(base + bonus);
+          setFeedback("ok", bonus ? `推导共振！获得 ${base + bonus} 点格挡！` : `获得 ${base} 点格挡。`);
         } else if (def.id === "weakenWard") {
-          gainPlayerBlock(5);
-          state.monsterWeak += 2;
-          setFeedback("ok", "获得 5 点格挡，敌人虚弱 2 回合（攻击 -25%）！");
+          const blk = up ? 8 : 5;
+          const wk = up ? 3 : 2;
+          gainPlayerBlock(blk);
+          state.monsterWeak += wk;
+          setFeedback("ok", `获得 ${blk} 点格挡，敌人虚弱 ${wk} 回合（攻击 -25%）！`);
         } else if (def.id === "mirrorShield") {
-          gainPlayerBlock(12);
-          drawCards(1);
-          setFeedback("ok", "获得 12 点格挡，抽 1 张牌！");
+          const blk = up ? 16 : 12;
+          const dr = up ? 2 : 1;
+          gainPlayerBlock(blk);
+          drawCards(dr);
+          setFeedback("ok", `获得 ${blk} 点格挡，抽 ${dr} 张牌！`);
         }
       } else if (def.kind === "tactic") {
         if (def.id === "tutor") {
-          const info = tutorUsableFormula();
+          const info = tutorUsableFormula(up);
           setFeedback("ok", info);
         } else if (def.id === "accelerate") {
-          const d = drawCards(2);
+          const d = drawCards(up ? 3 : 2);
           const refunded = state.turnSplits > 0;
           if (refunded) state.energy += 1;
-          setFeedback("ok", `思维加速抽 ${d} 张牌${refunded ? "，并回复 1 法力" : ""}！`);
+          setFeedback("ok", `${def.name}抽 ${d} 张牌${refunded ? "，并回复 1 法力" : ""}！`);
         }
       } else if (def.kind === "power") {
         Sound.shield();
         playStageAnim("playerSpriteStage", "guard-flash");
         if (def.id === "powerArmor") {
-          state.powers.splitBlock += 3;
+          const amt = up ? 5 : 3;
+          state.powers.splitBlock += amt;
           spawnFloatingText("充能激活", "block");
-          setFeedback("ok", "能力激活：本战每次拆解因式获得 +3 格挡！");
+          setFeedback("ok", `能力激活：本战每次拆解因式获得 +${amt} 格挡！`);
         } else if (def.id === "powerResonance") {
-          state.powers.splitDmg += 4;
+          const amt = up ? 6 : 4;
+          state.powers.splitDmg += amt;
           spawnFloatingText("共鸣激活", "cancel");
-          setFeedback("ok", "能力激活：本战每次拆解因式造成 4 穿透伤害！");
+          setFeedback("ok", `能力激活：本战每次拆解因式造成 ${amt} 穿透伤害！`);
         }
       } else if (def.kind === "curse") {
         Sound.cancel();
@@ -2687,7 +3224,7 @@
 
       if (state.shieldBroken) {
         state.shieldBroken = false;
-        state.shield = generateShieldForWave(state.wave);
+        state.shield = generateShieldForWave(state.isBossFight ? Math.max(state.wave, 5) : state.wave);
         renderedBlockIds = new Set();
         resetShieldHistory();
         autoSelectFirstReducible();
@@ -2699,114 +3236,468 @@
       state.energy = state.maxEnergy;
       state.turnSplits = 0;
       state.tutorUsedThisTurn = false;
+      state.freeFormulaUsedThisTurn = false;
       drawCards(HAND_DRAW);
       setFeedback(noiseCount > 0 ? "err" : "info", `${noiseCount > 0 ? `噪点扣 ${noiseCount * 2} HP！` : ""}${logText}`);
       render();
     }
 
     /* =========================================================
-       8. 2步战利品构筑弹窗 & 牌堆查看/删牌弹窗
+       8. 分支地图 / 战利品 / 营火 / 商店 / 奇遇事件 / 牌堆弹窗
     ========================================================= */
-    function renderMiniCardHTML(def) {
+    function renderMiniCardHTML(def, opts = {}) {
+      const clsName = def.upgraded ? "mini-name upgraded-name" : "mini-name";
       return `
         <span class="card-cost-gem">${def.cost}</span>
         <span class="rarity-pill ${def.rarity}">${RARITY_LABELS[def.rarity]}</span>
         <div class="mini-art">${CARD_SIGILS[def.sigil]}</div>
         <div>
-          <div class="mini-name">${def.name}</div>
+          <div class="${clsName}">${def.name}</div>
           <div class="mini-kind">${KIND_LABELS[def.kind]}</div>
         </div>
         <div class="mini-effect">${def.text}</div>
+        ${opts.tag ? `<span class="upgrade-tag">${opts.tag}</span>` : ""}
       `;
     }
 
-    function openRewardModal() {
-      openDraftStep();
+    /* ---------- 7 层 DAG 分支地图生成 ---------- */
+    function buildRowTypes(row) {
+      if (row === 0) return ["battle", "battle", "battle"];
+      if (row === 1) return shuffle(["event", randPick(["battle", "event"]), "battle"]);
+      if (row === 2) return shuffle(["elite", "shop", randPick(["battle", "event"])]);
+      if (row === 3) return shuffle(["campfire", "shop", randPick(["event", "battle"])]);
+      if (row === 4) return shuffle(["elite", "battle", randPick(["event", "campfire"])]);
+      if (row === 5) return shuffle(["campfire", "campfire", randPick(["shop", "campfire"])]);
+      return ["boss"];
     }
 
-    function openDraftStep() {
+    function generateActMap(act = 1) {
+      const rows = [];
+      for (let r = 0; r <= 6; r++) {
+        const types = buildRowTypes(r);
+        if (r === 6) {
+          rows.push([{ id: `r6c1`, row: 6, col: 1, type: "boss", next: [], visited: false }]);
+        } else {
+          rows.push(types.map((type, c) => ({
+            id: `r${r}c${c}`,
+            row: r,
+            col: c,
+            type,
+            next: [],
+            visited: r === 0 && c === 1
+          })));
+        }
+      }
+
+      // Row 0 起始节点（中间 col 1）连接 Row 1 全部 3 个节点；其余两侧节点各连相邻列供展示
+      rows[0][0].next = [rows[1][0].id];
+      rows[0][1].next = rows[1].map((n) => n.id);
+      rows[0][2].next = [rows[1][2].id];
+
+      // Row 1..4：垂直主干保证连通，每对相邻槽位最多加一条斜边，数学上杜绝交叉
+      for (let r = 1; r <= 4; r++) {
+        const cur = rows[r];
+        const nxt = rows[r + 1];
+        const links = [new Set([0]), new Set([1]), new Set([2])];
+        const roll01 = Math.random();
+        if (roll01 < 0.42) links[0].add(1);
+        else if (roll01 < 0.84) links[1].add(0);
+
+        const roll12 = Math.random();
+        if (roll12 < 0.42) links[1].add(2);
+        else if (roll12 < 0.84) links[2].add(1);
+
+        for (let c = 0; c < 3; c++) {
+          cur[c].next = [...links[c]].sort((a, b) => a - b).map((nc) => nxt[nc].id);
+        }
+      }
+
+      // Row 5 全部汇聚到 Row 6 首领
+      for (let c = 0; c < 3; c++) {
+        rows[5][c].next = [rows[6][0].id];
+      }
+
+      return { act, rows, currentNodeId: "r0c1" };
+    }
+
+    function findMapNode(nodeId) {
+      if (!state.map) return null;
+      for (const row of state.map.rows) {
+        for (const n of row) {
+          if (n.id === nodeId) return n;
+        }
+      }
+      return null;
+    }
+
+    function getAvailableNextNodeIds() {
+      if (!state.map || !state.map.currentNodeId) return [];
+      const cur = findMapNode(state.map.currentNodeId);
+      return cur ? cur.next : [];
+    }
+
+    function getCenterRelativeToBoard(el, board) {
+      let x = el.offsetWidth / 2;
+      let y = el.offsetHeight / 2;
+      let cur = el;
+      while (cur && cur !== board) {
+        x += cur.offsetLeft;
+        y += cur.offsetTop;
+        cur = cur.offsetParent;
+      }
+      return { x, y };
+    }
+
+    function drawMapLines() {
+      const board = document.getElementById("mapBoard");
+      const svg = document.getElementById("mapLines");
+      if (!board || !svg || !state.map) return;
+      const w = board.clientWidth || board.scrollWidth;
+      const h = board.clientHeight || board.scrollHeight;
+      if (w === 0 || h === 0) return;
+
+      svg.style.width = `${w}px`;
+      svg.style.height = `${h}px`;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.innerHTML = "";
+      const ns = "http://www.w3.org/2000/svg";
+      const availSet = new Set(getAvailableNextNodeIds());
+
+      for (const row of state.map.rows) {
+        for (const node of row) {
+          if (node.row === 0 && node.col !== 1) continue;
+          const fromEl = board.querySelector(`[data-node-id="${node.id}"]`);
+          if (!fromEl) continue;
+          const { x: x1, y: y1 } = getCenterRelativeToBoard(fromEl, board);
+
+          for (const nextId of node.next) {
+            const toEl = board.querySelector(`[data-node-id="${nextId}"]`);
+            if (!toEl) continue;
+            const { x: x2, y: y2 } = getCenterRelativeToBoard(toEl, board);
+
+            const toNode = findMapNode(nextId);
+            const isWalked = node.visited && toNode && toNode.visited;
+            const isNext = node.id === state.map.currentNodeId && availSet.has(nextId);
+
+            const line = document.createElementNS(ns, "line");
+            line.setAttribute("x1", x1.toFixed(1));
+            line.setAttribute("y1", y1.toFixed(1));
+            line.setAttribute("x2", x2.toFixed(1));
+            line.setAttribute("y2", y2.toFixed(1));
+            line.setAttribute("stroke-linecap", "round");
+            if (isWalked) {
+              line.setAttribute("stroke", "#fbbf24");
+              line.setAttribute("stroke-width", "3.5");
+              line.setAttribute("opacity", "0.95");
+            } else if (isNext) {
+              line.setAttribute("stroke", "#fde047");
+              line.setAttribute("stroke-width", "3");
+              line.setAttribute("stroke-dasharray", "7 6");
+              line.setAttribute("opacity", "0.95");
+            } else {
+              line.setAttribute("stroke", "rgba(148,163,184,0.32)");
+              line.setAttribute("stroke-width", "2");
+              line.setAttribute("stroke-dasharray", "4 5");
+            }
+            svg.appendChild(line);
+          }
+        }
+      }
+    }
+
+    function openMapModal(requireChoice = false) {
+      if (!state.map) state.map = generateActMap(state.act);
+      state.mapRequireChoice = requireChoice;
+      const modal = document.getElementById("mapModal");
+      const closeBtn = document.getElementById("btnCloseMap");
+      const board = document.getElementById("mapBoard");
+
+      document.getElementById("mapTitle").textContent = `🗺️ 探索地图 · 第 ${state.act} 幕`;
+      document.getElementById("mapDesc").textContent = requireChoice
+        ? "请选择下一个高光节点继续冒险（自下而上前往首领）："
+        : `当前位于第 ${state.floor}/7 层，金色虚线为战后可选前进方向：`;
+      closeBtn.style.display = requireChoice ? "none" : "inline-block";
+
+      // 保留 SVG 层，重建节点行
+      const svg = document.getElementById("mapLines");
+      board.innerHTML = "";
+      board.appendChild(svg);
+
+      const availSet = new Set(requireChoice ? getAvailableNextNodeIds() : []);
+      for (const row of state.map.rows) {
+        const rowEl = document.createElement("div");
+        rowEl.className = "map-row";
+        for (const node of row) {
+          if (node.row === 0 && node.col !== 1) continue;
+          const meta = MAP_NODE_META[node.type];
+          const isCurrent = node.id === state.map.currentNodeId;
+          const isAvail = availSet.has(node.id);
+
+          const wrap = document.createElement("div");
+          wrap.className = `map-node-wrap${isAvail ? " is-avail" : ""}${isCurrent ? " is-current" : ""}`;
+
+          const btn = document.createElement("button");
+          btn.className = `map-node type-${node.type}`;
+          if (node.visited && !isCurrent) btn.classList.add("visited");
+          if (isCurrent) btn.classList.add("current");
+          if (isAvail) btn.classList.add("available");
+          btn.dataset.nodeId = node.id;
+          btn.disabled = !isAvail;
+          btn.textContent = meta.icon;
+          btn.title = isAvail ? `前往：${meta.label}` : `${meta.label}${isCurrent ? "（当前位置）" : node.visited ? "（已探索）" : ""}`;
+          if (isAvail) {
+            btn.addEventListener("click", () => enterMapNode(node));
+          }
+
+          const lbl = document.createElement("span");
+          lbl.className = "map-node-label";
+          lbl.textContent = isCurrent ? "📍当前" : meta.label;
+
+          wrap.appendChild(btn);
+          wrap.appendChild(lbl);
+          rowEl.appendChild(wrap);
+        }
+        board.appendChild(rowEl);
+      }
+
+      modal.classList.add("open");
+      requestAnimationFrame(() => drawMapLines());
+    }
+
+    function enterMapNode(node) {
+      document.getElementById("mapModal").classList.remove("open");
+      state.mapRequireChoice = false;
+      node.visited = true;
+      state.map.currentNodeId = node.id;
+      state.floor = node.row + 1;
+
+      const waveForNode = Math.min(5, Math.max(1, node.row + 1)) + (state.act - 1) * 2;
+      const rank = (state.act - 1) * 7 + state.floor;
+      if (rank > state.bestWave) { state.bestWave = rank; saveStats(); }
+
+      Sound.select();
+      if (node.type === "battle" || node.type === "elite" || node.type === "boss") {
+        spawnEnemy(waveForNode, { nodeType: node.type, act: state.act });
+      } else if (node.type === "campfire") {
+        render();
+        openCampfireModal();
+      } else if (node.type === "shop") {
+        render();
+        openShopModal();
+      } else if (node.type === "event") {
+        render();
+        openEventModal();
+      }
+    }
+
+    function startNextAct() {
+      document.getElementById("rewardModal").classList.remove("open");
+      state.act += 1;
+      state.floor = 1;
+      state.playerHp = state.playerMaxHp;
+      state.usedEvents = [];
+      state.map = generateActMap(state.act);
+      const startWave = 1 + (state.act - 1) * 2;
+      spawnEnemy(startWave, { nodeType: "battle", act: state.act });
+      setFeedback("ok", `踏入第 ${state.act} 幕！生命值已回满，敌人变得更加凶猛！`);
+    }
+
+    /* ---------- 战利品弹窗（金币 + 遗物 + 选牌构筑） ---------- */
+    function openRewardModal() {
       const modal = document.getElementById("rewardModal");
-      document.getElementById("rewardTitle").textContent = "🏆 战利品（1/2）：卡牌构筑";
-      document.getElementById("rewardDesc").textContent = "从 3 张卡牌中挑选 1 张加入你的牌库，或跳过以保持牌库精简：";
       const content = document.getElementById("rewardContent");
       const footer = document.getElementById("rewardFooter");
       content.innerHTML = "";
       footer.innerHTML = "";
 
+      const baseGold = state.isBossFight ? 100 : (state.isEliteFight ? 55 : 30);
+      const bonusGold = hasRelic("goldCompass") ? 20 : 0;
+      const totalGold = baseGold + bonusGold;
+      state.gold += totalGold;
+
+      document.getElementById("rewardTitle").textContent = state.isBossFight
+        ? `👑 第 ${state.act} 幕首领击败！`
+        : (state.isEliteFight ? "💀 精英战利品" : "🏆 战斗战利品");
+      document.getElementById("rewardDesc").textContent = state.isBossFight
+        ? "领取首领遗物与卡牌奖励后，生命将回满并进入下一幕："
+        : "领取战利品强化牌库，完成后前往地图选择下一站：";
+
+      const goldBanner = document.createElement("div");
+      goldBanner.className = "reward-gold-banner";
+      goldBanner.textContent = `🪙 获得 ${totalGold} 金币${bonusGold ? `（含罗盘 +${bonusGold}）` : ""} · 当前 ${state.gold} 金币`;
+      content.appendChild(goldBanner);
+
+      // 精英必掉 1 遗物 / 首领 3 选 1 遗物
+      if (state.isBossFight) {
+        const picks = pickRandomRelics(3, BOSS_RELIC_POOL);
+        if (picks.length > 0) {
+          const box = document.createElement("div");
+          box.className = "reward-relic-box";
+          box.innerHTML = `<div class="reward-section-title">👑 选择 1 件首领遗物</div>`;
+          const rGrid = document.createElement("div");
+          rGrid.className = "relic-pick-grid";
+          let relicClaimed = false;
+          for (const rid of picks) {
+            const rel = RELIC_CATALOG[rid];
+            const btn = document.createElement("button");
+            btn.className = "relic-card-btn";
+            btn.innerHTML = `
+              <div class="relic-card-icon">${rel.icon}</div>
+              <div class="relic-card-meta">
+                <div class="relic-card-name">${rel.name}</div>
+                <div class="relic-card-desc">${rel.desc}</div>
+              </div>`;
+            btn.addEventListener("click", () => {
+              if (relicClaimed) return;
+              relicClaimed = true;
+              grantRelic(rid);
+              Sound.cancel();
+              rGrid.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+              btn.classList.add("claimed");
+              btn.querySelector(".relic-card-name").textContent = `✓ ${rel.name}`;
+              render();
+            });
+            rGrid.appendChild(btn);
+          }
+          box.appendChild(rGrid);
+          content.appendChild(box);
+        }
+      } else if (state.isEliteFight) {
+        const picks = pickRandomRelics(1, RELIC_POOL);
+        if (picks.length > 0) {
+          const rel = RELIC_CATALOG[picks[0]];
+          const box = document.createElement("div");
+          box.className = "reward-relic-box";
+          box.innerHTML = `<div class="reward-section-title">💎 精英掉落遗物（点击领取）</div>`;
+          const btn = document.createElement("button");
+          btn.className = "relic-card-btn";
+          btn.innerHTML = `
+            <div class="relic-card-icon">${rel.icon}</div>
+            <div class="relic-card-meta">
+              <div class="relic-card-name">${rel.name}</div>
+              <div class="relic-card-desc">${rel.desc}</div>
+            </div>`;
+          btn.addEventListener("click", () => {
+            grantRelic(rel.id);
+            Sound.cancel();
+            btn.disabled = true;
+            btn.classList.add("claimed");
+            btn.querySelector(".relic-card-name").textContent = `✓ 已领取：${rel.name}`;
+            render();
+          });
+          box.appendChild(btn);
+          content.appendChild(box);
+        }
+      }
+
+      // 3 选 1 卡牌构筑
+      const cardTitle = document.createElement("div");
+      cardTitle.className = "reward-section-title";
+      cardTitle.textContent = "🃏 卡牌构筑（3 选 1）";
+      content.appendChild(cardTitle);
+
       const grid = document.createElement("div");
       grid.className = "draft-grid";
-      const picks = shuffle(REWARD_POOL).slice(0, 3);
-      for (const cid of picks) {
-        const def = CARD_CATALOG[cid];
+      let cardPool = shuffle(REWARD_POOL);
+      if (state.isEliteFight || state.isBossFight) {
+        const high = cardPool.filter((id) => CARD_CATALOG[id].rarity !== "common");
+        const rest = cardPool.filter((id) => id !== high[0]);
+        cardPool = [high[0], ...shuffle(rest)];
+      }
+      const cardPicks = cardPool.slice(0, 3);
+      let cardChosen = false;
+
+      for (const cid of cardPicks) {
+        const def = getCardDef(cid, false);
         const btn = document.createElement("button");
         btn.className = "mini-card";
         btn.dataset.theme = def.theme;
         btn.innerHTML = renderMiniCardHTML(def);
         btn.addEventListener("click", () => {
+          if (cardChosen) return;
+          cardChosen = true;
           state.masterDeck.push(makeCardInst(cid));
           Sound.cancel();
-          openCampfireStep();
+          grid.querySelectorAll("button").forEach((b) => { b.disabled = true; b.style.opacity = "0.45"; });
+          btn.style.opacity = "1";
+          btn.style.borderColor = "#6ee7b7";
+          render();
         });
         grid.appendChild(btn);
       }
       content.appendChild(grid);
 
-      const skipBtn = document.createElement("button");
-      skipBtn.className = "btn-reset";
-      skipBtn.textContent = "跳过选牌 →";
-      skipBtn.addEventListener("click", openCampfireStep);
-      footer.appendChild(skipBtn);
+      const proceedBtn = document.createElement("button");
+      proceedBtn.className = "btn-next";
+      if (state.isBossFight) {
+        proceedBtn.textContent = `进入第 ${state.act + 1} 幕 →`;
+        proceedBtn.addEventListener("click", startNextAct);
+      } else {
+        proceedBtn.textContent = "前往地图 →";
+        proceedBtn.addEventListener("click", () => {
+          modal.classList.remove("open");
+          openMapModal(true);
+        });
+      }
+      footer.appendChild(proceedBtn);
 
+      render();
       modal.classList.add("open");
     }
 
-    function openCampfireStep() {
-      document.getElementById("rewardTitle").textContent = "🔥 战利品（2/2）：营火整备";
-      document.getElementById("rewardDesc").textContent = "在下一场战斗前选择一项整备行动：";
+    /* ---------- 营火整备（休整 / 锻造升级 / 精简牌库） ---------- */
+    function openCampfireModal() {
+      const modal = document.getElementById("rewardModal");
+      document.getElementById("rewardTitle").textContent = "🔥 营火整备";
+      document.getElementById("rewardDesc").textContent = "在温暖的奥术篝火旁选择一项整备行动：";
       const content = document.getElementById("rewardContent");
       const footer = document.getElementById("rewardFooter");
       content.innerHTML = "";
       footer.innerHTML = "";
 
-      const relicOpt = randPick([
-        { title: "⚡ 法力水晶", desc: `法力上限 +1（${state.maxEnergy} → ${state.maxEnergy + 1}）`, apply: () => { state.maxEnergy += 1; } },
-        { title: "🗡️ 破盾铭文", desc: `每因子破盾伤 +3（${state.dmgPerFactor} → ${state.dmgPerFactor + 3}）`, apply: () => { state.dmgPerFactor += 3; } },
-        { title: "❤️ 生命圣契", desc: `生命上限 +8 并回复 8 HP`, apply: () => { state.playerMaxHp += 8; state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 8); } }
-      ]);
+      const healAmt = Math.max(14, Math.ceil(state.playerMaxHp * 0.35));
+      const upgradableCount = state.masterDeck.filter((c) => !c.upgraded && CARD_CATALOG[c.id].upgrade).length;
 
       const grid = document.createElement("div");
       grid.className = "option-grid";
       const choices = [
         {
           title: "💚 营火休整",
-          desc: `回复 14 点 HP（当前 ${state.playerHp}/${state.playerMaxHp}）。`,
+          desc: `回复 ${healAmt} 点 HP（当前 ${state.playerHp}/${state.playerMaxHp}）。`,
           run: () => {
-            state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 14);
-            document.getElementById("rewardModal").classList.remove("open");
-            spawnEnemy(state.wave + 1);
+            state.playerHp = Math.min(state.playerMaxHp, state.playerHp + healAmt);
+            Sound.shield();
+            modal.classList.remove("open");
+            render();
+            openMapModal(true);
+          }
+        },
+        {
+          title: "⚒️ 锻造升级",
+          desc: upgradableCount > 0 ? `选择 1 张卡牌永久升级为 + 版（共 ${upgradableCount} 张可升级）。` : "当前所有卡牌均已升级，改为回复 12 HP。",
+          run: () => {
+            modal.classList.remove("open");
+            if (upgradableCount === 0) {
+              state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 12);
+              render();
+              openMapModal(true);
+              return;
+            }
+            openPileModal("upgrade", { onComplete: () => openMapModal(true) });
           }
         },
         {
           title: "✂️ 精简牌库",
           desc: state.masterDeck.length > 5 ? `移除 1 张卡牌（当前 ${state.masterDeck.length} 张），提升抽牌质量。` : "牌库已达最少 5 张，改为回复 10 HP。",
           run: () => {
+            modal.classList.remove("open");
             if (state.masterDeck.length <= 5) {
               state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 10);
-              document.getElementById("rewardModal").classList.remove("open");
-              spawnEnemy(state.wave + 1);
+              render();
+              openMapModal(true);
               return;
             }
-            document.getElementById("rewardModal").classList.remove("open");
-            openPileModal("thin");
-          }
-        },
-        {
-          title: relicOpt.title,
-          desc: relicOpt.desc,
-          run: () => {
-            relicOpt.apply();
-            document.getElementById("rewardModal").classList.remove("open");
-            spawnEnemy(state.wave + 1);
+            openPileModal("thin", { onComplete: () => openMapModal(true) });
           }
         }
       ];
@@ -2819,9 +3710,351 @@
         grid.appendChild(btn);
       }
       content.appendChild(grid);
+      modal.classList.add("open");
     }
 
-    function openPileModal(mode) {
+    /* ---------- 奥术商店 ---------- */
+    let currentShop = null;
+
+    function openShopModal() {
+      const cardIds = shuffle(REWARD_POOL).slice(0, 4);
+      const relicIds = pickRandomRelics(2, RELIC_POOL);
+      currentShop = {
+        cards: cardIds.map((id) => ({ id, price: CARD_PRICES[CARD_CATALOG[id].rarity] || 55, sold: false })),
+        relics: relicIds.map((id, i) => ({ id, price: i === 0 ? 115 : 135, sold: false })),
+        removeUsed: false,
+        upgradeUsed: false
+      };
+      renderShopModal();
+      document.getElementById("shopModal").classList.add("open");
+    }
+
+    function renderShopModal() {
+      document.getElementById("shopGoldBadge").textContent = `🪙 ${state.gold}`;
+      const container = document.getElementById("shopContent");
+      container.innerHTML = "";
+
+      // 卡牌区
+      const cardSec = document.createElement("div");
+      cardSec.className = "shop-section";
+      cardSec.innerHTML = `<div class="reward-section-title">🃏 奥术卡牌</div>`;
+      const cGrid = document.createElement("div");
+      cGrid.className = "shop-grid";
+      for (const item of currentShop.cards) {
+        const def = getCardDef(item.id, false);
+        const wrap = document.createElement("div");
+        wrap.className = "shop-item";
+        const cardEl = document.createElement("div");
+        cardEl.className = "mini-card readonly";
+        cardEl.dataset.theme = def.theme;
+        cardEl.innerHTML = renderMiniCardHTML(def);
+        if (item.sold) cardEl.style.opacity = "0.4";
+
+        const buyBtn = document.createElement("button");
+        buyBtn.className = `shop-price-btn${item.sold ? " sold" : ""}`;
+        buyBtn.disabled = item.sold || state.gold < item.price;
+        buyBtn.textContent = item.sold ? "✓ 已购买" : `🪙 ${item.price} 购买`;
+        buyBtn.addEventListener("click", () => {
+          if (item.sold || state.gold < item.price) return;
+          state.gold -= item.price;
+          state.masterDeck.push(makeCardInst(item.id));
+          item.sold = true;
+          Sound.cancel();
+          render();
+          renderShopModal();
+        });
+        wrap.appendChild(cardEl);
+        wrap.appendChild(buyBtn);
+        cGrid.appendChild(wrap);
+      }
+      cardSec.appendChild(cGrid);
+      container.appendChild(cardSec);
+
+      // 遗物区
+      if (currentShop.relics.length > 0) {
+        const relSec = document.createElement("div");
+        relSec.className = "shop-section";
+        relSec.innerHTML = `<div class="reward-section-title">💎 稀有遗物</div>`;
+        const rGrid = document.createElement("div");
+        rGrid.className = "relic-pick-grid";
+        for (const item of currentShop.relics) {
+          const rel = RELIC_CATALOG[item.id];
+          const btn = document.createElement("button");
+          btn.className = `relic-card-btn${item.sold ? " claimed" : ""}`;
+          btn.disabled = item.sold || state.gold < item.price;
+          btn.innerHTML = `
+            <div class="relic-card-icon">${rel.icon}</div>
+            <div class="relic-card-meta">
+              <div class="relic-card-name">${item.sold ? `✓ ${rel.name}` : `${rel.name} · 🪙${item.price}`}</div>
+              <div class="relic-card-desc">${rel.desc}</div>
+            </div>`;
+          btn.addEventListener("click", () => {
+            if (item.sold || state.gold < item.price) return;
+            state.gold -= item.price;
+            grantRelic(item.id);
+            item.sold = true;
+            Sound.cancel();
+            render();
+            renderShopModal();
+          });
+          rGrid.appendChild(btn);
+        }
+        relSec.appendChild(rGrid);
+        container.appendChild(relSec);
+      }
+
+      // 服务区
+      const svcSec = document.createElement("div");
+      svcSec.className = "shop-section";
+      svcSec.innerHTML = `<div class="reward-section-title">🛠️ 行商服务（每项限 1 次）</div>`;
+      const sGrid = document.createElement("div");
+      sGrid.className = "shop-services";
+
+      const canRemove = !currentShop.removeUsed && state.masterDeck.length > 5 && state.gold >= 50;
+      const rmBtn = document.createElement("button");
+      rmBtn.className = "option-card";
+      rmBtn.disabled = !canRemove;
+      rmBtn.innerHTML = `<span class="opt-title">✂️ 删牌服务 · ${currentShop.removeUsed ? "已使用" : "🪙 50"}</span><span class="opt-desc">移除牌库中 1 张卡牌（当前 ${state.masterDeck.length} 张，最少 5 张）。</span>`;
+      rmBtn.addEventListener("click", () => {
+        if (!canRemove) return;
+        document.getElementById("shopModal").classList.remove("open");
+        openPileModal("thin", {
+          skipLabel: "取消返回商店",
+          onComplete: () => {
+            state.gold -= 50;
+            currentShop.removeUsed = true;
+            render();
+            renderShopModal();
+            document.getElementById("shopModal").classList.add("open");
+          },
+          onCancel: () => {
+            document.getElementById("shopModal").classList.add("open");
+          }
+        });
+      });
+
+      const upgradableCount = state.masterDeck.filter((c) => !c.upgraded && CARD_CATALOG[c.id].upgrade).length;
+      const canUp = !currentShop.upgradeUsed && upgradableCount > 0 && state.gold >= 55;
+      const upBtn = document.createElement("button");
+      upBtn.className = "option-card";
+      upBtn.disabled = !canUp;
+      upBtn.innerHTML = `<span class="opt-title">⚒️ 锻造升级 · ${currentShop.upgradeUsed ? "已使用" : "🪙 55"}</span><span class="opt-desc">将牌库中 1 张卡牌永久升级为 + 版（可升级 ${upgradableCount} 张）。</span>`;
+      upBtn.addEventListener("click", () => {
+        if (!canUp) return;
+        document.getElementById("shopModal").classList.remove("open");
+        openPileModal("upgrade", {
+          skipLabel: "取消返回商店",
+          onComplete: () => {
+            state.gold -= 55;
+            currentShop.upgradeUsed = true;
+            render();
+            renderShopModal();
+            document.getElementById("shopModal").classList.add("open");
+          },
+          onCancel: () => {
+            document.getElementById("shopModal").classList.add("open");
+          }
+        });
+      });
+
+      sGrid.appendChild(rmBtn);
+      sGrid.appendChild(upBtn);
+      svcSec.appendChild(sGrid);
+      container.appendChild(svcSec);
+    }
+
+    /* ---------- 5 个数学主题奇遇事件 ---------- */
+    const EVENT_CATALOG = [
+      {
+        id: "eulerShrine",
+        title: "✨ 欧拉祭坛",
+        story: "古老石碑上刻着 e^(iπ) + 1 = 0 的鎏金等式。祭坛散发出静谧的共鸣，愿意赐予你一次数学的恩典。",
+        choices: [
+          {
+            title: "⚒️ 献祭 6 HP，锻造 1 张卡牌",
+            desc: "将牌库中 1 张卡牌升级为 + 版。",
+            run: () => {
+              state.playerHp = Math.max(1, state.playerHp - 6);
+              const upAvail = state.masterDeck.some((c) => !c.upgraded && CARD_CATALOG[c.id].upgrade);
+              if (!upAvail) {
+                state.gold += 40;
+                return "所有卡牌均已升级，祭坛改赐 40 金币。";
+              }
+              return { pileMode: "upgrade", msg: "已完成祭坛锻造！" };
+            }
+          },
+          {
+            title: "💚 静心冥想，回复 12 HP",
+            desc: "稳妥恢复生命值。",
+            run: () => {
+              state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 12);
+              return `你在祭坛旁冥想片刻，回复了 12 点 HP（${state.playerHp}/${state.playerMaxHp}）。`;
+            }
+          }
+        ]
+      },
+      {
+        id: "tatteredGrimoire",
+        title: "📖 破损的代数手稿",
+        story: "你在遗迹角落发现一本残缺的手稿，夹层中藏着一枚闪光的公式符文与几枚古金币。",
+        choices: [
+          {
+            title: "📜 收录「万能解构」",
+            desc: "获得稀有公式卡「万能解构」，但受到 5 点反噬伤。",
+            run: () => {
+              state.masterDeck.push(makeCardInst("omni"));
+              state.playerHp = Math.max(1, state.playerHp - 5);
+              return "成功收录稀有卡「万能解构」（损失 5 HP）。";
+            }
+          },
+          {
+            title: "🪙 售卖手稿残页",
+            desc: "安全获得 55 金币。",
+            run: () => {
+              state.gold += 55;
+              return `行商慷慨收走了手稿，你获得了 55 金币（当前 ${state.gold}）。`;
+            }
+          }
+        ]
+      },
+      {
+        id: "abacusMerchant",
+        title: "🧮 神秘算盘匠",
+        story: "一位盲眼匠人拨动着黑曜石算盘：「黄金能买来力量，也能换取遗忘。你想交易什么？」",
+        choices: [
+          {
+            title: "💎 花费 60 金币获取随机遗物",
+            desc: "若金币不足则改获 35 金币。",
+            run: () => {
+              if (state.gold < 60) {
+                state.gold += 35;
+                return "你囊中羞涩，匠人反而怜悯地赠予了你 35 金币。";
+              }
+              const r = pickRandomRelics(1, RELIC_POOL);
+              if (r.length === 0) return "你已集齐所有遗物！";
+              state.gold -= 60;
+              grantRelic(r[0]);
+              return `花费 60 金币，获得遗物「${RELIC_CATALOG[r[0]].icon} ${RELIC_CATALOG[r[0]].name}」！`;
+            }
+          },
+          {
+            title: "✂️ 免费移除 1 张卡牌",
+            desc: "精简你的构筑（最少保留 5 张）。",
+            run: () => {
+              if (state.masterDeck.length <= 5) return "你的牌库已精简至 5 张，无法再移除。";
+              return { pileMode: "thin", msg: "已完成牌库精简！" };
+            }
+          }
+        ]
+      },
+      {
+        id: "goldenRatioFountain",
+        title: "🌊 黄金比例之泉",
+        story: "泉水按 φ = 1.618 的螺旋不断涌动，饮下它既可能重塑体魄，也可能凝聚魔力。",
+        choices: [
+          {
+            title: "❤️ 饮用生命之泉",
+            desc: "生命上限 +8 并回复 10 HP。",
+            run: () => {
+              state.playerMaxHp += 8;
+              state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 10);
+              return `生命上限提升至 ${state.playerMaxHp}，当前 HP ${state.playerHp}！`;
+            }
+          },
+          {
+            title: "🗡️ 淬炼破盾铭文",
+            desc: "永久每因子破盾伤害 +3。",
+            run: () => {
+              state.dmgPerFactor += 3;
+              return `破盾伤害系数提升为 ${getEffectiveDmgPerFactor()} / 因子！`;
+            }
+          }
+        ]
+      },
+      {
+        id: "paradoxMirror",
+        title: "🪞 悖论之镜",
+        story: "镜中的你低声说道：「若你敢打破多余的幻想，我将为你升级最珍贵的推导。」",
+        choices: [
+          {
+            title: "🎲 获赠 1 张稀有卡牌",
+            desc: "随机获得 1 张稀有卡牌并塞入 1 张「逻辑噪点」。",
+            run: () => {
+              const rares = REWARD_POOL.filter((id) => CARD_CATALOG[id].rarity === "rare");
+              const pick = randPick(rares);
+              state.masterDeck.push(makeCardInst(pick));
+              state.masterDeck.push(makeCardInst("noise"));
+              return `获得稀有卡「${CARD_CATALOG[pick].name}」，但牌库混入了 1 张「逻辑噪点」！`;
+            }
+          },
+          {
+            title: "✨ 随机升级 1 张基础牌并回 6 HP",
+            desc: "稳健提升下限。",
+            run: () => {
+              const avail = state.masterDeck.filter((c) => !c.upgraded && CARD_CATALOG[c.id].upgrade);
+              state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 6);
+              if (avail.length > 0) {
+                const chosen = randPick(avail);
+                chosen.upgraded = true;
+                return `随机升级了「${getCardDef(chosen).name}」，并回复 6 点 HP！`;
+              }
+              return "牌库已全部升级，回复了 6 点 HP。";
+            }
+          }
+        ]
+      }
+    ];
+
+    function openEventModal() {
+      const avail = EVENT_CATALOG.filter((ev) => !state.usedEvents.includes(ev.id));
+      const ev = randPick(avail.length > 0 ? avail : EVENT_CATALOG);
+      state.usedEvents.push(ev.id);
+
+      const modal = document.getElementById("eventModal");
+      document.getElementById("eventTitle").textContent = ev.title;
+      document.getElementById("eventStory").textContent = ev.story;
+      const choicesEl = document.getElementById("eventChoices");
+      const footerEl = document.getElementById("eventFooter");
+      choicesEl.innerHTML = "";
+      footerEl.innerHTML = "";
+
+      const grid = document.createElement("div");
+      grid.className = "option-grid";
+      for (const ch of ev.choices) {
+        const btn = document.createElement("button");
+        btn.className = "option-card";
+        btn.innerHTML = `<span class="opt-title">${ch.title}</span><span class="opt-desc">${ch.desc}</span>`;
+        btn.addEventListener("click", () => {
+          const res = ch.run();
+          Sound.cancel();
+          render();
+          if (res && typeof res === "object" && res.pileMode) {
+            modal.classList.remove("open");
+            openPileModal(res.pileMode, {
+              onComplete: () => openMapModal(true),
+              onCancel: () => openMapModal(true)
+            });
+            return;
+          }
+          choicesEl.innerHTML = `<div class="event-result">${res}</div>`;
+          footerEl.innerHTML = "";
+          const goBtn = document.createElement("button");
+          goBtn.className = "btn-next";
+          goBtn.textContent = "前往地图 →";
+          goBtn.addEventListener("click", () => {
+            modal.classList.remove("open");
+            openMapModal(true);
+          });
+          footerEl.appendChild(goBtn);
+        });
+        grid.appendChild(btn);
+      }
+      choicesEl.appendChild(grid);
+      modal.classList.add("open");
+    }
+
+    /* ---------- 牌堆查看 / 删牌 / 升级弹窗 ---------- */
+    function openPileModal(mode, opts = {}) {
       const modal = document.getElementById("pileModal");
       const title = document.getElementById("pileTitle");
       const desc = document.getElementById("pileDesc");
@@ -2830,10 +4063,13 @@
       grid.innerHTML = "";
 
       let cards = [];
-      let isThin = false;
+      const isThin = mode === "thin";
+      const isUpgrade = mode === "upgrade";
+      const isInteractive = isThin || isUpgrade;
+
       if (mode === "deck") {
         title.textContent = `📚 完整牌库（${state.masterDeck.length} 张）`;
-        desc.textContent = "你当前的构筑牌库：";
+        desc.textContent = "你当前的构筑牌库（绿名带 + 号为已升级卡牌）：";
         cards = [...state.masterDeck];
       } else if (mode === "draw") {
         title.textContent = `🎴 抽牌堆（${state.drawPile.length} 张）`;
@@ -2847,35 +4083,51 @@
         title.textContent = `🔥 消耗堆（${state.exhaustPile.length} 张）`;
         desc.textContent = "本场战斗已消耗/净化的卡牌：";
         cards = [...state.exhaustPile];
-      } else if (mode === "thin") {
-        isThin = true;
+      } else if (isThin) {
         title.textContent = "✂️ 精简牌库：点击移除 1 张卡牌";
-        desc.textContent = "移除低效卡可以更快抽到核心公式与爆发卡（移除后立即进入下一关）：";
+        desc.textContent = "移除低效卡可以更快抽到核心公式与爆发卡：";
         cards = [...state.masterDeck];
+      } else if (isUpgrade) {
+        title.textContent = "⚒️ 锻造升级：点击选择 1 张卡牌升级";
+        desc.textContent = "以下展示升级后的 + 版效果：";
+        cards = state.masterDeck.filter((c) => !c.upgraded && CARD_CATALOG[c.id].upgrade);
       }
 
-      closeBtn.textContent = isThin ? "跳过并下一关" : "关闭";
+      closeBtn.textContent = isInteractive ? (opts.skipLabel || "跳过 →") : "关闭";
       closeBtn.onclick = () => {
         modal.classList.remove("open");
-        if (isThin) spawnEnemy(state.wave + 1);
+        if (isInteractive) {
+          if (opts.onCancel) opts.onCancel();
+          else if (opts.onComplete) opts.onComplete();
+        }
       };
 
       if (cards.length === 0) {
         grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;">空空如也</p>`;
       } else {
         for (const inst of cards) {
-          const def = CARD_CATALOG[inst.id];
-          const el = document.createElement(isThin ? "button" : "div");
-          el.className = `mini-card ${isThin ? "" : "readonly"}`;
+          const def = isUpgrade ? getCardDef(inst.id, true) : getCardDef(inst);
+          const el = document.createElement(isInteractive ? "button" : "div");
+          el.className = `mini-card${isInteractive ? "" : " readonly"}${def.upgraded ? " upgraded" : ""}`;
           el.dataset.theme = def.theme;
-          el.innerHTML = renderMiniCardHTML(def);
+          el.innerHTML = renderMiniCardHTML(def, { tag: isUpgrade ? "预览+" : (def.upgraded ? "+" : "") });
           if (isThin) {
             el.addEventListener("click", () => {
               const idx = state.masterDeck.findIndex((c) => c.uid === inst.uid);
               if (idx !== -1) state.masterDeck.splice(idx, 1);
               modal.classList.remove("open");
               Sound.cancel();
-              spawnEnemy(state.wave + 1);
+              render();
+              if (opts.onComplete) opts.onComplete();
+            });
+          } else if (isUpgrade) {
+            el.addEventListener("click", () => {
+              const target = state.masterDeck.find((c) => c.uid === inst.uid);
+              if (target) target.upgraded = true;
+              modal.classList.remove("open");
+              Sound.cancel();
+              render();
+              if (opts.onComplete) opts.onComplete();
             });
           }
           grid.appendChild(el);
@@ -2888,10 +4140,11 @@
       document.getElementById("gameOverReason").textContent = reason;
       const totalAttempts = state.runShieldsBroken + state.runBacklashes;
       const acc = totalAttempts > 0 ? Math.round((state.runShieldsBroken / totalAttempts) * 100) : 0;
+      const upgradedCnt = state.masterDeck.filter((c) => c.upgraded).length;
       document.getElementById("gameOverStats").innerHTML = `
-        <div class="stat-tile"><div class="stat-val">第 ${state.wave} 关</div><div class="stat-lbl">本次抵达（最高 ${state.bestWave}）</div></div>
-        <div class="stat-tile"><div class="stat-val">${state.masterDeck.length} 张</div><div class="stat-lbl">最终牌库规模</div></div>
-        <div class="stat-tile"><div class="stat-val">${state.runShieldsBroken}</div><div class="stat-lbl">本局破盾次数</div></div>
+        <div class="stat-tile"><div class="stat-val">第 ${state.act} 幕 · ${state.floor} 层</div><div class="stat-lbl">本次抵达（最高记录 ${state.bestWave}）</div></div>
+        <div class="stat-tile"><div class="stat-val">${state.masterDeck.length} 张 (${upgradedCnt}+)</div><div class="stat-lbl">最终牌库与升级数</div></div>
+        <div class="stat-tile"><div class="stat-val">${state.relics.length} 件</div><div class="stat-lbl">收集遗物数量</div></div>
         <div class="stat-tile"><div class="stat-val">${acc}%</div><div class="stat-lbl">破盾稳定率</div></div>
       `;
       document.getElementById("gameOverModal").classList.add("open");
@@ -2899,15 +4152,19 @@
 
     function restartGame() {
       cancelAim();
+      state.act = 1; state.floor = 1; state.gold = 50;
+      state.relics = []; state.usedEvents = [];
+      state.freeFormulaUsedThisTurn = false;
+      state.mapRequireChoice = false;
       state.playerMaxHp = 40; state.playerHp = 40; state.maxEnergy = 4;
       state.dmgPerFactor = 10; state.backlashDmg = 2; state.gameOver = false;
       state.runShieldsBroken = 0; state.runBacklashes = 0; state.streak = 0;
+      grantRelic("primerLens");
       initMasterDeck();
-      document.getElementById("gameOverModal").classList.remove("open");
-      document.getElementById("rewardModal").classList.remove("open");
-      document.getElementById("pileModal").classList.remove("open");
-      document.getElementById("challengeModal").classList.remove("open");
-      spawnEnemy(1);
+      state.map = generateActMap(1);
+      ["gameOverModal", "rewardModal", "pileModal", "challengeModal", "mapModal", "shopModal", "eventModal"]
+        .forEach((id) => document.getElementById(id).classList.remove("open"));
+      spawnEnemy(1, { nodeType: "battle", act: 1 });
     }
 
     /* =========================================================
@@ -3062,15 +4319,39 @@
     }
 
     function render() {
-      const tier = getTierForWave(state.wave);
+      const tier = state.isBossFight
+        ? { label: "首领" }
+        : (state.isEliteFight ? { label: "精英" } : getTierForWave(state.wave));
+      const perFactor = getEffectiveDmgPerFactor();
+
       document.getElementById("waveBadge").textContent = `第 ${state.wave} 关`;
-      document.getElementById("recordBadge").textContent = `最高: 第 ${state.bestWave} 关 · 连击 ${state.streak}`;
+      document.getElementById("recordBadge").textContent = `最高: ${state.bestWave} · 连击 ${state.streak}`;
       document.getElementById("btnViewDeck").textContent = `📚 牌库 (${state.masterDeck.length})`;
       document.getElementById("btnDrawPile").textContent = `🎴 抽 ${state.drawPile.length}`;
       document.getElementById("btnDiscardPile").textContent = `🗂️ 弃 ${state.discardPile.length}`;
       document.getElementById("btnExhaustPile").textContent = `🔥 耗 ${state.exhaustPile.length}`;
       document.getElementById("scrollMeta").textContent =
-        `破盾伤害 = ${state.dmgPerFactor} × 因子数${state.cancelledBonus > 0 ? `（含约分+${state.cancelledBonus}）` : ""} · 结界存续攻击减半 · 破盾易伤+2`;
+        `破盾伤害 = ${perFactor} × 因子数${state.cancelledBonus > 0 ? `（含约分+${state.cancelledBonus}）` : ""} · 结界存续攻击减半 · 破盾易伤+${hasRelic("cancelAmplifier") ? 3 : 2}`;
+
+      // 遗物 / 金币 / 幕层状态栏
+      document.getElementById("actFloorBadge").textContent = `第 ${state.act} 幕 · ${state.floor}/7 层`;
+      document.getElementById("goldBadge").textContent = `🪙 ${state.gold}`;
+      const relicList = document.getElementById("relicList");
+      relicList.innerHTML = "";
+      if (state.relics.length === 0) {
+        relicList.innerHTML = `<span class="relic-empty">暂无遗物</span>`;
+      } else {
+        for (const rid of state.relics) {
+          const rel = RELIC_CATALOG[rid];
+          if (!rel) continue;
+          const chip = document.createElement("span");
+          const isZeroReady = rid === "zeroCatalyst" && !state.freeFormulaUsedThisTurn && !state.shieldBroken && state.monsterHp > 0;
+          chip.className = `relic-chip ${rel.rarity}${isZeroReady ? " ready" : ""}`;
+          chip.title = `${rel.name}：${rel.desc}`;
+          chip.innerHTML = `<span>${rel.icon}</span><span class="r-name">${rel.name}</span>`;
+          relicList.appendChild(chip);
+        }
+      }
 
       // 法力球 & 调律按钮
       const manaOrb = document.getElementById("manaOrb");
@@ -3189,28 +4470,30 @@
       const fanMx = N >= 8 ? -20 : N >= 6 ? -15 : -8;
 
       state.hand.forEach((inst, idx) => {
-        const def = CARD_CATALOG[inst.id];
+        const def = getCardDef(inst);
+        const effCost = getEffectiveCardCost(inst);
+        const isDiscounted = effCost < def.cost;
         const offset = idx - mid;
         const rot = offset * spread;
         const y = Math.abs(offset) * Math.abs(offset) * (N <= 5 ? 3.2 : 1.8);
-        const disabled = state.gameOver || state.monsterHp <= 0 || state.energy < def.cost || (def.kind === "formula" && state.shieldBroken);
+        const disabled = state.gameOver || state.monsterHp <= 0 || state.energy < effCost || (def.kind === "formula" && state.shieldBroken);
 
         const el = document.createElement("div");
-        el.className = `spell-card ${disabled ? "disabled" : ""} rarity-${def.rarity}`;
+        el.className = `spell-card ${disabled ? "disabled" : ""} rarity-${def.rarity}${def.upgraded ? " upgraded" : ""}`;
         el.dataset.theme = def.theme;
         el.dataset.uid = inst.uid;
         el.style.setProperty("--fan-rot", `${rot.toFixed(1)}deg`);
         el.style.setProperty("--fan-y", `${y.toFixed(1)}px`);
         el.style.setProperty("--fan-mx", `${fanMx}px`);
         el.style.zIndex = String(idx + 1);
-        el.title = `${def.name}（${def.cost}法力·${KIND_LABELS[def.kind]}）：${def.text}`;
+        el.title = `${def.name}（${effCost}法力·${KIND_LABELS[def.kind]}）：${def.text}`;
 
         el.innerHTML = `
-          <span class="card-cost-gem">${def.cost}</span>
+          <span class="card-cost-gem${isDiscounted ? " discounted" : ""}">${effCost}</span>
           ${inst.temp ? `<span class="card-temp-tag">临时</span>` : (idx < 9 ? `<span class="card-hotkey">${idx + 1}</span>` : "")}
           <div class="card-art">${CARD_SIGILS[def.sigil]}</div>
           <div class="card-title-group">
-            <span class="card-name">${def.name}</span>
+            <span class="card-name${def.upgraded ? " upgraded-name" : ""}">${def.name}</span>
             <span class="card-kind">${KIND_LABELS[def.kind]}${def.exhaust || inst.temp ? " · 消耗" : ""}</span>
           </div>
           <div class="card-effect-box">${def.text}</div>
@@ -3233,8 +4516,8 @@
       btnNext.style.display = state.monsterHp <= 0 ? "inline-block" : "none";
       btnEnd.style.display = state.monsterHp > 0 && !state.gameOver ? "inline-block" : "none";
       const anyPlayable = state.hand.some((c) => {
-        const d = CARD_CATALOG[c.id];
-        return state.energy >= d.cost && !(d.kind === "formula" && state.shieldBroken);
+        const d = getCardDef(c);
+        return state.energy >= getEffectiveCardCost(c) && !(d.kind === "formula" && state.shieldBroken);
       });
       btnEnd.classList.toggle("pulse", state.energy <= 0 || !anyPlayable);
     }
@@ -3257,6 +4540,21 @@
     document.getElementById("btnDrawPile").addEventListener("click", () => openPileModal("draw"));
     document.getElementById("btnDiscardPile").addEventListener("click", () => openPileModal("discard"));
     document.getElementById("btnExhaustPile").addEventListener("click", () => openPileModal("exhaust"));
+    document.getElementById("btnOpenMap").addEventListener("click", () => {
+      if (state.gameOver || document.querySelector(".modal-backdrop.open")) return;
+      openMapModal(false);
+    });
+    document.getElementById("btnCloseMap").addEventListener("click", () => {
+      if (state.mapRequireChoice) return;
+      document.getElementById("mapModal").classList.remove("open");
+    });
+    document.getElementById("btnLeaveShop").addEventListener("click", () => {
+      document.getElementById("shopModal").classList.remove("open");
+      openMapModal(true);
+    });
+    window.addEventListener("resize", () => {
+      if (document.getElementById("mapModal").classList.contains("open")) drawMapLines();
+    });
 
     document.getElementById("btnTutor").addEventListener("click", () => {
       if (state.gameOver || state.monsterHp <= 0 || state.tutorUsedThisTurn || state.energy < 1 || state.shieldBroken) return;
@@ -3269,14 +4567,14 @@
 
     document.getElementById("wavePreviewSelect").addEventListener("change", (e) => {
       if (state.gameOver) return;
-      spawnEnemy(Number(e.target.value));
+      spawnEnemy(Number(e.target.value), { nodeType: "battle", act: state.act });
     });
 
     document.getElementById("btnNewEnemy").addEventListener("click", () => {
       if (state.gameOver || state.monsterHp <= 0) return;
       cancelAim();
       state.shieldBroken = false;
-      state.shield = generateShieldForWave(state.wave);
+      state.shield = generateShieldForWave(state.isBossFight ? Math.max(state.wave, 5) : state.wave);
       renderedBlockIds = new Set();
       resetShieldHistory();
       autoSelectFirstReducible();
@@ -3315,6 +4613,10 @@
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (aim.active) { cancelAim(); return; }
+        if (document.getElementById("mapModal").classList.contains("open") && !state.mapRequireChoice) {
+          document.getElementById("mapModal").classList.remove("open");
+          return;
+        }
         if (document.getElementById("pileModal").classList.contains("open") && document.getElementById("btnClosePile").textContent === "关闭") {
           document.getElementById("pileModal").classList.remove("open");
           return;
@@ -3331,6 +4633,8 @@
         toggleScroll();
       } else if (e.key === "d" || e.key === "D") {
         openPileModal("deck");
+      } else if (e.key === "m" || e.key === "M") {
+        openMapModal(false);
       } else if (e.key === " " || e.key === "Enter") {
         e.preventDefault();
         if (state.monsterHp <= 0) openRewardModal();
@@ -3339,8 +4643,10 @@
     });
 
     // 启动游戏
+    grantRelic("primerLens");
     initMasterDeck();
-    spawnEnemy(1);
+    state.map = generateActMap(1);
+    spawnEnemy(1, { nodeType: "battle", act: 1 });
   </script>
 </body>
 </html>
