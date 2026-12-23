@@ -1,0 +1,3479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="基于人教版八年级上册数学几何篇的互动几何冒险游戏：三角形、全等三角形、轴对称一章一关，最终挑战三章综合终极Boss战。" />
+  <title>几何圣殿：尺规试炼</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1620'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23e2b458' stroke-width='2.5' stroke-dasharray='6 4'/%3E%3Cpolygon points='32,12 50,44 14,44' fill='none' stroke='%23f1ece0' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='33' r='5' fill='%2334c3a4'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-deep: #0c1620;
+      --bg-mid: #132334;
+      --panel: #152435;
+      --panel-elev: #1b2e43;
+      --panel-soft: #111e2c;
+      --canvas-bg: #0e1a27;
+      --brass: #e2b458;
+      --brass-dim: rgba(212, 168, 83, 0.24);
+      --brass-mid: rgba(226, 180, 88, 0.48);
+      --ivory: #f1ece0;
+      --muted: #97aab9;
+      --teal: #34c3a4;
+      --teal-soft: rgba(52, 195, 164, 0.14);
+      --sky: #68b5e8;
+      --sky-soft: rgba(104, 181, 232, 0.14);
+      --vermilion: #e85d56;
+      --vermilion-soft: rgba(232, 93, 86, 0.14);
+      --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --font-sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --font-math: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 18px 42px rgba(4, 10, 16, 0.52), inset 0 1px 0 rgba(241, 236, 224, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ivory);
+      background:
+        radial-gradient(ellipse at 50% -8%, rgba(36, 62, 88, 0.7) 0%, transparent 52%),
+        radial-gradient(ellipse at 85% 95%, rgba(226, 180, 88, 0.06) 0%, transparent 45%),
+        radial-gradient(ellipse at 15% 88%, rgba(52, 195, 164, 0.05) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-deep) 60%, #091119 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 16px 28px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1220px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==================== HUD ==================== */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, rgba(27, 46, 67, 0.92), rgba(18, 31, 46, 0.94));
+      border: 1px solid var(--brass-dim);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(14, 26, 39, 0.72);
+      border: 1px solid var(--brass-dim);
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--brass);
+      background: rgba(226, 180, 88, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ivory);
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .chapter-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chapter-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(12, 22, 32, 0.7);
+      border: 1px solid rgba(151, 170, 185, 0.22);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .chapter-tab:hover {
+      color: var(--ivory);
+      border-color: var(--brass-mid);
+      background: rgba(27, 46, 67, 0.85);
+    }
+
+    .chapter-tab.active {
+      color: #161108;
+      background: linear-gradient(135deg, #efd087 0%, var(--brass) 100%);
+      border-color: #f0cf80;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .chapter-tab.boss-tab:not(.active) {
+      border-color: rgba(232, 93, 86, 0.38);
+      color: #f4b7b3;
+    }
+
+    .chapter-tab.cleared:not(.active) {
+      border-color: rgba(52, 195, 164, 0.42);
+      color: #b8ece0;
+    }
+
+    .tab-stars {
+      font-size: 11px;
+      letter-spacing: -1px;
+      opacity: 0.92;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(12, 22, 32, 0.78);
+      border: 1px solid rgba(241, 236, 224, 0.12);
+      white-space: nowrap;
+    }
+
+    .stat-chip.hp { color: #f6b3ae; }
+    .stat-chip.insight { color: #efd087; }
+    .stat-chip.combo { color: #90e4d1; }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(14, 26, 39, 0.8);
+      border: 1px solid var(--brass-dim);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--brass);
+      background: rgba(226, 180, 88, 0.14);
+    }
+
+    .hud-btn.muted {
+      color: var(--muted);
+      border-color: rgba(151, 170, 185, 0.22);
+    }
+
+    /* ==================== Main Two-Column Arena ==================== */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.78fr) minmax(290px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: linear-gradient(175deg, rgba(27, 46, 67, 0.96) 0%, rgba(21, 36, 53, 0.98) 100%);
+      border: 1px solid var(--brass-dim);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ==================== Left Geometry Stage ==================== */
+    .stage-panel {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(212, 168, 83, 0.16);
+      padding-bottom: 10px;
+    }
+
+    .stage-kicker {
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      letter-spacing: 0.12em;
+      color: var(--brass);
+      margin-bottom: 3px;
+    }
+
+    .stage-title {
+      font-family: var(--font-serif);
+      font-size: clamp(19px, 2.2vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin: 0;
+      color: var(--ivory);
+    }
+
+    .step-progress {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-dot {
+      width: 22px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(151, 170, 185, 0.22);
+      transition: background 0.25s ease, width 0.25s ease;
+    }
+
+    .step-dot.done {
+      background: var(--teal);
+    }
+
+    .step-dot.current {
+      background: var(--brass);
+      width: 30px;
+    }
+
+    .question-box {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ivory);
+      background: rgba(12, 22, 32, 0.56);
+      border-left: 3px solid var(--brass);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 14px;
+    }
+
+    .question-box .q-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--sky);
+      margin-right: 8px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--sky-soft);
+      vertical-align: 1px;
+    }
+
+    .math {
+      font-family: var(--font-math);
+      font-style: italic;
+      color: #f6e7c4;
+      padding: 0 1px;
+    }
+
+    .math-rm {
+      font-family: var(--font-math);
+      font-style: normal;
+      color: #f6e7c4;
+    }
+
+    .hint-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(226, 180, 88, 0.11);
+      border: 1px solid rgba(226, 180, 88, 0.34);
+      color: #f3dfb1;
+      font-size: 13.5px;
+      line-height: 1.55;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .hint-banner.show {
+      display: flex;
+    }
+
+    /* SVG Canvas Frame */
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(28, 49, 71, 0.55) 0%, rgba(14, 26, 39, 0.98) 72%),
+        var(--canvas-bg);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 4px 20px rgba(4, 10, 16, 0.65);
+      overflow: hidden;
+    }
+
+    .geometry-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 520 / 320;
+      touch-action: manipulation;
+    }
+
+    .svg-label {
+      font-family: var(--font-math);
+      font-style: italic;
+      font-weight: 700;
+      fill: var(--ivory);
+      paint-order: stroke;
+      stroke: #0e1a27;
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .svg-note {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      fill: #f3dfb1;
+      paint-order: stroke;
+      stroke: #0e1a27;
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .svg-star-hit {
+      cursor: pointer;
+    }
+
+    .svg-star-hit:hover .star-ring {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+
+    .star-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .dash-draw {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawStroke 0.85s ease forwards;
+    }
+
+    .compass-arc {
+      stroke-dasharray: 520;
+      stroke-dashoffset: 520;
+      animation: drawStroke 1.15s cubic-bezier(0.25, 0.8, 0.3, 1) forwards;
+    }
+
+    .pulse-soft {
+      animation: pulseSoft 1.8s ease-in-out infinite;
+    }
+
+    .spin-slow {
+      transform-origin: 260px 160px;
+      animation: spinSlow 48s linear infinite;
+    }
+
+    .rotate-congruent {
+      transform-box: view-box;
+      animation: rotateSnap 1.2s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+    }
+
+    .fold-flip {
+      transform-box: view-box;
+      animation: foldFlip 1.05s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+    }
+
+    .shake-x {
+      animation: shakeX 0.38s ease;
+    }
+
+    /* Interactive controls */
+    .interaction-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .options-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .option-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #1d3248 0%, #162739 100%);
+      border: 1px solid rgba(212, 168, 83, 0.26);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, opacity 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(241, 236, 224, 0.06);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--brass);
+      background: linear-gradient(180deg, #253f59 0%, #1b2f44 100%);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(12, 22, 32, 0.72);
+      border: 1px solid rgba(212, 168, 83, 0.3);
+      color: var(--brass);
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .option-btn.correct {
+      border-color: var(--teal);
+      background: linear-gradient(180deg, rgba(52, 195, 164, 0.24), rgba(20, 56, 54, 0.92));
+      color: #dcfbf3;
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--teal);
+      color: #08201b;
+      border-color: var(--teal);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--vermilion);
+      background: linear-gradient(180deg, rgba(232, 93, 86, 0.2), rgba(56, 26, 29, 0.9));
+      color: #f9cbc8;
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    .option-btn.eliminated {
+      opacity: 0.34;
+      text-decoration: line-through;
+      border-style: dashed;
+    }
+
+    /* Triangle Rods Forge (Q1-1) */
+    .forge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rod-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .rod-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 72px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #1b2f44 0%, #142434 100%);
+      border: 1.5px solid rgba(151, 170, 185, 0.32);
+      color: var(--ivory);
+      font-family: var(--font-math);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .rod-btn small {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .rod-btn:hover:not(:disabled) {
+      border-color: var(--brass);
+      transform: translateY(-2px);
+    }
+
+    .rod-btn.selected {
+      border-color: var(--brass);
+      background: linear-gradient(180deg, rgba(226, 180, 88, 0.25), rgba(45, 38, 22, 0.92));
+      color: #fff2cc;
+    }
+
+    .rod-btn.selected small {
+      color: var(--brass);
+    }
+
+    .rod-btn.valid-lock {
+      border-color: var(--teal);
+      background: linear-gradient(180deg, rgba(52, 195, 164, 0.24), rgba(18, 52, 50, 0.92));
+      color: #d6faf1;
+    }
+
+    .rod-btn.invalid-hit {
+      border-color: var(--vermilion);
+      background: rgba(232, 93, 86, 0.18);
+      color: #f8c4c1;
+    }
+
+    .rod-btn.eliminated {
+      opacity: 0.3;
+      text-decoration: line-through;
+      border-style: dashed;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 22px;
+      border: 1px solid #f0cf80;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #efd087 0%, var(--brass) 100%);
+      color: #191205;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.16s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 18px rgba(0, 0, 0, 0.32);
+      white-space: nowrap;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border: 1px solid var(--brass-dim);
+      border-radius: var(--radius-md);
+      background: rgba(14, 26, 39, 0.85);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--brass);
+      background: rgba(226, 180, 88, 0.12);
+    }
+
+    /* Brass Stamp Desk (Q2-1, Q2-2) */
+    .stamps-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .stamp-btn {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(226, 180, 88, 0.42);
+      background: linear-gradient(180deg, #24384e 0%, #172738 100%);
+      color: #f4dfae;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .stamp-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+      border-color: var(--brass);
+      background: linear-gradient(180deg, #2f465f 0%, #1d3147 100%);
+    }
+
+    .stamp-btn.trap-stamp {
+      border-color: rgba(232, 93, 86, 0.36);
+      color: #f6cdc9;
+    }
+
+    .stamp-btn.correct {
+      border-color: var(--teal);
+      background: linear-gradient(180deg, rgba(52, 195, 164, 0.28), rgba(16, 56, 52, 0.94));
+      color: #e4fff8;
+    }
+
+    .stamp-btn.wrong {
+      border-color: var(--vermilion);
+      background: rgba(232, 93, 86, 0.2);
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .stamp-btn.eliminated {
+      opacity: 0.3;
+      text-decoration: line-through;
+      border-style: dashed;
+    }
+
+    /* Slider widget (Q3-4) */
+    .slider-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(12, 22, 32, 0.65);
+      border: 1px solid rgba(212, 168, 83, 0.22);
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+
+    .distance-readout {
+      font-family: var(--font-math);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ivory);
+      padding: 2px 10px;
+      border-radius: 6px;
+      background: rgba(27, 46, 67, 0.9);
+      border: 1px solid rgba(212, 168, 83, 0.25);
+    }
+
+    .distance-readout.calibrated {
+      color: #a9f5e3;
+      border-color: var(--teal);
+      background: rgba(52, 195, 164, 0.16);
+    }
+
+    .river-slider {
+      width: 100%;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(104, 181, 232, 0.35), rgba(226, 180, 88, 0.5), rgba(104, 181, 232, 0.35));
+      outline: none;
+      cursor: pointer;
+    }
+
+    .river-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--brass);
+      border: 2px solid var(--ivory);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      cursor: grab;
+    }
+
+    .river-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--brass);
+      border: 2px solid var(--ivory);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      cursor: grab;
+    }
+
+    /* Feedback & Proof Bar */
+    .feedback-bar {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      line-height: 1.6;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .feedback-bar.show {
+      display: flex;
+    }
+
+    .feedback-bar.error {
+      background: rgba(232, 93, 86, 0.13);
+      border: 1px solid rgba(232, 93, 86, 0.45);
+      color: #f8d2d0;
+    }
+
+    .feedback-bar.success {
+      background: rgba(52, 195, 164, 0.12);
+      border: 1px solid rgba(52, 195, 164, 0.46);
+      color: #dcfbf3;
+    }
+
+    .feedback-bar.info {
+      background: rgba(104, 181, 232, 0.12);
+      border: 1px solid rgba(104, 181, 232, 0.36);
+      color: #d6ecfb;
+    }
+
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .feedback-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
+    /* ==================== Right Guardian & Tools Panel ==================== */
+    .side-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 12px;
+    }
+
+    .guardian-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 14px 16px;
+      border-radius: var(--radius-md);
+      background:
+        radial-gradient(circle at 50% 34%, rgba(226, 180, 88, 0.12) 0%, transparent 62%),
+        linear-gradient(180deg, #101e2d 0%, #0d1723 100%);
+      border: 1px solid rgba(212, 168, 83, 0.24);
+      overflow: hidden;
+    }
+
+    .guardian-card.boss-mode {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(232, 93, 86, 0.16) 0%, transparent 64%),
+        linear-gradient(180deg, #161d2b 0%, #0e1520 100%);
+      border-color: rgba(232, 93, 86, 0.36);
+    }
+
+    .guardian-role {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--brass);
+      text-transform: uppercase;
+    }
+
+    .guardian-card.boss-mode .guardian-role {
+      color: #f4a49f;
+    }
+
+    .guardian-name {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin: 0;
+      color: var(--ivory);
+    }
+
+    .guardian-art-wrap {
+      position: relative;
+      width: 176px;
+      height: 158px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guardian-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .guardian-art-wrap.hit {
+      animation: guardianHit 0.48s ease;
+    }
+
+    .guardian-art-wrap.defeated {
+      opacity: 0.35;
+      filter: grayscale(0.7);
+      transition: all 0.6s ease;
+    }
+
+    .damage-pop {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 800;
+      color: #efd087;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      animation: floatDamage 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+
+    .damage-pop.crit {
+      color: #79f2d4;
+      font-size: 27px;
+    }
+
+    .bar-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .hp-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(241, 236, 224, 0.08);
+      border: 1px solid rgba(241, 236, 224, 0.1);
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c94e48 0%, #e85d56 100%);
+      transition: width 0.4s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    .hp-fill.player {
+      background: linear-gradient(90deg, #279d83 0%, var(--teal) 100%);
+    }
+
+    .shield-pips {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .shield-pip {
+      width: 24px;
+      height: 10px;
+      border-radius: 3px;
+      transform: skewX(-18deg);
+      background: linear-gradient(135deg, #efd087 0%, var(--brass) 100%);
+      border: 1px solid rgba(241, 236, 224, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    .shield-pip.broken {
+      background: rgba(151, 170, 185, 0.16);
+      border-color: rgba(151, 170, 185, 0.22);
+    }
+
+    .guardian-dialogue {
+      width: 100%;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(21, 36, 53, 0.65);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      line-height: 1.5;
+    }
+
+    /* Player vital & relics */
+    .player-card {
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(12, 22, 32, 0.6);
+      border: 1px solid rgba(241, 236, 224, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shield-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a9f5e3;
+      background: var(--teal-soft);
+      border: 1px solid rgba(52, 195, 164, 0.36);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .shield-badge.active {
+      display: inline-flex;
+    }
+
+    .insight-orbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .insight-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(226, 180, 88, 0.55);
+      background: rgba(14, 26, 39, 0.8);
+      transition: all 0.2s ease;
+    }
+
+    .insight-orb.filled {
+      background: radial-gradient(circle at 35% 35%, #fff0c2, var(--brass));
+      border-color: #f6dca0;
+      box-shadow: 0 0 8px rgba(226, 180, 88, 0.4);
+    }
+
+    .skills-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--brass);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .skill-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #1b2f44 0%, #142434 100%);
+      border: 1px solid rgba(212, 168, 83, 0.24);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .skill-btn:hover:not(:disabled) {
+      border-color: var(--brass);
+      background: linear-gradient(180deg, #243d57 0%, #192d41 100%);
+      transform: translateY(-1px);
+    }
+
+    .skill-btn:disabled {
+      opacity: 0.44;
+      cursor: not-allowed;
+    }
+
+    .skill-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .skill-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ivory);
+    }
+
+    .skill-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .skill-cost {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f3d999;
+      background: rgba(226, 180, 88, 0.14);
+      border: 1px solid rgba(226, 180, 88, 0.34);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* ==================== Modals ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 11, 18, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1b2e43 0%, #12202f 100%);
+      border: 1px solid var(--brass-mid);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(226, 180, 88, 0.44) rgba(12, 22, 32, 0.5);
+    }
+    .modal-card::-webkit-scrollbar { width: 8px; }
+    .modal-card::-webkit-scrollbar-track { background: rgba(12, 22, 32, 0.5); border-radius: 999px; }
+    .modal-card::-webkit-scrollbar-thumb { background: rgba(226, 180, 88, 0.42); border-radius: 999px; }
+    .modal-card::-webkit-scrollbar-thumb:hover { background: rgba(226, 180, 88, 0.62); }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(212, 168, 83, 0.2);
+      padding-bottom: 12px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin: 0;
+      color: var(--brass);
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      background: rgba(12, 22, 32, 0.7);
+      color: var(--ivory);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      border-color: var(--brass);
+    }
+
+    .codex-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .codex-chapter {
+      background: rgba(12, 22, 32, 0.56);
+      border: 1px solid rgba(212, 168, 83, 0.18);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+    }
+
+    .codex-chapter h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: #f3d999;
+      letter-spacing: 0.04em;
+    }
+
+    .codex-chapter ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #dbe5ec;
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+
+    .result-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    .result-stars {
+      font-size: 32px;
+      letter-spacing: 6px;
+      color: var(--brass);
+    }
+
+    .result-summary {
+      font-size: 14.5px;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.65;
+    }
+
+    .badge-rack {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .chapter-badge {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(12, 22, 32, 0.62);
+      border: 1px solid rgba(212, 168, 83, 0.25);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chapter-badge strong {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--ivory);
+    }
+
+    .chapter-badge span {
+      font-size: 13px;
+      color: var(--brass);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    /* ==================== Keyframes ==================== */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes drawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes guardianHit {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      18% { transform: translateX(-8px) scale(0.96); filter: brightness(1.85); }
+      40% { transform: translateX(9px) scale(1.03); filter: brightness(1.4); }
+      68% { transform: translateX(-5px); filter: brightness(1.1); }
+    }
+
+    @keyframes floatDamage {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(0.95); }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      45% { transform: translateX(7px); }
+      70% { transform: translateX(-4px); }
+    }
+
+    @keyframes rotateSnap {
+      0% { transform: rotate(0deg); opacity: 0.15; }
+      55% { transform: rotate(60deg); opacity: 0.85; }
+      100% { transform: rotate(60deg); opacity: 0.35; }
+    }
+
+    @keyframes foldFlip {
+      0% { transform: scaleY(1); opacity: 0.25; }
+      50% { transform: scaleY(0.08); opacity: 0.8; }
+      100% { transform: scaleY(-1); opacity: 0.45; }
+    }
+
+    /* ==================== Responsive ==================== */
+    @media (max-width: 900px) {
+      .arena-grid {
+        grid-template-columns: 1fr;
+      }
+      .side-panel {
+        position: static;
+      }
+      .guardian-art-wrap {
+        width: 148px;
+        height: 132px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 8px 10px 22px; }
+      .hud { padding: 8px 10px; }
+      .stage-panel { padding: 13px 12px 15px; }
+      .options-grid { grid-template-columns: 1fr; }
+      .brand-title { font-size: 15px; }
+      .chapter-tab { font-size: 11.5px; padding: 5px 8px; }
+      .rod-btn { min-width: 58px; padding: 8px 10px; font-size: 16px; }
+      .stamp-btn { font-size: 12.5px; padding: 8px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <a class="back-link" href="./index.html" id="backHomeLink">← 合集</a>
+        <h1 class="brand-title">几何圣殿</h1>
+      </div>
+
+      <nav class="chapter-nav" id="chapterNav" aria-label="章节关卡选择"></nav>
+
+      <div class="hud-right">
+        <div class="hud-stats">
+          <span class="stat-chip hp" id="hudHp">❤ 60/60</span>
+          <span class="stat-chip insight" id="hudInsight">✦ 2/3</span>
+          <span class="stat-chip combo" id="hudCombo">连击 0</span>
+        </div>
+        <button class="hud-btn" id="codexBtn" type="button">定理手册</button>
+        <button class="hud-btn" id="soundToggleBtn" type="button" aria-label="切换音效">音效开</button>
+      </div>
+    </header>
+
+    <!-- Main Battle Stage -->
+    <main class="arena-grid">
+      <!-- Left: Geometry Canvas & Interactions -->
+      <section class="panel stage-panel" id="stagePanel">
+        <div class="stage-header">
+          <div>
+            <div class="stage-kicker" id="stageKicker">第 Ⅰ 关 · 三角形篇</div>
+            <h2 class="stage-title" id="stageTitle">三角形之塔</h2>
+          </div>
+          <div class="step-progress">
+            <span class="step-label" id="stepLabel">试炼 1 / 4</span>
+            <div class="step-dots" id="stepDots"></div>
+          </div>
+        </div>
+
+        <div class="question-box" id="questionBox"></div>
+        <div class="hint-banner" id="hintBanner">
+          <span>✦</span>
+          <span id="hintText"></span>
+        </div>
+
+        <div class="canvas-frame" id="canvasFrame">
+          <svg class="geometry-svg" id="geometrySvg" viewBox="0 0 520 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="交互式几何蓝图"></svg>
+        </div>
+
+        <div class="interaction-area" id="interactionArea"></div>
+
+        <div class="feedback-bar" id="feedbackBar" role="status" aria-live="polite">
+          <div class="feedback-head">
+            <span class="feedback-title" id="feedbackTitle"></span>
+          </div>
+          <div id="feedbackBody"></div>
+          <div class="feedback-actions" id="feedbackActions"></div>
+        </div>
+      </section>
+
+      <!-- Right: Guardian & Compass/Ruler Relics -->
+      <aside class="panel side-panel">
+        <div class="guardian-card" id="guardianCard">
+          <span class="guardian-role" id="guardianRole">第 1 关守卫</span>
+          <h3 class="guardian-name" id="guardianName">三角岩傀</h3>
+          <div class="guardian-art-wrap" id="guardianArtWrap"></div>
+
+          <div class="bar-block">
+            <div class="bar-meta">
+              <span id="guardianHpLabel">护卫耐久</span>
+              <span id="guardianHpText">40 / 40</span>
+            </div>
+            <div class="hp-track">
+              <div class="hp-fill" id="guardianHpFill" style="width: 100%"></div>
+            </div>
+            <div class="shield-pips" id="shieldPips" aria-label="守卫结界层数"></div>
+          </div>
+
+          <div class="guardian-dialogue" id="guardianDialogue"></div>
+        </div>
+
+        <div class="player-card">
+          <div class="bar-meta">
+            <span>试炼者生命</span>
+            <span>
+              <span class="shield-badge" id="playerShieldBadge">护盾已激活</span>
+              <strong id="playerHpText">60 / 60</strong>
+            </span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill player" id="playerHpFill" style="width: 100%"></div>
+          </div>
+          <div class="bar-meta" style="margin-top: 2px;">
+            <span>圣殿灵感（答对 +1）</span>
+            <div class="insight-orbs" id="insightOrbs"></div>
+          </div>
+        </div>
+
+        <div class="skills-section">
+          <div class="section-label">
+            <span>尺规法器</span>
+            <span style="font-family: var(--font-sans); font-size: 11px; color: var(--muted);">消耗灵感施展</span>
+          </div>
+
+          <button class="skill-btn" id="skillHintBtn" type="button">
+            <div class="skill-info">
+              <span class="skill-name">辅助线透视</span>
+              <span class="skill-desc">在蓝图上点亮隐藏辅助线与思路</span>
+            </div>
+            <span class="skill-cost">1 灵感</span>
+          </button>
+
+          <button class="skill-btn" id="skillEliminateBtn" type="button">
+            <div class="skill-info">
+              <span class="skill-name">排谬之剪</span>
+              <span class="skill-desc">剪除 1–2 个错误干扰选项</span>
+            </div>
+            <span class="skill-cost">1 灵感</span>
+          </button>
+
+          <button class="skill-btn" id="skillShieldBtn" type="button">
+            <div class="skill-info">
+              <span class="skill-name">黄金比例护盾</span>
+              <span class="skill-desc">回复 18 生命并抵挡下次失误</span>
+            </div>
+            <span class="skill-cost">2 灵感</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Codex Modal -->
+  <div class="modal-backdrop" id="codexModal" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="codexTitle">八年级上册 · 几何定理手册</h2>
+        <button class="close-btn" id="codexCloseBtn" type="button" aria-label="关闭手册">×</button>
+      </div>
+      <div class="codex-grid">
+        <section class="codex-chapter">
+          <h3>第 Ⅰ 章 · 三角形</h3>
+          <ul>
+            <li><strong>三边关系：</strong>三角形两边之和大于第三边，两边之差小于第三边，即 <span class="math">|a − b| &lt; c &lt; a + b</span>。</li>
+            <li><strong>中线等分面积：</strong>三角形的中线把原三角形分成面积相等的两部分（等底同高）。</li>
+            <li><strong>内角和与外角：</strong>三角形内角和等于 <span class="math-rm">180°</span>；外角等于与它不相邻的两个内角之和。</li>
+            <li><strong>多边形角度：</strong><span class="math">n</span> 边形内角和为 <span class="math">(n − 2) × 180°</span>；任意多边形外角和恒为 <span class="math-rm">360°</span>。</li>
+          </ul>
+        </section>
+        <section class="codex-chapter">
+          <h3>第 Ⅱ 章 · 全等三角形</h3>
+          <ul>
+            <li><strong>五大判定定理：</strong><span class="math-rm">SSS、SAS、ASA、AAS</span> 以及直角三角形专用的 <span class="math-rm">HL</span>（斜边与一条直角边对应相等）。</li>
+            <li><strong>常见陷阱：</strong><span class="math-rm">SSA</span>（边边角）与 <span class="math-rm">AAA</span>（角角角）<strong>不能</strong>判定三角形全等。</li>
+            <li><strong>隐含条件：</strong>公共边相等、公共角相等、对顶角相等、平行线带来的内错角/同位角相等。</li>
+            <li><strong>角平分线性质：</strong>角平分线上的点到角两边的距离相等（常作双垂线构造等高面积或全等）。</li>
+          </ul>
+        </section>
+        <section class="codex-chapter">
+          <h3>第 Ⅲ 章 · 轴对称</h3>
+          <ul>
+            <li><strong>垂直平分线性质：</strong>线段垂直平分线上的点到线段两端点距离相等（常用于周长与角度转化）。</li>
+            <li><strong>坐标对称规律：</strong>点 <span class="math">(x, y)</span> 关于 <span class="math">x</span> 轴对称得 <span class="math">(x, −y)</span>；关于 <span class="math">y</span> 轴对称得 <span class="math">(−x, y)</span>。</li>
+            <li><strong>等腰与含 30° 角直角三角形：</strong>等腰三角形“三线合一”；在直角三角形中，<span class="math-rm">30°</span> 角所对直角边等于斜边的一半。</li>
+            <li><strong>将军饮马模型：</strong>同侧两点到直线距离和最小，作其中一点关于直线的对称点 <span class="math">A′</span>，连接 <span class="math">A′B</span> 与直线交点即为所求。</li>
+          </ul>
+        </section>
+        <section class="codex-chapter">
+          <h3>综合 Boss 模型速览</h3>
+          <ul>
+            <li><strong>中垂线 × 等腰：</strong>出现垂直平分线立即连两端点得等腰三角形，再利用底角相等与顶角计算导角。</li>
+            <li><strong>一线三垂直（K 字模型）：</strong>利用“同角的余角相等”找等角，结合 <span class="math-rm">AAS</span> 或 <span class="math-rm">ASA</span> 证两直角三角形全等。</li>
+            <li><strong>双等边手拉手：</strong>共顶点两个等边三角形旋转同角得夹角相等，用 <span class="math-rm">SAS</span> 证全等，再用 8 字模型导角得夹角 <span class="math-rm">60°</span>。</li>
+          </ul>
+        </section>
+      </div>
+      <div class="modal-footer">
+        <button class="primary-btn" id="codexDoneBtn" type="button">返回试炼</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Outcome Modal (Chapter Clear / Grand Victory / Defeat) -->
+  <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="resultTitle">试炼通过</h2>
+        <button class="close-btn" id="resultCloseBtn" type="button" aria-label="关闭弹窗">×</button>
+      </div>
+      <div class="result-hero">
+        <div class="result-stars" id="resultStars">★★★</div>
+        <div class="result-summary" id="resultSummary"></div>
+        <div class="badge-rack" id="resultBadges"></div>
+      </div>
+      <div class="modal-footer" id="resultActions"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "geometry_sanctum_progress_v1";
+      const DEG = Math.PI / 180;
+
+      // Exact geometry helper functions (used strictly for SVG pixel rendering)
+      function lineIntersection(p1, p2, p3, p4) {
+        const x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+        const x3 = p3.x, y3 = p3.y, x4 = p4.x, y4 = p4.y;
+        const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+        if (Math.abs(den) < 1e-6) return { x: (x2 + x3) / 2, y: (y2 + y3) / 2 };
+        const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+        return { x: x1 + t * (x2 - x1), y: y1 + t * (y2 - y1) };
+      }
+
+      function footOfPerpendicular(p, a, b) {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len2 = dx * dx + dy * dy;
+        const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2;
+        return { x: a.x + t * dx, y: a.y + t * dy };
+      }
+
+      function dist(a, b) {
+        return Math.hypot(b.x - a.x, b.y - a.y);
+      }
+
+      function rightAnglePath(vertex, p1, p2, size = 11) {
+        const d1 = dist(vertex, p1) || 1;
+        const d2 = dist(vertex, p2) || 1;
+        const u1x = (p1.x - vertex.x) / d1 * size;
+        const u1y = (p1.y - vertex.y) / d1 * size;
+        const u2x = (p2.x - vertex.x) / d2 * size;
+        const u2y = (p2.y - vertex.y) / d2 * size;
+        const a = `${(vertex.x + u1x).toFixed(1)},${(vertex.y + u1y).toFixed(1)}`;
+        const b = `${(vertex.x + u1x + u2x).toFixed(1)},${(vertex.y + u1y + u2y).toFixed(1)}`;
+        const c = `${(vertex.x + u2x).toFixed(1)},${(vertex.y + u2y).toFixed(1)}`;
+        return `M ${a} L ${b} L ${c}`;
+      }
+
+      function angleArcPath(vertex, p1, p2, r = 24) {
+        let a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x);
+        let a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+        let diff = a2 - a1;
+        while (diff <= -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        const sweep = diff >= 0 ? 1 : 0;
+        const sx = vertex.x + r * Math.cos(a1);
+        const sy = vertex.y + r * Math.sin(a1);
+        const ex = vertex.x + r * Math.cos(a2);
+        const ey = vertex.y + r * Math.sin(a2);
+        return `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 0 ${sweep} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      }
+
+      function tickMarks(a, b, count = 1, color = "#e2b458", len = 6) {
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const d = dist(a, b) || 1;
+        const tx = (b.x - a.x) / d;
+        const ty = (b.y - a.y) / d;
+        const nx = -ty;
+        const ny = tx;
+        const gap = 5;
+        let out = "";
+        for (let i = 0; i < count; i++) {
+          const offset = (i - (count - 1) / 2) * gap;
+          const cx = mx + tx * offset;
+          const cy = my + ty * offset;
+          out += `<line x1="${(cx - nx * len).toFixed(1)}" y1="${(cy - ny * len).toFixed(1)}" x2="${(cx + nx * len).toFixed(1)}" y2="${(cy + ny * len).toFixed(1)}" stroke="${color}" stroke-width="2" stroke-linecap="round"/>`;
+        }
+        return out;
+      }
+
+      function astrolabeBackdrop(cx = 260, cy = 160, accent = "rgba(226,180,88,0.10)") {
+        return `
+          <g class="astrolabe-bg" opacity="0.9">
+            <circle cx="${cx}" cy="${cy}" r="138" fill="none" stroke="${accent}" stroke-width="1" stroke-dasharray="4 7"/>
+            <circle cx="${cx}" cy="${cy}" r="102" fill="none" stroke="${accent}" stroke-width="0.9"/>
+            <circle cx="${cx}" cy="${cy}" r="4" fill="${accent}"/>
+            <path d="M ${cx - 148} ${cy} L ${cx - 130} ${cy} M ${cx + 130} ${cy} L ${cx + 148} ${cy} M ${cx} ${cy - 148} L ${cx} ${cy - 130} M ${cx} ${cy + 130} L ${cx} ${cy + 148}" stroke="${accent}" stroke-width="1.2"/>
+          </g>
+        `;
+      }
+
+      function ptDot(p, label, dx = 0, dy = -12, color = "#f1ece0", r = 4.2, fontSize = 15) {
+        return `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${color}" stroke="#0e1a27" stroke-width="1.8"/>
+          ${label ? `<text x="${(p.x + dx).toFixed(1)}" y="${(p.y + dy).toFixed(1)}" class="svg-label" font-size="${fontSize}" text-anchor="middle" fill="${color}">${label}</text>` : ""}
+        `;
+      }
+
+      // ==================== Sound Engine (Web Audio) ====================
+      const Sound = {
+        ctx: null,
+        enabled: true,
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          return this.ctx;
+        },
+        tone(freq, dur = 0.14, type = "triangle", gain = 0.11, delay = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(gain, now + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        },
+        click() { this.tone(520, 0.06, "sine", 0.06); },
+        correct() {
+          this.tone(523.25, 0.18, "triangle", 0.11, 0);
+          this.tone(659.25, 0.2, "triangle", 0.11, 0.09);
+          this.tone(783.99, 0.34, "sine", 0.12, 0.18);
+        },
+        wrong() {
+          this.tone(210, 0.16, "sawtooth", 0.06, 0);
+          this.tone(168, 0.24, "triangle", 0.09, 0.09);
+        },
+        skill() {
+          this.tone(660, 0.12, "sine", 0.08, 0);
+          this.tone(990, 0.22, "sine", 0.08, 0.07);
+        },
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.tone(f, i === 3 ? 0.55 : 0.2, "triangle", 0.11, i * 0.11);
+          });
+        }
+      };
+
+      // ==================== Guardian SVG Portraits ====================
+      function renderGuardianSvg(type, phase = 0) {
+        if (type === "golem") {
+          return `
+            <svg class="guardian-svg" viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="90" cy="82" r="64" fill="none" stroke="rgba(226,180,88,0.22)" stroke-width="1.2" stroke-dasharray="6 5"/>
+              <g>
+                <polygon points="90,14 146,118 34,118" fill="#1a2f44" stroke="#e2b458" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="90,28 130,108 50,108" fill="#122333" stroke="#68b5e8" stroke-width="1.5" stroke-linejoin="round"/>
+                <polygon points="90,46 112,92 68,92" fill="#e2b458" opacity="0.22"/>
+                <circle cx="90" cy="76" r="10" fill="#34c3a4" opacity="0.9"/>
+                <circle cx="90" cy="76" r="4.5" fill="#0c1620"/>
+                <polygon points="34,118 54,138 126,138 146,118" fill="#21384f" stroke="#e2b458" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="62" y1="118" x2="72" y2="138" stroke="rgba(241,236,224,0.25)" stroke-width="1.5"/>
+                <line x1="118" y1="118" x2="108" y2="138" stroke="rgba(241,236,224,0.25)" stroke-width="1.5"/>
+              </g>
+            </svg>`;
+        }
+        if (type === "twins") {
+          return `
+            <svg class="guardian-svg" viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg">
+              <line x1="90" y1="12" x2="90" y2="148" stroke="rgba(226,180,88,0.45)" stroke-width="1.6" stroke-dasharray="5 5"/>
+              <polygon points="82,24 24,80 82,136" fill="#193047" stroke="#68b5e8" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="98,24 156,80 98,136" fill="#252c40" stroke="#e2b458" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="82,48 48,80 82,112" fill="rgba(104,181,232,0.18)" stroke="#f1ece0" stroke-width="1.2"/>
+              <polygon points="98,48 132,80 98,112" fill="rgba(226,180,88,0.18)" stroke="#f1ece0" stroke-width="1.2"/>
+              <circle cx="67" cy="80" r="6" fill="#68b5e8"/>
+              <circle cx="113" cy="80" r="6" fill="#e2b458"/>
+              <circle cx="90" cy="80" r="8" fill="#0e1a27" stroke="#34c3a4" stroke-width="2.2"/>
+            </svg>`;
+        }
+        if (type === "prism") {
+          return `
+            <svg class="guardian-svg" viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="90" cy="80" r="58" fill="none" stroke="rgba(104,181,232,0.28)" stroke-width="1.4"/>
+              <ellipse cx="90" cy="80" rx="68" ry="24" fill="none" stroke="rgba(226,180,88,0.4)" stroke-width="1.5" transform="rotate(-22 90 80)"/>
+              <ellipse cx="90" cy="80" rx="68" ry="24" fill="none" stroke="rgba(52,195,164,0.38)" stroke-width="1.5" transform="rotate(22 90 80)"/>
+              <polygon points="90,18 136,80 90,142 44,80" fill="#173046" stroke="#e2b458" stroke-width="2.5" stroke-linejoin="round"/>
+              <line x1="90" y1="18" x2="90" y2="142" stroke="#f1ece0" stroke-width="1.2" opacity="0.6"/>
+              <line x1="44" y1="80" x2="136" y2="80" stroke="#f1ece0" stroke-width="1.2" opacity="0.6"/>
+              <polygon points="90,48 112,80 90,112 68,80" fill="rgba(52,195,164,0.28)" stroke="#34c3a4" stroke-width="1.8"/>
+              <circle cx="90" cy="80" r="7" fill="#f1ece0"/>
+            </svg>`;
+        }
+        // Boss: 万象几何主宰 (evolves across 3 phases)
+        const coreColor = phase === 0 ? "#e2b458" : phase === 1 ? "#68b5e8" : "#e85d56";
+        return `
+          <svg class="guardian-svg" viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="90" cy="80" r="68" fill="none" stroke="${coreColor}" stroke-width="1.4" stroke-dasharray="9 6" opacity="0.65"/>
+            <polygon points="90,10 150,45 150,115 90,150 30,115 30,45" fill="#152333" stroke="#e2b458" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="90,22 140,110 40,110" fill="none" stroke="${coreColor}" stroke-width="2" opacity="0.88"/>
+            <polygon points="90,138 140,50 40,50" fill="none" stroke="#f1ece0" stroke-width="1.3" opacity="0.5"/>
+            <circle cx="90" cy="80" r="24" fill="#0d1723" stroke="${coreColor}" stroke-width="2.4"/>
+            <polygon points="90,62 106,90 74,90" fill="${coreColor}" opacity="0.85"/>
+            <circle cx="90" cy="80" r="5" fill="#f1ece0"/>
+          </svg>`;
+      }
+
+      // ==================== Chapter & Question Bank ====================
+      const CHAPTERS = [
+        {
+          id: "ch1",
+          shortLabel: "Ⅰ 三角形",
+          kicker: "第 Ⅰ 关 · 三角形篇",
+          title: "三角形之塔",
+          badgeName: "三边与角度",
+          guardian: {
+            type: "golem",
+            role: "第 1 关守卫",
+            name: "三角岩傀",
+            maxHp: 40,
+            intro: "若连三根晶柱能否闭合都看不透，便休想踏上圣殿。"
+          },
+          questions: [
+            {
+              id: "q1_1",
+              tag: "三边关系 · 多选锻造",
+              type: "rods",
+              prompt: `已知两根晶柱长度为 <span class="math">a</span> = 5、<span class="math">b</span> = 8。根据三角形三边关系，选出下方<strong>所有能</strong>与它们围成三角形的第三边晶柱，再点击「确认锻造」。`,
+              hint: `两边之差 &lt; 第三边 &lt; 两边之和，即 <span class="math">|8 − 5| &lt; c &lt; 8 + 5</span>。注意：恰好相等时三点共线，<strong>不能</strong>围成三角形！`,
+              candidates: [2, 3, 5, 9, 13],
+              correctSet: [5, 9],
+              damage: 10,
+              explanation: `由三边关系得 <span class="math">8 − 5 &lt; c &lt; 8 + 5</span>，即 <span class="math">3 &lt; c &lt; 13</span>。晶柱 2（2+5&lt;8）无法闭合；晶柱 3 与 13 刚好压成直线；只有 <strong>5</strong> 和 <strong>9</strong> 能锻造出稳定三角形。`,
+              renderSvg(state) {
+                const B = { x: 148, y: 250 };
+                const C = { x: 372, y: 250 }; // length 224 = 8 * 28
+                const s = 28;
+                const aLen = 5 * s;
+                const mode = state.rodVisual;
+                let dynamic = "";
+
+                if (mode && mode.kind === "validPair") {
+                  // Draw both (5,8,5) and (5,8,9) layered clearly
+                  const A5 = { x: 260, y: 250 - 3 * s };
+                  const cosB9 = (25 + 64 - 81) / 80;
+                  const A9 = { x: B.x + aLen * cosB9, y: B.y - aLen * Math.sqrt(1 - cosB9 * cosB9) };
+                  dynamic = `
+                    <polygon points="${B.x},${B.y} ${C.x},${C.y} ${A9.x.toFixed(1)},${A9.y.toFixed(1)}" fill="rgba(104,181,232,0.14)" stroke="#68b5e8" stroke-width="2.6" stroke-linejoin="round" class="dash-draw"/>
+                    <polygon points="${B.x},${B.y} ${C.x},${C.y} ${A5.x.toFixed(1)},${A5.y.toFixed(1)}" fill="rgba(52,195,164,0.18)" stroke="#34c3a4" stroke-width="2.8" stroke-linejoin="round" class="dash-draw"/>
+                    ${ptDot(A9, "A (c=9)", 0, -12, "#68b5e8")}
+                    ${ptDot(A5, "A (c=5)", 0, -12, "#34c3a4")}
+                    <text x="148" y="176" class="svg-note" font-size="13" fill="#68b5e8" text-anchor="end">a=5</text>
+                    <text x="296" y="144" class="svg-note" font-size="13" fill="#68b5e8">c=9</text>
+                    <text x="328" y="200" class="svg-note" font-size="13" fill="#34c3a4">c=5</text>
+                    <text x="260" y="34" class="svg-note" font-size="14" text-anchor="middle" fill="#a9f5e3">✓ 3 &lt; 5 &lt; 13 且 3 &lt; 9 &lt; 13，均成功闭合</text>
+                  `;
+                } else if (mode && mode.kind === "preview") {
+                  const cVal = mode.c;
+                  const cLen = cVal * s;
+                  if (cVal === 2) {
+                    const endL = { x: B.x + aLen, y: B.y - 26 };
+                    const endR = { x: C.x - cLen, y: C.y - 20 };
+                    dynamic = `
+                      <g class="shake-x">
+                        <line x1="${B.x}" y1="${B.y}" x2="${endL.x}" y2="${endL.y}" stroke="#e2b458" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="${C.x}" y1="${C.y}" x2="${endR.x}" y2="${endR.y}" stroke="#e85d56" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="${endL.x}" y1="${endL.y}" x2="${endR.x}" y2="${endR.y}" stroke="#e85d56" stroke-width="2" stroke-dasharray="5 4"/>
+                        <text x="260" y="185" class="svg-note" font-size="14" text-anchor="middle" fill="#f6aba7">5 + 2 = 7 &lt; 8，缺口无法闭合！</text>
+                      </g>
+                    `;
+                  } else if (cVal === 3) {
+                    const M = { x: B.x + aLen, y: B.y - 6 };
+                    dynamic = `
+                      <g class="shake-x">
+                        <line x1="${B.x}" y1="${B.y - 6}" x2="${M.x}" y2="${M.y}" stroke="#e2b458" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="${M.x}" y1="${M.y}" x2="${C.x}" y2="${C.y - 6}" stroke="#e85d56" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="${M.x}" cy="${M.y}" r="4.5" fill="#f1ece0"/>
+                        <text x="260" y="198" class="svg-note" font-size="14" text-anchor="middle" fill="#f6aba7">5 + 3 = 8，三点共线压成直线！</text>
+                      </g>
+                    `;
+                  } else if (cVal === 13) {
+                    const extL = { x: Math.max(38, B.x - aLen + 26), y: B.y - 12 };
+                    dynamic = `
+                      <g class="shake-x">
+                        <line x1="${B.x}" y1="${B.y - 12}" x2="${extL.x}" y2="${extL.y}" stroke="#e2b458" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="${extL.x}" y1="${extL.y}" x2="${C.x}" y2="${C.y - 12}" stroke="#e85d56" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round"/>
+                        <text x="260" y="192" class="svg-note" font-size="14" text-anchor="middle" fill="#f6aba7">5 + 8 = 13，恰好共线无法围成三角形！</text>
+                      </g>
+                    `;
+                  } else {
+                    const cosB = (25 + 64 - cVal * cVal) / 80;
+                    const A = { x: B.x + aLen * cosB, y: B.y - aLen * Math.sqrt(Math.max(0.01, 1 - cosB * cosB)) };
+                    dynamic = `
+                      <polygon points="${B.x},${B.y} ${C.x},${C.y} ${A.x.toFixed(1)},${A.y.toFixed(1)}" fill="rgba(52,195,164,0.16)" stroke="#34c3a4" stroke-width="2.6" stroke-linejoin="round"/>
+                      ${ptDot(A, `c=${cVal}`, 0, -12, "#34c3a4")}
+                      <text x="${((B.x + A.x) / 2 - 14).toFixed(1)}" y="${((B.y + A.y) / 2).toFixed(1)}" class="svg-note" font-size="13" fill="#e2b458" text-anchor="end">a=5</text>
+                    `;
+                  }
+                } else {
+                  const previewArc = `
+                    <path d="M ${B.x - 140} ${B.y} A 140 140 0 0 1 ${B.x + 140} ${B.y}" fill="none" stroke="rgba(226,180,88,0.28)" stroke-width="1.5" stroke-dasharray="5 6"/>
+                    <text x="${B.x}" y="${B.y - 148}" class="svg-note" font-size="12.5" text-anchor="middle" fill="#e2b458" opacity="0.9">晶柱 a = 5 可绕 B 旋转</text>
+                    <line x1="${B.x}" y1="${B.y}" x2="${B.x - 42}" y2="${B.y - 133.5}" stroke="#e2b458" stroke-width="3.6" stroke-linecap="round"/>
+                    <circle cx="${B.x - 42}" cy="${B.y - 133.5}" r="4.5" fill="#f1ece0"/>
+                    <text x="${B.x - 30}" y="${B.y - 68}" class="svg-note" font-size="13.5" fill="#e2b458">5</text>
+                    <text x="260" y="70" class="svg-note" font-size="13" text-anchor="middle" fill="#97aab9">在下方点击挑选所有能与 5、8 闭合的晶柱</text>
+                  `;
+                  dynamic = previewArc;
+                }
+
+                const hintOverlay = state.hintUsed ? `
+                  <line x1="${B.x + 84}" y1="${B.y - 18}" x2="${B.x + 84}" y2="${B.y + 18}" stroke="#34c3a4" stroke-width="1.6" stroke-dasharray="4 3"/>
+                  <text x="260" y="302" class="svg-note" font-size="13" text-anchor="middle" fill="#34c3a4">范围：8 − 5 &lt; c &lt; 8 + 5  ⇒  3 &lt; c &lt; 13</text>
+                ` : `<text x="260" y="300" class="svg-note" font-size="13" text-anchor="middle" fill="#97aab9">底边晶柱 b = 8（固定）</text>`;
+
+                return `
+                  ${astrolabeBackdrop(260, 185)}
+                  <line x1="${B.x}" y1="${B.y}" x2="${C.x}" y2="${C.y}" stroke="#f1ece0" stroke-width="4.2" stroke-linecap="round"/>
+                  <text x="260" y="272" class="svg-note" font-size="14" text-anchor="middle" fill="#f1ece0">b = 8</text>
+                  ${dynamic}
+                  ${ptDot(B, "B", -16, 18)}
+                  ${ptDot(C, "C", 16, 18)}
+                  ${hintOverlay}
+                `;
+              }
+            },
+            {
+              id: "q1_2",
+              tag: "中线等分面积",
+              type: "mcq",
+              prompt: `在 <span class="math">△ABC</span> 中，<span class="math">AD</span> 是 <span class="math">BC</span> 边上的中线，<span class="math">E</span> 是 <span class="math">AD</span> 的中点。若 <span class="math">S<sub>△ABC</sub></span> = 24，求阴影 <span class="math">△ABE</span> 的面积。`,
+              hint: `中线把三角形分成面积相等的两半：先由 <span class="math">AD</span> 平分得 <span class="math">S<sub>△ABD</sub></span> = 12，再由 <span class="math">E</span> 是 <span class="math">AD</span> 中点继续平分！`,
+              options: ["4", "6", "8", "12"],
+              correctIndex: 1,
+              wrongTips: {
+                0: "把面积分成了 6 份啦；两条中线各平分一次，总共是 2 × 2 = 4 份。",
+                2: "三角形面积等分不是三等分哦，中线每次都是 1/2。",
+                3: "12 是 △ABD 的面积，还要再被中点 E 平分一次才能得到 △ABE！"
+              },
+              damage: 10,
+              explanation: `因为 <span class="math">AD</span> 是 <span class="math">BC</span> 边上的中线，所以 <span class="math">S<sub>△ABD</sub> = ½ S<sub>△ABC</sub> = 12</span>。又因为 <span class="math">E</span> 是 <span class="math">AD</span> 的中点，所以 <span class="math">BE</span> 是 <span class="math">△ABD</span> 的中线，故 <span class="math">S<sub>△ABE</sub> = ½ S<sub>△ABD</sub> = 6</span>。`,
+              renderSvg(state) {
+                const A = { x: 210, y: 48 };
+                const B = { x: 90, y: 268 };
+                const C = { x: 430, y: 268 };
+                const D = { x: 260, y: 268 };
+                const E = { x: 235, y: 158 };
+                const reveal = state.solved || state.hintUsed;
+                return `
+                  ${astrolabeBackdrop(260, 170)}
+                  <polygon points="${A.x},${A.y} ${B.x},${B.y} ${E.x},${E.y}" fill="rgba(226,180,88,0.28)" stroke="none"/>
+                  ${reveal ? `<polygon points="${B.x},${B.y} ${D.x},${D.y} ${E.x},${E.y}" fill="rgba(52,195,164,0.14)" stroke="none"/>` : ""}
+                  <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="none" stroke="#f1ece0" stroke-width="2.6" stroke-linejoin="round"/>
+                  <line x1="${A.x}" y1="${A.y}" x2="${D.x}" y2="${D.y}" stroke="#68b5e8" stroke-width="2.2"/>
+                  <line x1="${B.x}" y1="${B.y}" x2="${E.x}" y2="${E.y}" stroke="#e2b458" stroke-width="2.3"/>
+                  ${tickMarks(B, D, 1, "#68b5e8")}
+                  ${tickMarks(D, C, 1, "#68b5e8")}
+                  ${tickMarks(A, E, 2, "#e2b458")}
+                  ${tickMarks(E, D, 2, "#e2b458")}
+                  <text x="180" y="168" class="svg-note" font-size="14" text-anchor="middle" fill="#efd087">${state.solved ? "S = 6" : "S = ?"}</text>
+                  ${reveal ? `<text x="206" y="232" class="svg-note" font-size="13" text-anchor="middle" fill="#8ce5d0">${state.solved ? "6" : "与△ABE等面积"}</text>` : ""}
+                  ${reveal ? `<text x="320" y="205" class="svg-note" font-size="13" text-anchor="middle" fill="#8fc6ec">${state.solved ? "S = 12" : "S = ½ × 24"}</text>` : ""}
+                  ${ptDot(A, "A", 0, -12)}
+                  ${ptDot(B, "B", -16, 16)}
+                  ${ptDot(C, "C", 16, 16)}
+                  ${ptDot(D, "D", 0, 22, "#68b5e8")}
+                  ${ptDot(E, "E", 16, 3, "#e2b458")}
+                `;
+              }
+            },
+            {
+              id: "q1_3",
+              tag: "内角和与外角",
+              type: "mcq",
+              prompt: `在 <span class="math">△ABC</span> 中，延长 <span class="math">BC</span> 至 <span class="math">D</span>，已知 <span class="math">∠A</span> = 54°、<span class="math">∠B</span> = 66°，<span class="math">CE</span> 平分外角 <span class="math">∠ACD</span>，求 <span class="math">∠ACE</span> 的度数。`,
+              hint: `外角 <span class="math">∠ACD</span> 等于不相邻两内角之和：<span class="math">∠A + ∠B</span>，再被 <span class="math">CE</span> 平分即可！`,
+              options: ["54°", "60°", "66°", "120°"],
+              correctIndex: 1,
+              wrongTips: {
+                0: "注意 CE 平分外角 ∠ACD，并非内角平分线。",
+                2: "这是 ∠B 的度数，外角 ∠ACD 应等于 ∠A + ∠B = 120°。",
+                3: "120° 是整个外角 ∠ACD 的度数，别忘了除以 2！"
+              },
+              damage: 10,
+              explanation: `由三角形外角性质得 <span class="math">∠ACD = ∠A + ∠B = 54° + 66° = 120°</span>。因为 <span class="math">CE</span> 平分 <span class="math">∠ACD</span>，所以 <span class="math">∠ACE = ½ × 120° = 60°</span>。`,
+              renderSvg(state) {
+                const B = { x: 90, y: 250 };
+                const C = { x: 290, y: 250 };
+                const D = { x: 448, y: 250 };
+                const AB = 200 * Math.sin(60 * DEG) / Math.sin(54 * DEG);
+                const A = { x: B.x + AB * Math.cos(66 * DEG), y: B.y - AB * Math.sin(66 * DEG) };
+                const E = { x: C.x + 162 * Math.cos(60 * DEG), y: C.y - 162 * Math.sin(60 * DEG) };
+                const reveal = state.solved || state.hintUsed;
+                return `
+                  ${astrolabeBackdrop(265, 175)}
+                  <polygon points="${A.x.toFixed(1)},${A.y.toFixed(1)} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(104,181,232,0.08)" stroke="#f1ece0" stroke-width="2.6" stroke-linejoin="round"/>
+                  <line x1="${C.x}" y1="${C.y}" x2="${D.x}" y2="${D.y}" stroke="#f1ece0" stroke-width="2.6" stroke-linecap="round"/>
+                  <line x1="${C.x}" y1="${C.y}" x2="${E.x.toFixed(1)}" y2="${E.y.toFixed(1)}" stroke="#e2b458" stroke-width="2.6" stroke-linecap="round" class="${state.solved ? "dash-draw" : ""}"/>
+                  <path d="${angleArcPath(A, B, C, 28)}" fill="none" stroke="#68b5e8" stroke-width="2"/>
+                  <path d="${angleArcPath(B, C, A, 30)}" fill="none" stroke="#68b5e8" stroke-width="2"/>
+                  <path d="${angleArcPath(C, A, E, 34)}" fill="none" stroke="${state.solved ? "#34c3a4" : "#e2b458"}" stroke-width="2.2"/>
+                  <path d="${angleArcPath(C, E, D, 40)}" fill="none" stroke="#e2b458" stroke-width="2.2"/>
+                  <text x="${(A.x + 12).toFixed(1)}" y="${(A.y + 42).toFixed(1)}" class="svg-note" font-size="13.5" text-anchor="middle" fill="#8fc6ec">54°</text>
+                  <text x="${(B.x + 36).toFixed(1)}" y="${(B.y - 16).toFixed(1)}" class="svg-note" font-size="13.5" fill="#8fc6ec">66°</text>
+                  <text x="292" y="196" class="svg-note" font-size="14" text-anchor="middle" fill="${state.solved ? "#34c3a4" : "#efd087"}">${state.solved ? "60°" : "?"}</text>
+                  <text x="348" y="232" class="svg-note" font-size="12.5" text-anchor="middle" fill="#efd087">${state.solved ? "60°" : "等角"}</text>
+                  ${reveal ? `<text x="315" y="148" class="svg-note" font-size="12.5" fill="#a9f5e3">∠ACD = 54° + 66° = 120°</text>` : ""}
+                  ${ptDot(A, "A", 0, -12)}
+                  ${ptDot(B, "B", -16, 16)}
+                  ${ptDot(C, "C", 0, 22)}
+                  ${ptDot(D, "D", 16, 16)}
+                  ${ptDot(E, "E", 14, -8, "#e2b458")}
+                `;
+              }
+            },
+            {
+              id: "q1_4",
+              tag: "多边形内角与外角",
+              type: "mcq",
+              prompt: `一个正多边形的每个外角都是 <span class="math-rm">45°</span>，求这个正多边形的<strong>内角和</strong>。`,
+              hint: `任意多边形外角和恒为 <span class="math-rm">360°</span>，先算出边数 <span class="math">n = 360° ÷ 45°</span>，再代入 <span class="math">(n − 2) × 180°</span>。`,
+              options: ["720°", "900°", "1080°", "1260°"],
+              correctIndex: 2,
+              wrongTips: {
+                0: "720° 是正六边形的内角和（外角 60°）。",
+                1: "900° 是七边形的内角和，360 ÷ 45 等于 8 哦。",
+                3: "1260° 是九边形的内角和，公式是 (n − 2) × 180°。"
+              },
+              damage: 10,
+              explanation: `因为正多边形外角和为 <span class="math-rm">360°</span>，所以边数 <span class="math">n = 360° ÷ 45° = 8</span>（正八边形）。内角和为 <span class="math">(8 − 2) × 180° = 6 × 180° = 1080°</span>。`,
+              renderSvg(state) {
+                const cx = 248, cy = 158, r = 98;
+                const pts = [];
+                for (let i = 0; i < 8; i++) {
+                  const ang = (22.5 + i * 45) * DEG;
+                  pts.push({ x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) });
+                }
+                const polyStr = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+                // bottom horizontal edge: pts[1] (67.5°) -> pts[2] (112.5°)
+                const rightBottom = pts[1];
+                const leftBottom = pts[2];
+                const nextUpRight = pts[0];
+                const extEnd = { x: rightBottom.x + 88, y: rightBottom.y };
+                const spokes = (state.solved || state.hintUsed)
+                  ? pts.slice(2).map(p => `<line x1="${pts[0].x.toFixed(1)}" y1="${pts[0].y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="rgba(104,181,232,0.42)" stroke-width="1.3" stroke-dasharray="4 4"/>`).join("")
+                  : "";
+                return `
+                  ${astrolabeBackdrop(cx, cy)}
+                  <polygon points="${polyStr}" fill="rgba(226,180,88,0.10)" stroke="#f1ece0" stroke-width="2.6" stroke-linejoin="round"/>
+                  ${spokes}
+                  <line x1="${leftBottom.x.toFixed(1)}" y1="${leftBottom.y.toFixed(1)}" x2="${extEnd.x.toFixed(1)}" y2="${extEnd.y.toFixed(1)}" stroke="#e2b458" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="${angleArcPath(rightBottom, extEnd, nextUpRight, 34)}" fill="none" stroke="#e2b458" stroke-width="2.4"/>
+                  <text x="${(rightBottom.x + 54).toFixed(1)}" y="${(rightBottom.y - 16).toFixed(1)}" class="svg-note" font-size="14" fill="#efd087">45°</text>
+                  <text x="${cx}" y="${cy + 5}" class="svg-note" font-size="15" text-anchor="middle" fill="${state.solved ? "#34c3a4" : "#97aab9"}">${state.solved ? "正八边形 · 1080°" : "n = ?"}</text>
+                  ${state.solved ? `<text x="${cx}" y="${cy + 26}" class="svg-note" font-size="12.5" text-anchor="middle" fill="#a9f5e3">(8 − 2) × 180° = 1080°</text>` : ""}
+                `;
+              }
+            }
+          ]
+        },
+        {
+          id: "ch2",
+          shortLabel: "Ⅱ 全等",
+          kicker: "第 Ⅱ 关 · 全等三角形篇",
+          title: "双子镜像殿",
+          badgeName: "全等判定",
+          guardian: {
+            type: "twins",
+            role: "第 2 关守卫",
+            name: "双生镜卫",
+            maxHp: 40,
+            intro: "真伪全等只在一线之间，用你手中的黄铜印章裁定吧。"
+          },
+          questions: [
+            {
+              id: "q2_1",
+              tag: "判定印章台 · 公共边",
+              type: "stamps",
+              prompt: `如图，已知 <span class="math">AB = AD</span>，<span class="math">∠BAC = ∠DAC</span>。结合隐含的公共边 <span class="math">AC</span>，请选用哪枚定理印章直接判定 <span class="math">△ABC ≅ △ADC</span>？`,
+              hint: `两对等边（<span class="math">AB=AD, AC=AC</span>）夹着一对等角（<span class="math">∠BAC=∠DAC</span>），注意等角是否在两边“中间”。`,
+              stamps: ["SSS", "SAS", "ASA", "AAS", "HL", "SSA (无法判定)", "AAA (无法判定)"],
+              correctStamp: "SAS",
+              wrongTips: {
+                "SSS": "题目只给了一组等边和公共边，并未给出 BC = DC。",
+                "ASA": "这里已知的是两边和夹角，而不是两角夹边。",
+                "AAS": "目前只有一对等角，不足以使用角角边。",
+                "HL": "图中未告知任何直角条件。",
+                "SSA (无法判定)": "再看看 ∠BAC 的位置，它正好夹在 AB 和 AC 两条等边中间！",
+                "AAA (无法判定)": "条件中含有两条等边，并非只有角。"
+              },
+              damage: 10,
+              explanation: `在 <span class="math">△ABC</span> 与 <span class="math">△ADC</span> 中：<span class="math">AB = AD</span>，<span class="math">∠BAC = ∠DAC</span>，<span class="math">AC = AC</span>（公共边），符合 <strong>SAS（边角边）</strong>判定。`,
+              renderSvg(state) {
+                const A = { x: 106, y: 160 };
+                const C = { x: 414, y: 160 };
+                const B = { x: 235, y: 56 };
+                const D = { x: 235, y: 264 };
+                return `
+                  ${astrolabeBackdrop(260, 160)}
+                  <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(104,181,232,0.12)" stroke="#f1ece0" stroke-width="2.5" stroke-linejoin="round"/>
+                  <polygon points="${A.x},${A.y} ${D.x},${D.y} ${C.x},${C.y}" fill="rgba(226,180,88,0.10)" stroke="#f1ece0" stroke-width="2.5" stroke-linejoin="round"/>
+                  ${state.solved ? `<g style="transform-origin:260px 160px;" class="fold-flip"><polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(52,195,164,0.34)" stroke="#34c3a4" stroke-width="2.6"/></g>` : ""}
+                  <line x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}" stroke="#e2b458" stroke-width="2.8" stroke-dasharray="${state.hintUsed || state.solved ? "none" : "7 5"}"/>
+                  ${tickMarks(A, B, 1, "#68b5e8")}
+                  ${tickMarks(A, D, 1, "#68b5e8")}
+                  <path d="${angleArcPath(A, B, C, 38)}" fill="none" stroke="#e2b458" stroke-width="2.2"/>
+                  <path d="${angleArcPath(A, C, D, 34)}" fill="none" stroke="#e2b458" stroke-width="2.2"/>
+                  ${state.hintUsed || state.solved ? `<text x="275" y="150" class="svg-note" font-size="13" text-anchor="middle" fill="#efd087">公共边 AC = AC</text>` : ""}
+                  ${state.solved ? `<text x="260" y="298" class="svg-note" font-size="14" text-anchor="middle" fill="#34c3a4">✓ 沿 AC 对折完全重合（SAS）</text>` : ""}
+                  ${ptDot(A, "A", -16, 5)}
+                  ${ptDot(B, "B", 0, -12)}
+                  ${ptDot(C, "C", 16, 5)}
+                  ${ptDot(D, "D", 0, 22)}
+                `;
+              }
+            },
+            {
+              id: "q2_2",
+              tag: "判定印章台 · 经典陷阱",
+              type: "stamps",
+              prompt: `在 <span class="math">△ABC</span> 与 <span class="math">△DEF</span> 中，已知 <span class="math">AB = DE = 7</span>，<span class="math">AC = DF = 5</span>，<span class="math">∠B = ∠E = 35°</span>。请从印章台作出判定！`,
+              hint: `画画看：以 <span class="math">A</span> 为圆心、半径 5 画圆弧，会与射线 <span class="math">BC</span> 产生几个交点？等角在两边“中间”吗？`,
+              stamps: ["SSS", "SAS", "ASA", "AAS", "HL", "SSA (无法判定)", "AAA (无法判定)"],
+              correctStamp: "SSA (无法判定)",
+              wrongTips: {
+                "SAS": "陷阱！∠B 是边 AC 的对角，并非夹在 AB 与 AC 中间的夹角！",
+                "SSS": "没有给出第三边 BC 与 EF 相等。",
+                "ASA": "这里只有一对等角。",
+                "AAS": "只有一对等角，不能使用角角边。",
+                "HL": "∠B = 35°，并非直角三角形。",
+                "AAA (无法判定)": "条件是两边一角（边边角），不是三角。"
+              },
+              damage: 10,
+              explanation: `已知两边及其中一边的对角（<strong>SSA</strong>）时，以 <span class="math">A</span> 为圆心、半径 5 画弧，会与射线 <span class="math">BC</span> 交于 <span class="math">C<sub>1</sub></span> 与 <span class="math">C<sub>2</sub></span> 两个不同点，得到锐角与钝角两个<strong>不全等</strong>的三角形！`,
+              renderSvg(state) {
+                const B = { x: 70, y: 250 };
+                const s = 30;
+                const AB = 7 * s; // 210
+                const AC = 5 * s; // 150
+                const A = { x: B.x + AB * Math.cos(35 * DEG), y: B.y - AB * Math.sin(35 * DEG) };
+                const dy = B.y - A.y;
+                const dx = Math.sqrt(Math.max(0, AC * AC - dy * dy));
+                const C1 = { x: A.x + dx, y: B.y };
+                const C2 = { x: A.x - dx, y: B.y };
+                const showArc = state.solved || state.hintUsed;
+                return `
+                  ${astrolabeBackdrop(260, 165)}
+                  <!-- Ray BC -->
+                  <line x1="${B.x}" y1="${B.y}" x2="462" y2="${B.y}" stroke="rgba(241,236,224,0.55)" stroke-width="2" stroke-dasharray="6 4"/>
+                  <!-- Main acute triangle ABC1 -->
+                  <polygon points="${B.x},${B.y} ${A.x.toFixed(1)},${A.y.toFixed(1)} ${C1.x.toFixed(1)},${C1.y}" fill="rgba(104,181,232,0.12)" stroke="#f1ece0" stroke-width="2.4" stroke-linejoin="round"/>
+                  ${showArc ? `
+                    <polygon points="${B.x},${B.y} ${A.x.toFixed(1)},${A.y.toFixed(1)} ${C2.x.toFixed(1)},${C2.y}" fill="rgba(232,93,86,0.16)" stroke="#e85d56" stroke-width="2.2" stroke-dasharray="6 4"/>
+                    <path d="M ${(C2.x - 18).toFixed(1)} ${C2.y - 42} A ${AC} ${AC} 0 0 0 ${(C1.x + 16).toFixed(1)} ${C1.y - 34}" fill="none" stroke="#e2b458" stroke-width="2.4" stroke-linecap="round" class="compass-arc"/>
+                    <line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${C2.x.toFixed(1)}" y2="${C2.y}" stroke="#e85d56" stroke-width="2.4" stroke-dasharray="5 3"/>
+                    ${ptDot(C2, "C₂", -2, 22, "#e85d56")}
+                    <text x="${((A.x + C2.x) / 2 - 26).toFixed(1)}" y="${((A.y + C2.y) / 2 + 2).toFixed(1)}" class="svg-note" font-size="13" fill="#f4a49f">5</text>
+                    <text x="275" y="42" class="svg-note" font-size="13.5" text-anchor="middle" fill="#efd087">圆规以 A 为圆心画弧（半径 5）→ 两个交点 C₁、C₂！</text>
+                  ` : `
+                    <text x="315" y="74" class="svg-note" font-size="12.5" text-anchor="middle" fill="#97aab9">若绕 A 旋转边 AC，射线 BC 上有几个位置？</text>
+                  `}
+                  <path d="${angleArcPath(B, C1, A, 36)}" fill="none" stroke="#68b5e8" stroke-width="2.2"/>
+                  <text x="${B.x + 48}" y="${B.y - 11}" class="svg-note" font-size="13" fill="#8fc6ec">35°</text>
+                  <text x="${((B.x + A.x) / 2 - 14).toFixed(1)}" y="${((B.y + A.y) / 2 - 4).toFixed(1)}" class="svg-note" font-size="13.5" fill="#f1ece0">7</text>
+                  <text x="${((A.x + C1.x) / 2 + 12).toFixed(1)}" y="${((A.y + C1.y) / 2 - 4).toFixed(1)}" class="svg-note" font-size="13.5" fill="#e2b458">5</text>
+                  ${ptDot(B, "B", -16, 16)}
+                  ${ptDot(A, "A", 0, -13)}
+                  ${ptDot(C1, showArc ? "C₁" : "C", 2, 22, "#68b5e8")}
+                `;
+              }
+            },
+            {
+              id: "q2_3",
+              tag: "直角全等 · HL 辨析",
+              type: "mcq",
+              prompt: `如图，<span class="math">∠C = ∠D = 90°</span>，公共斜边 <span class="math">AB = BA</span>。若要使用 <strong>HL</strong> 定理证明 <span class="math-rm">Rt</span><span class="math">△ABC ≅ </span><span class="math-rm">Rt</span><span class="math">△BAD</span>，需要补充下列哪个条件？`,
+              hint: `HL 代表 <strong>H（斜边）+ L（一条直角边）</strong>。斜边 <span class="math">AB</span> 已公共相等，只需补一对对应直角边！`,
+              options: [
+                "AC = BD",
+                "∠CAB = ∠DBA",
+                "∠CBA = ∠DAB",
+                "AC ∥ BD"
+              ],
+              correctIndex: 0,
+              wrongTips: {
+                1: "补充 ∠CAB = ∠DBA 可以证全等，但用的是 AAS，不是 HL！",
+                2: "补充 ∠CBA = ∠DAB 同样是用 AAS，不是 HL。",
+                3: "AC ∥ BD 推出内错角 ∠CAB = ∠DBA，最终还是 AAS 而非 HL。"
+              },
+              damage: 10,
+              explanation: `在 <span class="math-rm">Rt</span><span class="math">△ABC</span> 与 <span class="math-rm">Rt</span><span class="math">△BAD</span> 中，已有斜边 <span class="math">AB = BA</span>，补充一条直角边 <strong>AC = BD</strong>，正好符合 <strong>HL（斜边、直角边）</strong>判定。其余三项虽也可推全等，但用的都是 <span class="math-rm">AAS</span>。`,
+              renderSvg(state) {
+                const cx = 260, cy = 160, r = 125;
+                const A = { x: cx - r, y: cy };
+                const B = { x: cx + r, y: cy };
+                const C = { x: cx + r * Math.cos(125 * DEG), y: cy - r * Math.sin(125 * DEG) };
+                const D = { x: cx + r * Math.cos(-55 * DEG), y: cy - r * Math.sin(-55 * DEG) };
+                return `
+                  ${astrolabeBackdrop(cx, cy)}
+                  <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x.toFixed(1)},${C.y.toFixed(1)}" fill="rgba(104,181,232,0.11)" stroke="#f1ece0" stroke-width="2.4" stroke-linejoin="round"/>
+                  <polygon points="${A.x},${A.y} ${B.x},${B.y} ${D.x.toFixed(1)},${D.y.toFixed(1)}" fill="rgba(226,180,88,0.10)" stroke="#f1ece0" stroke-width="2.4" stroke-linejoin="round"/>
+                  <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#e2b458" stroke-width="3"/>
+                  ${state.solved || state.hintUsed ? `
+                    <line x1="${A.x}" y1="${A.y}" x2="${C.x.toFixed(1)}" y2="${C.y.toFixed(1)}" stroke="#34c3a4" stroke-width="3.6" class="dash-draw"/>
+                    <line x1="${B.x}" y1="${B.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#34c3a4" stroke-width="3.6" class="dash-draw"/>
+                    ${tickMarks(A, C, 1, "#34c3a4")}
+                    ${tickMarks(B, D, 1, "#34c3a4")}
+                    <text x="260" y="150" class="svg-note" font-size="12.5" text-anchor="middle" fill="#efd087">斜边 H：AB = BA</text>
+                  ` : ""}
+                  <path d="${rightAnglePath(C, A, B, 12)}" fill="none" stroke="#68b5e8" stroke-width="2"/>
+                  <path d="${rightAnglePath(D, B, A, 12)}" fill="none" stroke="#68b5e8" stroke-width="2"/>
+                  ${state.solved ? `<text x="260" y="300" class="svg-note" font-size="13.5" text-anchor="middle" fill="#34c3a4">✓ 补直角边 L（AC = BD），达成 HL 全等</text>` : ""}
+                  ${ptDot(A, "A", -16, 5)}
+                  ${ptDot(B, "B", 16, 5)}
+                  ${ptDot(C, "C", 0, -13)}
+                  ${ptDot(D, "D", 0, 22)}
+                `;
+              }
+            },
+            {
+              id: "q2_4",
+              tag: "角平分线性质定理",
+              type: "mcq",
+              prompt: `在 <span class="math">△ABC</span> 中，<span class="math">AD</span> 平分 <span class="math">∠BAC</span>，<span class="math">DE ⊥ AB</span> 于 <span class="math">E</span>。已知 <span class="math">DE = 4</span>，<span class="math">AC = 9</span>，求 <span class="math">△ADC</span> 的面积。`,
+              hint: `角平分线上的点到角两边的距离相等！过点 <span class="math">D</span> 作 <span class="math">DF ⊥ AC</span>，则 <span class="math">DF = DE = 4</span>。`,
+              options: ["12", "18", "24", "36"],
+              correctIndex: 1,
+              wrongTips: {
+                0: "再核对一下底 × 高 ÷ 2 的计算：9 × 4 ÷ 2。",
+                2: "不要用错公式哦，△ADC 的底是 9、高是 4。",
+                3: "36 是底 × 高，别忘了三角形面积要除以 2！"
+              },
+              damage: 10,
+              explanation: `过 <span class="math">D</span> 作 <span class="math">DF ⊥ AC</span> 于 <span class="math">F</span>。由角平分线性质得 <span class="math">DF = DE = 4</span>。因此 <span class="math">S<sub>△ADC</sub> = ½ × AC × DF = ½ × 9 × 4 = 18</span>。`,
+              renderSvg(state) {
+                const A = { x: 75, y: 255 };
+                const C = { x: 435, y: 255 };
+                const B = { x: 330, y: 50 };
+                const AB = dist(A, B);
+                const AC = dist(A, C);
+                const t = AB / (AB + AC);
+                const D = { x: B.x + (C.x - B.x) * t, y: B.y + (C.y - B.y) * t };
+                const E = footOfPerpendicular(D, A, B);
+                const F = { x: D.x, y: A.y };
+                const showAux = state.hintUsed || state.solved;
+                return `
+                  ${astrolabeBackdrop(260, 170)}
+                  <polygon points="${A.x},${A.y} ${D.x.toFixed(1)},${D.y.toFixed(1)} ${C.x},${C.y}" fill="rgba(52,195,164,0.12)" stroke="none"/>
+                  <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="none" stroke="#f1ece0" stroke-width="2.5" stroke-linejoin="round"/>
+                  <line x1="${A.x}" y1="${A.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#e2b458" stroke-width="2.4"/>
+                  <line x1="${D.x.toFixed(1)}" y1="${D.y.toFixed(1)}" x2="${E.x.toFixed(1)}" y2="${E.y.toFixed(1)}" stroke="#68b5e8" stroke-width="2.4"/>
+                  <path d="${rightAnglePath(E, A, D, 10)}" fill="none" stroke="#68b5e8" stroke-width="1.8"/>
+                  <path d="${angleArcPath(A, D, B, 42)}" fill="none" stroke="#e2b458" stroke-width="2"/>
+                  <path d="${angleArcPath(A, C, D, 48)}" fill="none" stroke="#e2b458" stroke-width="2"/>
+                  ${showAux ? `
+                    <line x1="${D.x.toFixed(1)}" y1="${D.y.toFixed(1)}" x2="${F.x.toFixed(1)}" y2="${F.y}" stroke="#e2b458" stroke-width="2.8" stroke-dasharray="6 4" class="dash-draw"/>
+                    <path d="${rightAnglePath(F, C, D, 10)}" fill="none" stroke="#e2b458" stroke-width="1.8"/>
+                    ${ptDot(F, "F", 0, 22, "#e2b458")}
+                    <text x="${(D.x + 22).toFixed(1)}" y="${((D.y + F.y) / 2 + 4).toFixed(1)}" class="svg-note" font-size="13.5" fill="#efd087">DF=4</text>
+                  ` : ""}
+                  <text x="${((D.x + E.x) / 2 - 14).toFixed(1)}" y="${((D.y + E.y) / 2 - 8).toFixed(1)}" class="svg-note" font-size="13" fill="#8fc6ec">4</text>
+                  <text x="255" y="280" class="svg-note" font-size="14" text-anchor="middle" fill="#f1ece0">AC = 9</text>
+                  ${state.solved ? `<text x="310" y="218" class="svg-note" font-size="14.5" text-anchor="middle" fill="#34c3a4">S = 18</text>` : ""}
+                  ${ptDot(A, "A", -16, 12)}
+                  ${ptDot(B, "B", 6, -12)}
+                  ${ptDot(C, "C", 16, 12)}
+                  ${ptDot(D, "D", 14, -6, "#e2b458")}
+                  ${ptDot(E, "E", -14, -6, "#68b5e8")}
+                `;
+              }
+            }
+          ]
+        },
+        {
+          id: "ch3",
+          shortLabel: "Ⅲ 轴对称",
+          kicker: "第 Ⅲ 关 · 轴对称篇",
+          title: "镜界星盘",
+          badgeName: "对称与最值",
+          guardian: {
+            type: "prism",
+            role: "第 3 关守卫",
+            name: "棱镜织梦者",
+            maxHp: 40,
+            intro: "万物皆有镜像，唯有看清折线背后的直线，才能抵达最短之路。"
+          },
+          questions: [
+            {
+              id: "q3_1",
+              tag: "垂直平分线 · 周长转化",
+              type: "mcq",
+              prompt: `在 <span class="math">△ABC</span> 中，<span class="math">AB = 10</span>，<span class="math">AC = 7</span>，直线 <span class="math">DE</span> 垂直平分 <span class="math">AB</span>（交 <span class="math">AB</span> 于 <span class="math">D</span>，交 <span class="math">BC</span> 于 <span class="math">E</span>）。若 <span class="math">△AEC</span> 的周长为 15，求 <span class="math">BC</span> 的长。`,
+              hint: `由垂直平分线性质知 <strong>EA = EB</strong>，于是 <span class="math">EA + EC = EB + EC = BC</span>！`,
+              options: ["5", "8", "10", "12"],
+              correctIndex: 1,
+              wrongTips: {
+                0: "5 是 AB 的一半 AD，并不是 BC 的长度。",
+                2: "10 是 AB 的长度，周长 15 减去的是 AC = 7 哦。",
+                3: "12 偏大了；△AEC 周长 = AE + EC + AC = BC + AC = 15。"
+              },
+              damage: 10,
+              explanation: `因为 <span class="math">DE</span> 垂直平分 <span class="math">AB</span>，所以 <span class="math">EA = EB</span>。于是 <span class="math">△AEC</span> 的周长 <span class="math">= EA + EC + AC = EB + EC + AC = BC + AC = 15</span>，故 <span class="math">BC = 15 − 7 = 8</span>。`,
+              renderSvg(state) {
+                const s = 27;
+                const B = { x: 120, y: 265 };
+                const C = { x: 120 + 8 * s, y: 265 };
+                const cosB = (100 + 64 - 49) / 160;
+                const A = { x: B.x + 10 * s * cosB, y: B.y - 10 * s * Math.sqrt(1 - cosB * cosB) };
+                const D = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+                const E = { x: B.x + (5 * s) / cosB, y: B.y };
+                const dir = { x: E.x - D.x, y: E.y - D.y };
+                const topDE = { x: D.x - dir.x * 0.42, y: D.y - dir.y * 0.42 };
+                const botDE = { x: E.x + dir.x * 0.22, y: E.y + dir.y * 0.22 };
+                const reveal = state.solved || state.hintUsed;
+                return `
+                  ${astrolabeBackdrop(260, 175)}
+                  <polygon points="${A.x.toFixed(1)},${A.y.toFixed(1)} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(104,181,232,0.08)" stroke="#f1ece0" stroke-width="2.5" stroke-linejoin="round"/>
+                  <line x1="${topDE.x.toFixed(1)}" y1="${topDE.y.toFixed(1)}" x2="${botDE.x.toFixed(1)}" y2="${botDE.y.toFixed(1)}" stroke="#68b5e8" stroke-width="2" stroke-dasharray="6 4"/>
+                  <line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${E.x.toFixed(1)}" y2="${E.y.toFixed(1)}" stroke="${reveal ? "#e2b458" : "#f1ece0"}" stroke-width="${reveal ? "3" : "2.2"}"/>
+                  ${reveal ? `<line x1="${B.x}" y1="${B.y}" x2="${E.x.toFixed(1)}" y2="${E.y.toFixed(1)}" stroke="#e2b458" stroke-width="3.2"/>` : ""}
+                  <path d="${rightAnglePath(D, A, E, 10)}" fill="none" stroke="#68b5e8" stroke-width="1.8"/>
+                  ${tickMarks(A, D, 1, "#68b5e8")}
+                  ${tickMarks(D, B, 1, "#68b5e8")}
+                  ${reveal ? tickMarks(A, E, 2, "#e2b458") : ""}
+                  ${reveal ? tickMarks(B, E, 2, "#e2b458") : ""}
+                  <text x="180" y="150" class="svg-note" font-size="13.5" fill="#f1ece0" text-anchor="end">AB = 10</text>
+                  <text x="348" y="170" class="svg-note" font-size="13.5" fill="#f1ece0">AC = 7</text>
+                  ${reveal ? `<text x="230" y="294" class="svg-note" font-size="13" text-anchor="middle" fill="#efd087">EA = EB ⇒ BC + 7 = 15 ⇒ BC = 8</text>` : `<text x="228" y="294" class="svg-note" font-size="13.5" text-anchor="middle" fill="#97aab9">BC = ?</text>`}
+                  ${ptDot(A, "A", 0, -13)}
+                  ${ptDot(B, "B", -16, 15)}
+                  ${ptDot(C, "C", 16, 15)}
+                  ${ptDot(D, "D", -14, -6, "#68b5e8")}
+                  ${ptDot(E, "E", 4, 21, "#e2b458")}
+                `;
+              }
+            },
+            {
+              id: "q3_2",
+              tag: "坐标轴对称 · 星标点选",
+              type: "coord",
+              prompt: `点 <span class="math">P(−3, 2)</span> 先关于 <strong><span class="math">y</span> 轴</strong>对称得到 <span class="math">P<sub>1</sub></span>，再将 <span class="math">P<sub>1</sub></span> 关于 <strong><span class="math">x</span> 轴</strong>对称得到 <span class="math">P<sub>2</sub></span>。请在坐标星盘上<strong>直接点击</strong> <span class="math">P<sub>2</sub></span> 的星标（或点击下方按钮）。`,
+              hint: `关于 <span class="math">y</span> 轴对称：横变反、纵不变 ⇒ <span class="math">P<sub>1</sub>(3, 2)</span>；再关于 <span class="math">x</span> 轴对称：横不变、纵变反！`,
+              candidates: [
+                { label: "(3, 2)", x: 3, y: 2 },
+                { label: "(−3, −2)", x: -3, y: -2 },
+                { label: "(3, −2)", x: 3, y: -2 },
+                { label: "(2, −3)", x: 2, y: -3 }
+              ],
+              correctLabel: "(3, −2)",
+              wrongTips: {
+                "(3, 2)": "这是第一步关于 y 轴对称后的 P₁，还要再关于 x 轴对称一次！",
+                "(−3, −2)": "这相当于只关于 x 轴对称了，漏掉了关于 y 轴对称的那一步。",
+                "(2, −3)": "轴对称不会交换横纵坐标的绝对值哦。"
+              },
+              damage: 10,
+              explanation: `点 <span class="math">P(−3, 2)</span> 关于 <span class="math">y</span> 轴对称，横坐标变相反数得 <span class="math">P<sub>1</sub>(3, 2)</span>；再关于 <span class="math">x</span> 轴对称，纵坐标变相反数得 <strong><span class="math">P<sub>2</sub>(3, −2)</span></strong>。`,
+              renderSvg(state) {
+                const ox = 260, oy = 160, unit = 34;
+                const toSvg = (x, y) => ({ x: ox + x * unit, y: oy - y * unit });
+                const P = toSvg(-3, 2);
+                const P1 = toSvg(3, 2);
+                const P2 = toSvg(3, -2);
+                let ticks = "";
+                for (let i = -4; i <= 4; i++) {
+                  if (i === 0) continue;
+                  const px = ox + i * unit;
+                  ticks += `<line x1="${px}" y1="${oy - 4}" x2="${px}" y2="${oy + 4}" stroke="rgba(241,236,224,0.35)" stroke-width="1.2"/>`;
+                  ticks += `<text x="${px}" y="${oy + 18}" class="svg-note" font-size="10.5" text-anchor="middle" fill="#7c93a5">${i}</text>`;
+                  if (i >= -3 && i <= 3) {
+                    const py = oy - i * unit;
+                    ticks += `<line x1="${ox - 4}" y1="${py}" x2="${ox + 4}" y2="${py}" stroke="rgba(241,236,224,0.35)" stroke-width="1.2"/>`;
+                    ticks += `<text x="${ox - 12}" y="${py + 4}" class="svg-note" font-size="10.5" text-anchor="end" fill="#7c93a5">${i}</text>`;
+                  }
+                }
+                const cands = this.candidates.map(c => {
+                  const pt = toSvg(c.x, c.y);
+                  const isSolvedTarget = state.solved && c.label === this.correctLabel;
+                  const isElim = state.eliminatedItems.includes(c.label);
+                  const isWrong = state.wrongItems.includes(c.label);
+                  const fill = isSolvedTarget ? "#34c3a4" : isWrong ? "#e85d56" : "#e2b458";
+                  const opacity = isElim ? 0.22 : isWrong ? 0.5 : 1;
+                  return `
+                    <g class="svg-star-hit" data-coord="${c.label}" opacity="${opacity}">
+                      <circle class="star-ring" cx="${pt.x}" cy="${pt.y}" r="18" fill="${isSolvedTarget ? "rgba(52,195,164,0.22)" : "rgba(226,180,88,0.14)"}" stroke="${fill}" stroke-width="1.4" opacity="${isSolvedTarget ? 1 : 0.45}"/>
+                      <circle cx="${pt.x}" cy="${pt.y}" r="6.5" fill="${fill}" stroke="#0e1a27" stroke-width="2"/>
+                      <text x="${isSolvedTarget ? pt.x + 14 : pt.x}" y="${isSolvedTarget ? pt.y + 4 : pt.y + (c.y > 0 ? -15 : 24)}" class="svg-note" font-size="12" text-anchor="${isSolvedTarget ? "start" : "middle"}" fill="${isSolvedTarget ? "#a9f5e3" : "#efd087"}">${isSolvedTarget ? "P₂" + c.label : c.label}</text>
+                    </g>`;
+                }).join("");
+
+                const pathAnim = state.solved ? `
+                  <path d="M ${P.x} ${P.y} L ${P1.x} ${P1.y} L ${P2.x} ${P2.y}" fill="none" stroke="#34c3a4" stroke-width="2.6" stroke-dasharray="6 4" class="dash-draw"/>
+                  <text x="${ox + 52}" y="${P.y - 12}" class="svg-note" font-size="11.5" text-anchor="middle" fill="#a9f5e3">① 关于 y 轴对称</text>
+                  <text x="${P1.x + 14}" y="${oy - 26}" class="svg-note" font-size="11.5" fill="#a9f5e3">② 关于 x 轴</text>
+                ` : state.hintUsed ? `
+                  <line x1="${P.x}" y1="${P.y}" x2="${P1.x}" y2="${P1.y}" stroke="#e2b458" stroke-width="2" stroke-dasharray="5 5"/>
+                  <text x="${P1.x}" y="${P1.y + 34}" class="svg-note" font-size="11.5" text-anchor="middle" fill="#efd087">P₁(3, 2)</text>
+                ` : "";
+
+                return `
+                  <circle cx="${ox}" cy="${oy}" r="136" fill="none" stroke="rgba(226,180,88,0.08)" stroke-width="1"/>
+                  <!-- Axes -->
+                  <line x1="68" y1="${oy}" x2="452" y2="${oy}" stroke="rgba(241,236,224,0.52)" stroke-width="1.8"/>
+                  <polygon points="458,${oy} 448,${oy - 4.5} 448,${oy + 4.5}" fill="#f1ece0"/>
+                  <text x="466" y="${oy + 5}" class="svg-label" font-size="14">x</text>
+                  <line x1="${ox}" y1="294" x2="${ox}" y2="26" stroke="rgba(241,236,224,0.52)" stroke-width="1.8"/>
+                  <polygon points="${ox},20 ${ox - 4.5},30 ${ox + 4.5},30" fill="#f1ece0"/>
+                  <text x="${ox + 12}" y="28" class="svg-label" font-size="14">y</text>
+                  <text x="${ox - 12}" y="${oy + 16}" class="svg-label" font-size="12" fill="#97aab9">O</text>
+                  ${ticks}
+                  ${pathAnim}
+                  ${ptDot(P, "P(−3, 2)", 0, -14, "#68b5e8", 6, 12.5)}
+                  ${cands}
+                `;
+              }
+            },
+            {
+              id: "q3_3",
+              tag: "三线合一 · 30° 角直角三角形",
+              type: "mcq",
+              prompt: `在等腰 <span class="math">△ABC</span> 中，<span class="math">AB = AC = 12</span>，<span class="math">∠BAC = 120°</span>，<span class="math">AD ⊥ BC</span> 于 <span class="math">D</span>。求高 <span class="math">AD</span> 的长度。`,
+              hint: `由等腰三角形内角和先算出底角 <span class="math">∠B = 30°</span>；在 <span class="math-rm">Rt</span><span class="math">△ABD</span> 中，30° 角所对的直角边等于斜边的一半！`,
+              options: ["4", "6", "8", "10"],
+              correctIndex: 1,
+              wrongTips: {
+                0: "4 不是 12 的一半哦。",
+                2: "记住口诀：30° 角所对直角边 = 斜边的一半。",
+                3: "10 太接近斜边 12 了；先算底角 ∠B = (180° − 120°) ÷ 2 = 30°。"
+              },
+              damage: 10,
+              explanation: `因为 <span class="math">AB = AC</span>，<span class="math">∠BAC = 120°</span>，所以 <span class="math">∠B = (180° − 120°) ÷ 2 = 30°</span>。又 <span class="math">AD ⊥ BC</span>，在 <span class="math-rm">Rt</span><span class="math">△ABD</span> 中，30° 角所对直角边等于斜边一半，故 <span class="math">AD = ½ AB = 6</span>。`,
+              renderSvg(state) {
+                const D = { x: 260, y: 238 };
+                const A = { x: 260, y: 142 }; // AD = 96 (6 * 16)
+                const half = 96 * Math.sqrt(3); // 166.28
+                const B = { x: D.x - half, y: 238 };
+                const C = { x: D.x + half, y: 238 };
+                const reveal = state.solved || state.hintUsed;
+                return `
+                  ${astrolabeBackdrop(260, 185)}
+                  <polygon points="${A.x},${A.y} ${B.x.toFixed(1)},${B.y} ${C.x.toFixed(1)},${C.y}" fill="rgba(104,181,232,0.09)" stroke="#f1ece0" stroke-width="2.5" stroke-linejoin="round"/>
+                  <line x1="${A.x}" y1="${A.y}" x2="${D.x}" y2="${D.y}" stroke="#e2b458" stroke-width="2.8"/>
+                  <path d="${rightAnglePath(D, A, C, 12)}" fill="none" stroke="#e2b458" stroke-width="2"/>
+                  <path d="${angleArcPath(A, B, C, 28)}" fill="none" stroke="#68b5e8" stroke-width="2"/>
+                  <text x="260" y="182" class="svg-note" font-size="12.5" text-anchor="middle" fill="#8fc6ec">120°</text>
+                  ${reveal ? `
+                    <path d="${angleArcPath(B, C, A, 42)}" fill="none" stroke="#34c3a4" stroke-width="2.2"/>
+                    <text x="${(B.x + 56).toFixed(1)}" y="${B.y - 12}" class="svg-note" font-size="13" fill="#34c3a4">30°</text>
+                  ` : ""}
+                  ${tickMarks(A, B, 1, "#f1ece0")}
+                  ${tickMarks(A, C, 1, "#f1ece0")}
+                  <text x="166" y="176" class="svg-note" font-size="13.5" fill="#f1ece0" text-anchor="end">12</text>
+                  <text x="354" y="176" class="svg-note" font-size="13.5" fill="#f1ece0">12</text>
+                  <text x="278" y="206" class="svg-note" font-size="14" fill="${state.solved ? "#34c3a4" : "#efd087"}">${state.solved ? "AD = 6" : "AD = ?"}</text>
+                  ${ptDot(A, "A", 0, -13)}
+                  ${ptDot(B, "B", -15, 16)}
+                  ${ptDot(C, "C", 15, 16)}
+                  ${ptDot(D, "D", 0, 22, "#e2b458")}
+                `;
+              }
+            },
+            {
+              id: "q3_4",
+              tag: "将军饮马 · 滑轨探索",
+              type: "slider_mcq",
+              prompt: `河岸直线 <span class="math">l</span> 同侧有两点 <span class="math">A、B</span>。拖动下方滑块移动饮马点 <span class="math">P</span>，观察总路程 <span class="math">PA + PB</span> 的变化！已知 <span class="math">A′</span> 是 <span class="math">A</span> 关于 <span class="math">l</span> 的对称点且 <span class="math">A′B = 10</span>，选出正确的作图原理与最小值。`,
+              hint: `由于 <span class="math">PA = PA′</span>，所以 <span class="math">PA + PB = PA′ + PB</span>。当 <strong><span class="math">A′、P、B</span> 三点共线</strong>时路径最短！`,
+              options: [
+                "作 A 关于 l 的对称点 A′，连 A′B 交 l 于 P，最小值为 10",
+                "过 A 作 l 的垂线交 l 于 P，最小值为 10",
+                "作 AB 的垂直平分线交 l 于 P，最小值为 8",
+                "取 AB 中点向 l 作垂线交 l 于 P，最小值为 12"
+              ],
+              correctIndex: 0,
+              wrongTips: {
+                1: "过 A 作垂线得到的是 A 到河岸最短，而不是 PA + PB 总路程最短。",
+                2: "AB 中垂线上的点满足 PA = PB，但不一定使 PA + PB 最小。",
+                3: "请把滑块拖到最小值位置，看看 A′、P、B 是否共线！"
+              },
+              damage: 10,
+              explanation: `利用轴对称把折线转化为直线：作 <span class="math">A</span> 关于 <span class="math">l</span> 的对称点 <span class="math">A′</span>，则 <span class="math">PA = PA′</span>。由“两点之间线段最短”，当 <strong><span class="math">A′、P、B</span> 三点共线</strong>时，<span class="math">PA + PB = A′B = 10</span> 取得最小值。`,
+              renderSvg(state) {
+                const riverY = 210;
+                const A = { x: 160, y: 160 };
+                const Ap = { x: 160, y: 260 };
+                const B = { x: 360, y: 110 };
+                const px = state.sliderX;
+                const P = { x: px, y: riverY };
+                const total = (dist(P, A) + dist(P, B)) / 25;
+                const optX = 160 + 200 / 3; // 226.67
+                const isCalibrated = Math.abs(px - optX) <= 10 || state.solved;
+                const displayX = state.solved ? optX : px;
+                const Pdisp = { x: displayX, y: riverY };
+                const showApB = isCalibrated || state.hintUsed || state.solved;
+                return `
+                  <!-- Riverbank band -->
+                  <rect x="24" y="${riverY}" width="472" height="14" rx="4" fill="rgba(104,181,232,0.16)"/>
+                  <line x1="24" y1="${riverY}" x2="496" y2="${riverY}" stroke="#68b5e8" stroke-width="2.6"/>
+                  <text x="484" y="${riverY - 8}" class="svg-label" font-size="14" fill="#68b5e8" text-anchor="end">l（河岸）</text>
+
+                  <!-- Vertical symmetry line A - A' -->
+                  <line x1="${A.x}" y1="${A.y}" x2="${Ap.x}" y2="${Ap.y}" stroke="rgba(226,180,88,0.45)" stroke-width="1.6" stroke-dasharray="4 4"/>
+                  <path d="${rightAnglePath({ x: A.x, y: riverY }, A, B, 9)}" fill="none" stroke="rgba(226,180,88,0.5)" stroke-width="1.4"/>
+
+                  <!-- Straight optimal line A'B -->
+                  ${showApB ? `<line x1="${Ap.x}" y1="${Ap.y}" x2="${B.x}" y2="${B.y}" stroke="#34c3a4" stroke-width="2.4" stroke-dasharray="6 4"/>` : ""}
+
+                  <!-- Mirror line PA' -->
+                  <line x1="${Pdisp.x.toFixed(1)}" y1="${Pdisp.y}" x2="${Ap.x}" y2="${Ap.y}" stroke="${isCalibrated ? "#34c3a4" : "rgba(226,180,88,0.68)"}" stroke-width="2.2" stroke-dasharray="5 4"/>
+
+                  <!-- Live Path PA + PB -->
+                  <line x1="${A.x}" y1="${A.y}" x2="${Pdisp.x.toFixed(1)}" y2="${Pdisp.y}" stroke="${isCalibrated ? "#34c3a4" : "#e2b458"}" stroke-width="3"/>
+                  <line x1="${Pdisp.x.toFixed(1)}" y1="${Pdisp.y}" x2="${B.x}" y2="${B.y}" stroke="${isCalibrated ? "#34c3a4" : "#e2b458"}" stroke-width="3"/>
+
+                  <text x="260" y="36" class="svg-note" font-size="13.5" text-anchor="middle" fill="${isCalibrated ? "#a9f5e3" : "#efd087"}">${isCalibrated ? "✦ 精准校准！A′、P、B 三点共线，PA + PB = 10.00（最小）" : `当前折线总路程 PA + PB = ${total.toFixed(2)}`}</text>
+                  <text x="260" y="56" class="svg-note" font-size="11.5" text-anchor="middle" fill="#97aab9">镜像对称：PA = PA′，折线转化为 A′ → P → B</text>
+
+                  ${ptDot(A, "A", -14, -8, "#f1ece0")}
+                  ${ptDot(B, "B", 14, -8, "#f1ece0")}
+                  ${ptDot(Ap, "A′", -18, 12, "#68b5e8")}
+                  ${ptDot(Pdisp, "P", 0, 26, isCalibrated ? "#34c3a4" : "#e2b458", 6.2)}
+                `;
+              }
+            }
+          ]
+        },
+        {
+          id: "boss",
+          shortLabel: "★ 综合Boss",
+          kicker: "终极 Boss 战 · 三章综合试炼",
+          title: "欧几里得圣殿核心",
+          badgeName: "综合模型",
+          isBoss: true,
+          guardian: {
+            type: "boss",
+            role: "终极首领 · 3 形态",
+            name: "万象几何主宰",
+            maxHp: 90,
+            intro: "三章之力汇聚于此！识破辅助线与经典模型，方可击破圣殿核心。"
+          },
+          questions: [
+            // Phase 1 Step 1
+            {
+              id: "b1_1",
+              phase: 0,
+              tag: "形态 Ⅰ · 1/2 识破关系（中垂线 × 等腰）",
+              type: "mcq",
+              prompt: `已知 <span class="math">AB = AC</span>，<span class="math">∠A = 40°</span>，直线 <span class="math">MN</span> 垂直平分 <span class="math">AB</span> 并交 <span class="math">AC</span> 于 <span class="math">D</span>。由“垂直平分线性质”，能直接推出哪组核心关系？`,
+              hint: `点 <span class="math">D</span> 在线段 <span class="math">AB</span> 的垂直平分线上，所以它到 <span class="math">A、B</span> 两端点距离相等！`,
+              options: [
+                "DA = DB，得 ∠ABD = ∠A = 40°",
+                "DB = DC，得 ∠DBC = ∠C",
+                "DM = DB，得 ∠MDB = 90°",
+                "MA = MD，得 ∠AMD = 45°"
+              ],
+              correctIndex: 0,
+              wrongTips: {
+                1: "MN 垂直平分的是 AB，不是 BC，不能推出 DB = DC。",
+                2: "M 是 AB 中点，DM 是垂线段，不可能等于斜边 DB。",
+                3: "∠A = 40°，在 Rt△AMD 中 ∠ADM = 50°，不会推出 MA = MD。"
+              },
+              damage: 15,
+              explanation: `因为 <span class="math">D</span> 在 <span class="math">AB</span> 的垂直平分线上，所以 <strong><span class="math">DA = DB</span></strong>，于是 <span class="math">△DAB</span> 为等腰三角形，得 <strong><span class="math">∠ABD = ∠A = 40°</span></strong>。`,
+              renderSvg(state) { return renderBossPhase1(state, false); }
+            },
+            // Phase 1 Step 2
+            {
+              id: "b1_2",
+              phase: 0,
+              tag: "形态 Ⅰ · 2/2 决胜导角",
+              type: "mcq",
+              prompt: `承接上一步（已得 <span class="math">∠ABD = 40°</span>），结合 <span class="math">AB = AC</span>、<span class="math">∠A = 40°</span>，求 <span class="math">∠DBC</span> 的度数！`,
+              hint: `等腰 <span class="math">△ABC</span> 的底角 <span class="math">∠ABC = (180° − 40°) ÷ 2</span>，再减去 <span class="math">∠ABD = 40°</span>。`,
+              options: ["20°", "30°", "35°", "40°"],
+              correctIndex: 1,
+              wrongTips: {
+                0: "注意底角 ∠ABC = (180° − 40°) ÷ 2 = 70°，不是 60°。",
+                2: "35° 是底角 70° 的一半，这里要减的是 ∠ABD = 40°。",
+                3: "40° 是 ∠ABD 的度数，∠DBC = ∠ABC − ∠ABD。"
+              },
+              damage: 15,
+              explanation: `由 <span class="math">AB = AC, ∠A = 40°</span> 得底角 <span class="math">∠ABC = 70°</span>。因此 <strong><span class="math">∠DBC = ∠ABC − ∠ABD = 70° − 40° = 30°</span></strong>！形态 Ⅰ 结界击破。`,
+              renderSvg(state) { return renderBossPhase1(state, true); }
+            },
+            // Phase 2 Step 1
+            {
+              id: "b2_1",
+              phase: 1,
+              tag: "形态 Ⅱ · 1/2 识破 K 字模型（一线三垂直）",
+              type: "mcq",
+              prompt: `等腰直角 <span class="math">△ABC</span> 中 <span class="math">∠ACB = 90°</span>、<span class="math">AC = BC</span>，过 <span class="math">C</span> 作直线 <span class="math">l</span>，<span class="math">AD ⊥ l</span>、<span class="math">BE ⊥ l</span>。利用互余关系推出 <span class="math">∠CAD = ∠BCE</span> 后，用哪枚定理判定 <span class="math">△ADC ≅ △CEB</span>？`,
+              hint: `现在我们有：<span class="math">∠D = ∠E = 90°</span>，<span class="math">∠CAD = ∠BCE</span>，以及斜边 <span class="math">AC = BC</span>（角角边）。`,
+              options: ["AAS", "SSS", "HL", "SSA"],
+              correctIndex: 0,
+              wrongTips: {
+                1: "题目未直接给出 AD=CE 和 DC=EB。",
+                2: "HL 需要先有一对直角边相等，目前只知斜边 AC=BC。",
+                3: "SSA 永远不能判定三角形全等！"
+              },
+              damage: 15,
+              explanation: `两对等角（<span class="math">∠D = ∠E = 90°</span>、<span class="math">∠CAD = ∠BCE</span>）加上斜边 <span class="math">AC = BC</span>，符合 <strong><span class="math-rm">AAS</span>（角角边）</strong>判定 <span class="math">△ADC ≅ △CEB</span>！`,
+              renderSvg(state) { return renderBossPhase2(state, false); }
+            },
+            // Phase 2 Step 2
+            {
+              id: "b2_2",
+              phase: 1,
+              tag: "形态 Ⅱ · 2/2 决胜线段转化",
+              type: "mcq",
+              prompt: `由 <span class="math">△ADC ≅ △CEB</span>，已知 <span class="math">AD = 5</span>、<span class="math">BE = 3</span>，求直线 <span class="math">l</span> 上线段 <span class="math">DE</span> 的总长度！`,
+              hint: `全等三角形对应边相等：<span class="math">DC = BE = 3</span>，<span class="math">CE = AD = 5</span>，而 <span class="math">DE = DC + CE</span>。`,
+              options: ["2", "7", "8", "10"],
+              correctIndex: 2,
+              wrongTips: {
+                0: "这是两线段相减的值；观察图中 C 在 D 和 E 之间，应相加！",
+                1: "请检查加法：AD = 5，BE = 3，5 + 3 = ?",
+                3: "10 是 5 + 5，注意对应边 DC 等于 BE = 3。"
+              },
+              damage: 15,
+              explanation: `由全等得 <span class="math">DC = BE = 3</span>，<span class="math">CE = AD = 5</span>。因为点 <span class="math">C</span> 在线段 <span class="math">DE</span> 上，所以 <strong><span class="math">DE = DC + CE = 3 + 5 = 8</span></strong>！形态 Ⅱ 结界击破。`,
+              renderSvg(state) { return renderBossPhase2(state, true); }
+            },
+            // Phase 3 Step 1
+            {
+              id: "b3_1",
+              phase: 2,
+              tag: "形态 Ⅲ · 1/2 手拉手旋转全等（压轴）",
+              type: "mcq",
+              prompt: `线段 <span class="math">AB</span> 上有一点 <span class="math">C</span>，同侧作等边 <span class="math">△ACD</span> 与等边 <span class="math">△BCE</span>，连 <span class="math">AE、BD</span> 交于 <span class="math">P</span>。利用 <span class="math">AC = DC</span>、<span class="math">CE = CB</span> 及 <span class="math">∠ACE = ∠DCB = 120°</span>，用哪枚定理判定 <span class="math">△ACE ≅ △DCB</span>？`,
+              hint: `注意 <span class="math">∠ACE</span> 正好夹在 <span class="math">AC</span> 与 <span class="math">CE</span> 中间，<span class="math">∠DCB</span> 正好夹在 <span class="math">DC</span> 与 <span class="math">CB</span> 中间！`,
+              options: ["SAS", "ASA", "SSS", "HL"],
+              correctIndex: 0,
+              wrongTips: {
+                1: "已知的是两边及其夹角，不是两角夹边。",
+                2: "第三边 AE = DB 是全等之后才能推出的结论。",
+                3: "等边三角形内角是 60°，并非直角。"
+              },
+              damage: 15,
+              explanation: `由等边三角形性质得 <span class="math">AC = DC</span>，<span class="math">CE = CB</span>，且 <span class="math">∠ACE = ∠DCE + 60° = 120° = ∠DCB</span>，符合 <strong><span class="math-rm">SAS</span>（边角边）</strong>判定 <span class="math">△ACE ≅ △DCB</span>！（相当于绕 <span class="math">C</span> 旋转 <span class="math">60°</span>）`,
+              renderSvg(state) { return renderBossPhase3(state, false); }
+            },
+            // Phase 3 Step 2
+            {
+              id: "b3_2",
+              phase: 2,
+              tag: "形态 Ⅲ · 2/2 终极导角（8 字模型）",
+              type: "mcq",
+              prompt: `由 <span class="math">△ACE ≅ △DCB</span> 得 <span class="math">∠EAC = ∠BDC</span>。结合 8 字模型（设 <span class="math">AE</span> 交 <span class="math">CD</span> 于 <span class="math">M</span>，对顶角 <span class="math">∠AMC = ∠PMD</span>）及 <span class="math">∠ACD = 60°</span>，求夹角 <span class="math">∠APD</span> 的度数！`,
+              hint: `在 <span class="math">△ACM</span> 与 <span class="math">△PDM</span> 中，两组角分别相等（<span class="math">∠EAC = ∠BDC</span> 且对顶角相等），第三角必然相等！`,
+              options: ["45°", "60°", "90°", "120°"],
+              correctIndex: 1,
+              wrongTips: {
+                0: "由 8 字模型直接等价到等边三角形的一个内角哦。",
+                2: "手拉手双等边模型的固定夹角是 60°（不是 90°）。",
+                3: "120° 是 ∠APB 或 ∠DPE，题目问的是锐角 ∠APD！"
+              },
+              damage: 15,
+              explanation: `在 <span class="math">△ACM</span> 与 <span class="math">△PDM</span> 中，因 <span class="math">∠EAC = ∠BDC</span> 且对顶角 <span class="math">∠AMC = ∠PMD</span>，由三角形内角和得 <strong><span class="math">∠APD = ∠ACD = 60°</span></strong>！万象几何主宰已被彻底击败！`,
+              renderSvg(state) { return renderBossPhase3(state, true); }
+            }
+          ]
+        }
+      ];
+
+      function renderBossPhase1(state, step2) {
+        const A = { x: 260, y: 42 };
+        const leg = 235;
+        const B = { x: A.x - leg * Math.sin(20 * DEG), y: A.y + leg * Math.cos(20 * DEG) };
+        const C = { x: A.x + leg * Math.sin(20 * DEG), y: A.y + leg * Math.cos(20 * DEG) };
+        const M = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+        const dir = { x: -(B.y - A.y), y: B.x - A.x };
+        const M2 = { x: M.x + dir.x, y: M.y + dir.y };
+        const D = lineIntersection(M, M2, A, C);
+        const lineEndL = { x: M.x - dir.x * 0.25, y: M.y - dir.y * 0.25 };
+        const lineEndR = { x: D.x + dir.x * 0.22, y: D.y + dir.y * 0.22 };
+        const hl = step2 || state.solved || state.hintUsed;
+        return `
+          ${astrolabeBackdrop(260, 175, "rgba(232,93,86,0.10)")}
+          <polygon points="${A.x},${A.y} ${B.x.toFixed(1)},${B.y.toFixed(1)} ${C.x.toFixed(1)},${C.y.toFixed(1)}" fill="rgba(226,180,88,0.08)" stroke="#f1ece0" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="${lineEndL.x.toFixed(1)}" y1="${lineEndL.y.toFixed(1)}" x2="${lineEndR.x.toFixed(1)}" y2="${lineEndR.y.toFixed(1)}" stroke="#68b5e8" stroke-width="2" stroke-dasharray="6 4"/>
+          <line x1="${B.x.toFixed(1)}" y1="${B.y.toFixed(1)}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="${hl ? "#e2b458" : "#f1ece0"}" stroke-width="${hl ? "2.8" : "2.1"}"/>
+          ${hl ? `<line x1="${A.x}" y1="${A.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#e2b458" stroke-width="3" class="dash-draw"/>` : ""}
+          <path d="${rightAnglePath(M, A, D, 10)}" fill="none" stroke="#68b5e8" stroke-width="1.8"/>
+          ${tickMarks(A, M, 1, "#68b5e8")}
+          ${tickMarks(M, B, 1, "#68b5e8")}
+          ${hl ? tickMarks(A, D, 2, "#e2b458") + tickMarks(B, D, 2, "#e2b458") : ""}
+          <path d="${angleArcPath(A, B, C, 32)}" fill="none" stroke="#68b5e8" stroke-width="2"/>
+          <text x="${A.x}" y="${A.y + 52}" class="svg-note" font-size="13" text-anchor="middle" fill="#8fc6ec">40°</text>
+          ${hl ? `<path d="${angleArcPath(B, D, A, 34)}" fill="none" stroke="#e2b458" stroke-width="2"/><text x="${(B.x + 28).toFixed(1)}" y="${(B.y - 40).toFixed(1)}" class="svg-note" font-size="12" fill="#efd087">40°</text>` : ""}
+          ${step2 && state.solved ? `<path d="${angleArcPath(B, C, D, 42)}" fill="none" stroke="#34c3a4" stroke-width="2.4"/><text x="${(B.x + 56).toFixed(1)}" y="${(B.y - 12).toFixed(1)}" class="svg-note" font-size="13" fill="#34c3a4">30°</text>` : ""}
+          <text x="150" y="132" class="svg-note" font-size="12.5" fill="#8fc6ec">MN</text>
+          ${ptDot(A, "A", 0, -13)}
+          ${ptDot(B, "B", -16, 15)}
+          ${ptDot(C, "C", 16, 15)}
+          ${ptDot(M, "M", -16, -4, "#68b5e8")}
+          ${ptDot(D, "D", 16, -2, "#e2b458")}
+        `;
+      }
+
+      function renderBossPhase2(state, step2) {
+        const lY = 255;
+        const C = { x: 225, y: lY };
+        const D = { x: 150, y: lY };
+        const A = { x: 150, y: 130 };
+        const E = { x: 350, y: lY };
+        const B = { x: 350, y: 180 };
+        const hl = step2 || state.solved || state.hintUsed;
+        return `
+          ${astrolabeBackdrop(255, 185, "rgba(104,181,232,0.12)")}
+          ${hl ? `
+            <polygon points="${A.x},${A.y} ${D.x},${D.y} ${C.x},${C.y}" fill="rgba(104,181,232,0.19)" stroke="none"/>
+            <polygon points="${C.x},${C.y} ${E.x},${E.y} ${B.x},${B.y}" fill="rgba(226,180,88,0.18)" stroke="none"/>
+          ` : ""}
+          <line x1="66" y1="${lY}" x2="444" y2="${lY}" stroke="rgba(241,236,224,0.68)" stroke-width="2.4"/>
+          <text x="454" y="${lY + 5}" class="svg-label" font-size="14">l</text>
+          <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(52,195,164,0.08)" stroke="#f1ece0" stroke-width="2.4" stroke-linejoin="round"/>
+          <line x1="${A.x}" y1="${A.y}" x2="${D.x}" y2="${D.y}" stroke="#68b5e8" stroke-width="2.6"/>
+          <line x1="${B.x}" y1="${B.y}" x2="${E.x}" y2="${E.y}" stroke="#e2b458" stroke-width="2.6"/>
+          <path d="${rightAnglePath(D, A, C, 11)}" fill="none" stroke="#68b5e8" stroke-width="2"/>
+          <path d="${rightAnglePath(E, B, C, 11)}" fill="none" stroke="#e2b458" stroke-width="2"/>
+          <path d="${rightAnglePath(C, A, B, 13)}" fill="none" stroke="#34c3a4" stroke-width="2.2"/>
+          ${tickMarks(A, C, 2, "#34c3a4")}
+          ${tickMarks(B, C, 2, "#34c3a4")}
+          <text x="136" y="196" class="svg-note" font-size="13.5" fill="#8fc6ec" text-anchor="end">AD = 5</text>
+          <text x="364" y="220" class="svg-note" font-size="13.5" fill="#efd087">BE = 3</text>
+          ${step2 ? `<text x="187" y="278" class="svg-note" font-size="13" text-anchor="middle" fill="#efd087">${state.solved ? "DC=3" : "DC=?"}</text><text x="288" y="278" class="svg-note" font-size="13" text-anchor="middle" fill="#8fc6ec">${state.solved ? "CE=5" : "CE=?"}</text>` : ""}
+          ${step2 && state.solved ? `<text x="250" y="302" class="svg-note" font-size="14" text-anchor="middle" fill="#34c3a4">✓ DE = 3 + 5 = 8</text>` : ""}
+          ${ptDot(A, "A", 0, -13)}
+          ${ptDot(B, "B", 6, -13)}
+          ${ptDot(C, "C", 0, 22, "#34c3a4")}
+          ${ptDot(D, "D", -12, 22, "#68b5e8")}
+          ${ptDot(E, "E", 12, 22, "#e2b458")}
+        `;
+      }
+
+      function renderBossPhase3(state, step2) {
+        const A = { x: 75, y: 260 };
+        const C = { x: 215, y: 260 };
+        const B = { x: 395, y: 260 };
+        const D = { x: 145, y: 260 - 140 * Math.sqrt(3) / 2 };
+        const E = { x: 305, y: 260 - 180 * Math.sqrt(3) / 2 };
+        const P = lineIntersection(A, E, B, D);
+        const M = lineIntersection(A, E, C, D);
+        const hl = step2 || state.solved || state.hintUsed;
+        return `
+          ${astrolabeBackdrop(235, 185, "rgba(232,93,86,0.12)")}
+          <!-- Equilateral base triangles -->
+          <polygon points="${A.x},${A.y} ${C.x},${C.y} ${D.x.toFixed(1)},${D.y.toFixed(1)}" fill="rgba(104,181,232,0.09)" stroke="#68b5e8" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="${C.x},${C.y} ${B.x},${B.y} ${E.x.toFixed(1)},${E.y.toFixed(1)}" fill="rgba(226,180,88,0.09)" stroke="#e2b458" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Congruent target triangles -->
+          ${hl ? `
+            <polygon points="${A.x},${A.y} ${C.x},${C.y} ${E.x.toFixed(1)},${E.y.toFixed(1)}" fill="rgba(52,195,164,0.18)" stroke="#34c3a4" stroke-width="2.2" class="${!step2 && state.solved ? "rotate-congruent" : ""}" style="transform-origin:${C.x}px ${C.y}px;"/>
+            <polygon points="${D.x.toFixed(1)},${D.y.toFixed(1)} ${C.x},${C.y} ${B.x},${B.y}" fill="rgba(232,93,86,0.14)" stroke="#e85d56" stroke-width="2.2"/>
+          ` : ""}
+          <!-- Crossing lines AE and BD -->
+          <line x1="${A.x}" y1="${A.y}" x2="${E.x.toFixed(1)}" y2="${E.y.toFixed(1)}" stroke="#f1ece0" stroke-width="2.4"/>
+          <line x1="${B.x}" y1="${B.y}" x2="${D.x.toFixed(1)}" y2="${D.y.toFixed(1)}" stroke="#f1ece0" stroke-width="2.4"/>
+          ${step2 ? `
+            <path d="${angleArcPath(P, A, D, 24)}" fill="none" stroke="${state.solved ? "#34c3a4" : "#e2b458"}" stroke-width="2.6"/>
+            <text x="${(P.x - 36).toFixed(1)}" y="${(P.y - 4).toFixed(1)}" class="svg-note" font-size="13.5" fill="${state.solved ? "#34c3a4" : "#efd087"}">${state.solved ? "60°" : "?"}</text>
+            <path d="${angleArcPath(C, D, A, 28)}" fill="none" stroke="#68b5e8" stroke-width="2"/>
+            <text x="${C.x - 36}" y="${C.y - 12}" class="svg-note" font-size="11.5" fill="#8fc6ec">60°</text>
+            ${ptDot(M, "M", -14, -4, "#e2b458", 4, 12.5)}
+          ` : `
+            <path d="${angleArcPath(C, E, A, 32)}" fill="none" stroke="#34c3a4" stroke-width="2"/>
+            <path d="${angleArcPath(C, B, D, 40)}" fill="none" stroke="#e85d56" stroke-width="2"/>
+            <text x="${C.x}" y="${C.y - 46}" class="svg-note" font-size="11.5" text-anchor="middle" fill="#a9f5e3">120°</text>
+          `}
+          ${ptDot(A, "A", -14, 16)}
+          ${ptDot(C, "C", 0, 22, "#f1ece0")}
+          ${ptDot(B, "B", 14, 16)}
+          ${ptDot(D, "D", -12, -10, "#68b5e8")}
+          ${ptDot(E, "E", 12, -10, "#e2b458")}
+          ${ptDot(P, "P", 2, -14, "#34c3a4", 4.8, 13.5)}
+        `;
+      }
+
+      // ==================== Game State & Persistence ====================
+      const state = {
+        chapterIdx: 0,
+        qIdx: 0,
+        hp: 60,
+        maxHp: 60,
+        insight: 2,
+        maxInsight: 3,
+        combo: 0,
+        shieldActive: false,
+        solved: false,
+        hintUsed: false,
+        eliminatedItems: [],
+        wrongItems: [],
+        selectedRods: [],
+        rodVisual: null,
+        sliderX: 330,
+        sliderCalibratedBonus: false,
+        mistakesInChapter: 0,
+        guardianHp: 40,
+        guardianMaxHp: 40,
+        brokenCount: 0,
+        chapterStars: loadProgress(),
+        lastOutcome: null
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") return parsed;
+          }
+        } catch (_) {}
+        return {};
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.chapterStars));
+        } catch (_) {}
+      }
+
+      function currentChapter() {
+        return CHAPTERS[state.chapterIdx];
+      }
+
+      function currentQuestion() {
+        return currentChapter().questions[state.qIdx];
+      }
+
+      // ==================== DOM Refs ====================
+      const dom = {
+        chapterNav: document.getElementById("chapterNav"),
+        hudHp: document.getElementById("hudHp"),
+        hudInsight: document.getElementById("hudInsight"),
+        hudCombo: document.getElementById("hudCombo"),
+        codexBtn: document.getElementById("codexBtn"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        stageKicker: document.getElementById("stageKicker"),
+        stageTitle: document.getElementById("stageTitle"),
+        stepLabel: document.getElementById("stepLabel"),
+        stepDots: document.getElementById("stepDots"),
+        questionBox: document.getElementById("questionBox"),
+        hintBanner: document.getElementById("hintBanner"),
+        hintText: document.getElementById("hintText"),
+        geometrySvg: document.getElementById("geometrySvg"),
+        interactionArea: document.getElementById("interactionArea"),
+        feedbackBar: document.getElementById("feedbackBar"),
+        feedbackTitle: document.getElementById("feedbackTitle"),
+        feedbackBody: document.getElementById("feedbackBody"),
+        feedbackActions: document.getElementById("feedbackActions"),
+        guardianCard: document.getElementById("guardianCard"),
+        guardianRole: document.getElementById("guardianRole"),
+        guardianName: document.getElementById("guardianName"),
+        guardianArtWrap: document.getElementById("guardianArtWrap"),
+        guardianHpText: document.getElementById("guardianHpText"),
+        guardianHpFill: document.getElementById("guardianHpFill"),
+        shieldPips: document.getElementById("shieldPips"),
+        guardianDialogue: document.getElementById("guardianDialogue"),
+        playerHpText: document.getElementById("playerHpText"),
+        playerHpFill: document.getElementById("playerHpFill"),
+        playerShieldBadge: document.getElementById("playerShieldBadge"),
+        insightOrbs: document.getElementById("insightOrbs"),
+        skillHintBtn: document.getElementById("skillHintBtn"),
+        skillEliminateBtn: document.getElementById("skillEliminateBtn"),
+        skillShieldBtn: document.getElementById("skillShieldBtn"),
+        codexModal: document.getElementById("codexModal"),
+        codexCloseBtn: document.getElementById("codexCloseBtn"),
+        codexDoneBtn: document.getElementById("codexDoneBtn"),
+        resultModal: document.getElementById("resultModal"),
+        resultTitle: document.getElementById("resultTitle"),
+        resultStars: document.getElementById("resultStars"),
+        resultSummary: document.getElementById("resultSummary"),
+        resultBadges: document.getElementById("resultBadges"),
+        resultActions: document.getElementById("resultActions"),
+        resultCloseBtn: document.getElementById("resultCloseBtn")
+      };
+
+      // ==================== Core Lifecycle ====================
+      function startChapter(idx) {
+        state.chapterIdx = idx;
+        state.qIdx = 0;
+        state.hp = state.maxHp;
+        state.insight = 2;
+        state.shieldActive = false;
+        state.mistakesInChapter = 0;
+        state.brokenCount = 0;
+        const ch = currentChapter();
+        state.guardianMaxHp = ch.guardian.maxHp;
+        state.guardianHp = ch.guardian.maxHp;
+        resetQuestionState();
+        renderAll();
+        dom.guardianDialogue.textContent = `“${ch.guardian.intro}”`;
+      }
+
+      function resetQuestionState() {
+        state.solved = false;
+        state.hintUsed = false;
+        state.eliminatedItems = [];
+        state.wrongItems = [];
+        state.selectedRods = [];
+        state.rodVisual = null;
+        state.sliderX = 330;
+        state.sliderCalibratedBonus = false;
+        hideFeedback();
+      }
+
+      function renderAll() {
+        renderNav();
+        renderHud();
+        renderStageHeader();
+        renderQuestionAndSvg();
+        renderInteractions();
+        renderGuardian();
+        renderSkills();
+      }
+
+      function renderNav() {
+        dom.chapterNav.innerHTML = CHAPTERS.map((ch, idx) => {
+          const stars = state.chapterStars[ch.id] || 0;
+          const starStr = stars > 0 ? "★".repeat(stars) : "";
+          const cls = [
+            "chapter-tab",
+            idx === state.chapterIdx ? "active" : "",
+            ch.isBoss ? "boss-tab" : "",
+            stars > 0 ? "cleared" : ""
+          ].filter(Boolean).join(" ");
+          return `<button type="button" class="${cls}" data-ch="${idx}">${ch.shortLabel}${starStr ? ` <span class="tab-stars">${starStr}</span>` : ""}</button>`;
+        }).join("");
+        dom.chapterNav.querySelectorAll("button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            Sound.click();
+            closeModals();
+            startChapter(Number(btn.dataset.ch));
+          });
+        });
+      }
+
+      function renderHud() {
+        dom.hudHp.textContent = `❤ ${state.hp}/${state.maxHp}`;
+        dom.hudInsight.textContent = `✦ ${state.insight}/${state.maxInsight}`;
+        dom.hudCombo.textContent = `连击 ${state.combo}`;
+        dom.playerHpText.textContent = `${state.hp} / ${state.maxHp}`;
+        dom.playerHpFill.style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
+        dom.playerShieldBadge.classList.toggle("active", state.shieldActive);
+
+        let orbs = "";
+        for (let i = 0; i < state.maxInsight; i++) {
+          orbs += `<span class="insight-orb ${i < state.insight ? "filled" : ""}"></span>`;
+        }
+        dom.insightOrbs.innerHTML = orbs;
+      }
+
+      function renderStageHeader() {
+        const ch = currentChapter();
+        const total = ch.questions.length;
+        dom.stageKicker.textContent = ch.kicker;
+        dom.stageTitle.textContent = ch.title;
+        dom.stepLabel.textContent = ch.isBoss
+          ? `阶段 ${state.qIdx + 1} / ${total} · 形态 ${["Ⅰ", "Ⅱ", "Ⅲ"][currentQuestion().phase]}`
+          : `试炼 ${state.qIdx + 1} / ${total}`;
+        let dots = "";
+        for (let i = 0; i < total; i++) {
+          const cls = i < state.qIdx || (i === state.qIdx && state.solved)
+            ? "step-dot done"
+            : i === state.qIdx ? "step-dot current" : "step-dot";
+          dots += `<span class="${cls}"></span>`;
+        }
+        dom.stepDots.innerHTML = dots;
+      }
+
+      function renderQuestionAndSvg() {
+        const q = currentQuestion();
+        dom.questionBox.innerHTML = `<span class="q-tag">${q.tag}</span>${q.prompt}`;
+        dom.hintBanner.classList.toggle("show", state.hintUsed);
+        dom.hintText.innerHTML = state.hintUsed ? q.hint : "";
+        dom.geometrySvg.innerHTML = q.renderSvg(state);
+        bindSvgClicks();
+      }
+
+      function bindSvgClicks() {
+        const q = currentQuestion();
+        if (q.type !== "coord" || state.solved) return;
+        dom.geometrySvg.querySelectorAll("[data-coord]").forEach(el => {
+          el.addEventListener("click", () => {
+            const label = el.dataset.coord;
+            if (state.eliminatedItems.includes(label) || state.wrongItems.includes(label)) return;
+            handleCoordAnswer(label);
+          });
+        });
+      }
+
+      function renderInteractions() {
+        const q = currentQuestion();
+        const area = dom.interactionArea;
+        area.innerHTML = "";
+
+        if (q.type === "rods") {
+          const row = document.createElement("div");
+          row.className = "forge-row";
+          const group = document.createElement("div");
+          group.className = "rod-group";
+          q.candidates.forEach(val => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "rod-btn";
+            btn.id = `rodBtn_${val}`;
+            btn.disabled = state.solved || state.eliminatedItems.includes(val);
+            if (state.eliminatedItems.includes(val)) btn.classList.add("eliminated");
+            if (state.solved && q.correctSet.includes(val)) btn.classList.add("valid-lock");
+            else if (state.selectedRods.includes(val)) btn.classList.add("selected");
+            if (state.wrongItems.includes(val)) btn.classList.add("invalid-hit");
+            btn.innerHTML = `<span>${val}</span><small>${state.selectedRods.includes(val) ? "已选" : "晶柱"}</small>`;
+            btn.addEventListener("click", () => {
+              if (state.solved) return;
+              Sound.click();
+              const idx = state.selectedRods.indexOf(val);
+              if (idx >= 0) state.selectedRods.splice(idx, 1);
+              else state.selectedRods.push(val);
+              state.rodVisual = { kind: "preview", c: val };
+              renderQuestionAndSvg();
+              renderInteractions();
+            });
+            group.appendChild(btn);
+          });
+          const submit = document.createElement("button");
+          submit.type = "button";
+          submit.className = "primary-btn";
+          submit.id = "forgeSubmitBtn";
+          submit.textContent = "确认锻造";
+          submit.disabled = state.solved || state.selectedRods.length === 0;
+          submit.addEventListener("click", handleRodsSubmit);
+          row.appendChild(group);
+          row.appendChild(submit);
+          area.appendChild(row);
+          return;
+        }
+
+        if (q.type === "stamps") {
+          const grid = document.createElement("div");
+          grid.className = "stamps-grid";
+          q.stamps.forEach((stamp, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "stamp-btn";
+            btn.id = `stampBtn_${i}`;
+            if (stamp.includes("无法")) btn.classList.add("trap-stamp");
+            btn.textContent = stamp;
+            const elim = state.eliminatedItems.includes(stamp);
+            const wrong = state.wrongItems.includes(stamp);
+            if (elim) btn.classList.add("eliminated");
+            if (wrong) btn.classList.add("wrong");
+            if (state.solved && stamp === q.correctStamp) btn.classList.add("correct");
+            btn.disabled = state.solved || elim || wrong;
+            btn.addEventListener("click", () => handleStampAnswer(stamp));
+            grid.appendChild(btn);
+          });
+          area.appendChild(grid);
+          return;
+        }
+
+        if (q.type === "coord") {
+          const grid = document.createElement("div");
+          grid.className = "options-grid";
+          const keys = ["A", "B", "C", "D"];
+          q.candidates.forEach((c, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.id = `coordBtn_${i}`;
+            const elim = state.eliminatedItems.includes(c.label);
+            const wrong = state.wrongItems.includes(c.label);
+            if (elim) btn.classList.add("eliminated");
+            if (wrong) btn.classList.add("wrong");
+            if (state.solved && c.label === q.correctLabel) btn.classList.add("correct");
+            btn.disabled = state.solved || elim || wrong;
+            btn.innerHTML = `<span class="option-key">${keys[i]}</span><span class="math-rm">${c.label}</span>`;
+            btn.addEventListener("click", () => handleCoordAnswer(c.label));
+            grid.appendChild(btn);
+          });
+          area.appendChild(grid);
+          return;
+        }
+
+        if (q.type === "slider_mcq") {
+          const sp = document.createElement("div");
+          sp.className = "slider-panel";
+          const optX = 160 + 200 / 3;
+          const totalDist = (dist({ x: state.sliderX, y: 210 }, { x: 160, y: 160 }) + dist({ x: state.sliderX, y: 210 }, { x: 360, y: 110 })) / 25;
+          const cal = Math.abs(state.sliderX - optX) <= 10 || state.solved;
+          sp.innerHTML = `
+            <div class="slider-top">
+              <span>拖动饮马点 <span class="math">P</span> 寻找最小值：</span>
+              <span class="distance-readout ${cal ? "calibrated" : ""}" id="distanceReadout">${cal ? "10.00（已校准！）" : totalDist.toFixed(2)}</span>
+            </div>
+            <input type="range" class="river-slider" id="riverSlider" min="90" max="430" step="1" value="${state.solved ? Math.round(optX) : state.sliderX}" ${state.solved ? "disabled" : ""} />
+          `;
+          area.appendChild(sp);
+          const slider = sp.querySelector("#riverSlider");
+          const readout = sp.querySelector("#distanceReadout");
+          slider.addEventListener("input", () => {
+            state.sliderX = Number(slider.value);
+            const tDist = (dist({ x: state.sliderX, y: 210 }, { x: 160, y: 160 }) + dist({ x: state.sliderX, y: 210 }, { x: 360, y: 110 })) / 25;
+            const isCal = Math.abs(state.sliderX - optX) <= 10;
+            if (isCal && !state.sliderCalibratedBonus) {
+              state.sliderCalibratedBonus = true;
+              Sound.skill();
+            }
+            readout.textContent = isCal ? "10.00（已校准！）" : tDist.toFixed(2);
+            readout.classList.toggle("calibrated", isCal);
+            renderQuestionAndSvg();
+          });
+        }
+
+        // Standard MCQ buttons (also used below slider)
+        const grid = document.createElement("div");
+        grid.className = "options-grid";
+        const keys = ["A", "B", "C", "D"];
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.id = `optBtn_${i}`;
+          const elim = state.eliminatedItems.includes(i);
+          const wrong = state.wrongItems.includes(i);
+          if (elim) btn.classList.add("eliminated");
+          if (wrong) btn.classList.add("wrong");
+          if (state.solved && i === q.correctIndex) btn.classList.add("correct");
+          btn.disabled = state.solved || elim || wrong;
+          btn.innerHTML = `<span class="option-key">${keys[i]}</span><span>${opt}</span>`;
+          btn.addEventListener("click", () => handleMcqAnswer(i));
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      }
+
+      function renderGuardian() {
+        const ch = currentChapter();
+        const q = currentQuestion();
+        const totalPips = ch.questions.length;
+        dom.guardianCard.classList.toggle("boss-mode", Boolean(ch.isBoss));
+        dom.guardianRole.textContent = ch.guardian.role;
+        dom.guardianName.textContent = ch.guardian.name;
+        dom.guardianArtWrap.innerHTML = renderGuardianSvg(ch.guardian.type, q.phase || 0);
+        dom.guardianArtWrap.classList.toggle("defeated", state.guardianHp <= 0);
+        dom.guardianHpText.textContent = `${state.guardianHp} / ${state.guardianMaxHp}`;
+        dom.guardianHpFill.style.width = `${Math.max(0, (state.guardianHp / state.guardianMaxHp) * 100)}%`;
+
+        let pips = "";
+        for (let i = 0; i < totalPips; i++) {
+          pips += `<span class="shield-pip ${i < state.brokenCount ? "broken" : ""}"></span>`;
+        }
+        dom.shieldPips.innerHTML = pips;
+      }
+
+      function renderSkills() {
+        const q = currentQuestion();
+        dom.skillHintBtn.disabled = state.solved || state.hintUsed || state.insight < 1;
+        dom.skillEliminateBtn.disabled = state.solved || state.insight < 1 || !canEliminateMore(q);
+        dom.skillShieldBtn.disabled = state.insight < 2 || (state.hp >= state.maxHp && state.shieldActive);
+      }
+
+      function canEliminateMore(q) {
+        if (q.type === "rods") {
+          return q.candidates.some(v => !q.correctSet.includes(v) && !state.eliminatedItems.includes(v));
+        }
+        if (q.type === "stamps") {
+          return q.stamps.filter(s => s !== q.correctStamp && !state.eliminatedItems.includes(s) && !state.wrongItems.includes(s)).length > 0;
+        }
+        if (q.type === "coord") {
+          return q.candidates.filter(c => c.label !== q.correctLabel && !state.eliminatedItems.includes(c.label) && !state.wrongItems.includes(c.label)).length > 0;
+        }
+        return q.options.some((_, i) => i !== q.correctIndex && !state.eliminatedItems.includes(i) && !state.wrongItems.includes(i));
+      }
+
+      // ==================== Answer Handlers ====================
+      function handleRodsSubmit() {
+        const q = currentQuestion();
+        if (state.solved) return;
+        const selected = [...state.selectedRods].sort((a, b) => a - b);
+        const correct = [...q.correctSet].sort((a, b) => a - b);
+        const isExact = selected.length === correct.length && selected.every((v, i) => v === correct[i]);
+
+        if (isExact) {
+          state.rodVisual = { kind: "validPair" };
+          handleSuccess(q.damage, q.explanation);
+          return;
+        }
+
+        const invalidChosen = selected.filter(v => !correct.includes(v));
+        if (invalidChosen.length > 0) {
+          const bad = invalidChosen[0];
+          state.wrongItems.push(bad);
+          state.rodVisual = { kind: "preview", c: bad };
+          let reason = bad === 2
+            ? `晶柱 2 太短了：5 + 2 = 7 &lt; 8，无法闭合成三角形！`
+            : `晶柱 ${bad} 刚好导致三点共线，压成直线无法围成三角形！`;
+          handleMistake(reason);
+        } else {
+          state.rodVisual = { kind: "preview", c: selected[0] };
+          handleMistake(`选出的晶柱是对的，但还有一根满足 3 &lt; c &lt; 13 的晶柱漏掉了，再仔细找找！`);
+        }
+      }
+
+      function handleMcqAnswer(idx) {
+        const q = currentQuestion();
+        if (state.solved) return;
+        if (idx === q.correctIndex) {
+          const bonus = q.type === "slider_mcq" && state.sliderCalibratedBonus ? 10 : 0;
+          handleSuccess(q.damage + bonus, q.explanation, bonus > 0 ? "校准暴击 +10" : "");
+        } else {
+          state.wrongItems.push(idx);
+          handleMistake(q.wrongTips[idx] || "再核对一下几何条件与定理推导吧。");
+        }
+      }
+
+      function handleStampAnswer(stamp) {
+        const q = currentQuestion();
+        if (state.solved) return;
+        if (stamp === q.correctStamp) {
+          handleSuccess(q.damage, q.explanation);
+        } else {
+          state.wrongItems.push(stamp);
+          handleMistake(q.wrongTips[stamp] || "再仔细观察边与角的对应位置关系。");
+        }
+      }
+
+      function handleCoordAnswer(label) {
+        const q = currentQuestion();
+        if (state.solved) return;
+        if (label === q.correctLabel) {
+          handleSuccess(q.damage, q.explanation);
+        } else {
+          state.wrongItems.push(label);
+          handleMistake(q.wrongTips[label] || "记住对称口诀：关于 y 轴横变反，关于 x 轴纵变反。");
+        }
+      }
+
+      function handleSuccess(baseDmg, explanation, extraTag = "") {
+        Sound.correct();
+        state.solved = true;
+        state.combo += 1;
+        state.insight = Math.min(state.maxInsight, state.insight + 1);
+        state.brokenCount = Math.min(currentChapter().questions.length, state.brokenCount + 1);
+        const dmg = Math.min(state.guardianHp, baseDmg);
+        state.guardianHp = Math.max(0, state.guardianHp - baseDmg);
+
+        renderAll();
+
+        // Hit animation + floating damage pop
+        dom.guardianArtWrap.classList.remove("hit");
+        void dom.guardianArtWrap.offsetWidth;
+        dom.guardianArtWrap.classList.add("hit");
+        const pop = document.createElement("div");
+        pop.className = `damage-pop ${extraTag ? "crit" : ""}`;
+        pop.textContent = extraTag ? `-${baseDmg} 暴击!` : `-${baseDmg}`;
+        dom.guardianArtWrap.appendChild(pop);
+        setTimeout(() => pop.remove(), 980);
+
+        const ch = currentChapter();
+        const isLastQ = state.qIdx === ch.questions.length - 1;
+        dom.guardianDialogue.textContent = isLastQ
+          ? `“不可能……这道结界竟然被你彻底破解了！”`
+          : `“精准的尺规直觉，我的结界出现裂痕了！”`;
+
+        showFeedback(
+          "success",
+          extraTag ? `✓ 破盾成功 · ${extraTag}` : "✓ 破盾成功 · 证明解析",
+          explanation,
+          `<button type="button" class="primary-btn" id="nextStepBtn">${isLastQ ? (ch.isBoss ? "领取圣殿荣耀 →" : "完成本关 →") : "下一试炼 →"}</button>`
+        );
+        document.getElementById("nextStepBtn").addEventListener("click", goNextStep);
+      }
+
+      function handleMistake(reason) {
+        Sound.wrong();
+        state.combo = 0;
+        state.mistakesInChapter += 1;
+        const ch = currentChapter();
+        const dmg = ch.isBoss ? 15 : 12;
+
+        let msg = reason;
+        if (state.shieldActive) {
+          state.shieldActive = false;
+          msg += `（黄金比例护盾抵挡了本次 ${dmg} 点伤害！）`;
+        } else {
+          state.hp = Math.max(0, state.hp - dmg);
+          msg += `（生命 −${dmg}）`;
+        }
+
+        renderAll();
+        dom.guardianDialogue.textContent = `“破绽百出，再仔细推敲几何关系吧。”`;
+        showFeedback("error", "× 推演受阻", msg);
+
+        if (state.hp <= 0) {
+          setTimeout(() => openDefeatModal(), 360);
+        }
+      }
+
+      function goNextStep() {
+        Sound.click();
+        const ch = currentChapter();
+        if (state.qIdx < ch.questions.length - 1) {
+          state.qIdx += 1;
+          resetQuestionState();
+          renderAll();
+          if (ch.isBoss && state.qIdx === 2) {
+            dom.guardianDialogue.textContent = `“第二形态开启：一线三垂直 · K 字模型！”`;
+          } else if (ch.isBoss && state.qIdx === 4) {
+            dom.guardianDialogue.textContent = `“最终形态开启：双等边 · 手拉手旋转模型！”`;
+          }
+        } else {
+          completeChapter();
+        }
+      }
+
+      function completeChapter() {
+        Sound.victory();
+        const ch = currentChapter();
+        const stars = state.mistakesInChapter === 0 ? 3 : state.mistakesInChapter <= 2 ? 2 : 1;
+        const prev = state.chapterStars[ch.id] || 0;
+        if (stars > prev) {
+          state.chapterStars[ch.id] = stars;
+          saveProgress();
+        }
+        renderNav();
+
+        if (ch.isBoss) {
+          const totalStars = CHAPTERS.reduce((sum, c) => sum + (state.chapterStars[c.id] || 0), 0);
+          dom.resultTitle.textContent = "圣殿通关 · 欧几里得大师";
+          dom.resultStars.textContent = `${"★".repeat(stars)}${"☆".repeat(3 - stars)}`;
+          dom.resultSummary.innerHTML = `你已击败终极首领<strong>万象几何主宰</strong>，圆满征服八年级上册几何篇全部章节与压轴综合模型！<br/>当前累计星级：<strong>${totalStars} / 12</strong>`;
+          dom.resultBadges.innerHTML = CHAPTERS.map(c => {
+            const s = state.chapterStars[c.id] || 0;
+            return `<div class="chapter-badge"><strong>${c.shortLabel} · ${c.badgeName}</strong><span>${"★".repeat(s)}${"☆".repeat(3 - s)}</span></div>`;
+          }).join("");
+          dom.resultActions.innerHTML = `
+            <button type="button" class="secondary-btn" id="replayAllBtn">再战终极 Boss</button>
+            <a class="primary-btn" style="text-decoration:none;" href="./index.html">返回游戏合集</a>
+          `;
+          document.getElementById("replayAllBtn").addEventListener("click", () => {
+            closeModals();
+            startChapter(CHAPTERS.length - 1);
+          });
+        } else {
+          const nextCh = CHAPTERS[state.chapterIdx + 1];
+          dom.resultTitle.textContent = `${ch.title} · 试炼通过`;
+          dom.resultStars.textContent = `${"★".repeat(stars)}${"☆".repeat(3 - stars)}`;
+          dom.resultSummary.innerHTML = `本关失误 <strong>${state.mistakesInChapter}</strong> 次，已解锁「${ch.badgeName}」圣殿印记。继续前往下一章迎接更强守卫！`;
+          dom.resultBadges.innerHTML = `<div class="chapter-badge"><strong>${ch.shortLabel} · ${ch.badgeName}</strong><span>${stars === 3 ? "完美三星" : stars === 2 ? "稳健二星" : "通关一星"}</span></div>`;
+          dom.resultActions.innerHTML = `
+            <button type="button" class="secondary-btn" id="retryChapterBtn">重刷三星</button>
+            <button type="button" class="primary-btn" id="nextChapterBtn">前往 ${nextCh.shortLabel} →</button>
+          `;
+          document.getElementById("retryChapterBtn").addEventListener("click", () => {
+            closeModals();
+            startChapter(state.chapterIdx);
+          });
+          document.getElementById("nextChapterBtn").addEventListener("click", () => {
+            closeModals();
+            startChapter(state.chapterIdx + 1);
+          });
+        }
+        dom.resultModal.classList.add("open");
+      }
+
+      function openDefeatModal() {
+        const ch = currentChapter();
+        dom.resultTitle.textContent = "试炼受挫";
+        dom.resultStars.textContent = "✧";
+        dom.resultSummary.innerHTML = `在「${ch.title}」中生命值已耗尽。别灰心，打开定理手册回顾性质后即可重整旗鼓！`;
+        dom.resultBadges.innerHTML = "";
+        dom.resultActions.innerHTML = `
+          <button type="button" class="secondary-btn" id="defeatCodexBtn">查阅定理手册</button>
+          <button type="button" class="primary-btn" id="defeatRetryBtn">重新挑战本关</button>
+        `;
+        document.getElementById("defeatCodexBtn").addEventListener("click", () => {
+          dom.resultModal.classList.remove("open");
+          dom.codexModal.classList.add("open");
+        });
+        document.getElementById("defeatRetryBtn").addEventListener("click", () => {
+          closeModals();
+          startChapter(state.chapterIdx);
+        });
+        dom.resultModal.classList.add("open");
+      }
+
+      function showFeedback(kind, title, bodyHtml, actionsHtml = "") {
+        dom.feedbackBar.className = `feedback-bar show ${kind}`;
+        dom.feedbackTitle.textContent = title;
+        dom.feedbackBody.innerHTML = bodyHtml;
+        dom.feedbackActions.innerHTML = actionsHtml;
+      }
+
+      function hideFeedback() {
+        dom.feedbackBar.className = "feedback-bar";
+        dom.feedbackTitle.textContent = "";
+        dom.feedbackBody.innerHTML = "";
+        dom.feedbackActions.innerHTML = "";
+      }
+
+      function closeModals() {
+        dom.codexModal.classList.remove("open");
+        dom.resultModal.classList.remove("open");
+      }
+
+      // ==================== Skills ====================
+      dom.skillHintBtn.addEventListener("click", () => {
+        if (state.solved || state.hintUsed || state.insight < 1) return;
+        Sound.skill();
+        state.insight -= 1;
+        state.hintUsed = true;
+        renderHud();
+        renderQuestionAndSvg();
+        renderSkills();
+        showFeedback("info", "✦ 辅助线透视已激活", "隐藏辅助线与关键推导思路已标亮在蓝图与题干下方。");
+      });
+
+      dom.skillEliminateBtn.addEventListener("click", () => {
+        const q = currentQuestion();
+        if (state.solved || state.insight < 1 || !canEliminateMore(q)) return;
+        Sound.skill();
+        state.insight -= 1;
+        let removedText = "";
+
+        if (q.type === "rods") {
+          const wrongs = q.candidates.filter(v => !q.correctSet.includes(v) && !state.eliminatedItems.includes(v));
+          const cut = wrongs.slice(0, 2);
+          state.eliminatedItems.push(...cut);
+          state.selectedRods = state.selectedRods.filter(v => !cut.includes(v));
+          removedText = `已排除了无效晶柱：${cut.join("、")}。`;
+        } else if (q.type === "stamps") {
+          const wrongs = q.stamps.filter(s => s !== q.correctStamp && !state.eliminatedItems.includes(s) && !state.wrongItems.includes(s));
+          const cut = wrongs.slice(0, 2);
+          state.eliminatedItems.push(...cut);
+          removedText = `已排除错误印章：${cut.join("、")}。`;
+        } else if (q.type === "coord") {
+          const wrongs = q.candidates.map(c => c.label).filter(lbl => lbl !== q.correctLabel && !state.eliminatedItems.includes(lbl) && !state.wrongItems.includes(lbl));
+          const cut = wrongs.slice(0, Math.min(2, Math.max(1, wrongs.length - 1)));
+          state.eliminatedItems.push(...cut);
+          removedText = `已排除错误坐标：${cut.join("、")}。`;
+        } else {
+          const wrongs = q.options.map((_, i) => i).filter(i => i !== q.correctIndex && !state.eliminatedItems.includes(i) && !state.wrongItems.includes(i));
+          const cut = wrongs.slice(0, Math.min(2, Math.max(1, wrongs.length - 1)));
+          state.eliminatedItems.push(...cut);
+          const keys = ["A", "B", "C", "D"];
+          removedText = `已剪除干扰项：${cut.map(i => keys[i]).join("、")}。`;
+        }
+
+        renderHud();
+        renderQuestionAndSvg();
+        renderInteractions();
+        renderSkills();
+        showFeedback("info", "✂ 排谬之剪生效", removedText);
+      });
+
+      dom.skillShieldBtn.addEventListener("click", () => {
+        if (state.insight < 2 || (state.hp >= state.maxHp && state.shieldActive)) return;
+        Sound.skill();
+        state.insight -= 2;
+        const heal = Math.min(18, state.maxHp - state.hp);
+        state.hp += heal;
+        state.shieldActive = true;
+        renderHud();
+        renderSkills();
+        showFeedback("info", "◈ 黄金比例护盾已展开", `回复了 ${heal} 点生命，并获得 1 层免伤护盾（可抵挡下次失误扣血）。`);
+      });
+
+      // ==================== Global Controls ====================
+      dom.codexBtn.addEventListener("click", () => {
+        Sound.click();
+        dom.codexModal.classList.add("open");
+      });
+      dom.codexCloseBtn.addEventListener("click", closeModals);
+      dom.codexDoneBtn.addEventListener("click", closeModals);
+      dom.resultCloseBtn.addEventListener("click", closeModals);
+
+      dom.soundToggleBtn.addEventListener("click", () => {
+        Sound.enabled = !Sound.enabled;
+        dom.soundToggleBtn.textContent = Sound.enabled ? "音效开" : "音效关";
+        dom.soundToggleBtn.classList.toggle("muted", !Sound.enabled);
+        if (Sound.enabled) Sound.click();
+      });
+
+      [dom.codexModal, dom.resultModal].forEach(backdrop => {
+        backdrop.addEventListener("click", e => {
+          if (e.target === backdrop) closeModals();
+        });
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeModals();
+          return;
+        }
+        if (e.key === "Enter" && state.solved && !dom.resultModal.classList.contains("open") && !dom.codexModal.classList.contains("open")) {
+          const btn = document.getElementById("nextStepBtn");
+          if (btn) btn.click();
+        }
+      });
+
+      // Start on Chapter 1
+      startChapter(0);
+    })();
+  </script>
+</body>
+</html>
