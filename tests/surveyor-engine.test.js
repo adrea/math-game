@@ -6,6 +6,7 @@ import {
   circumcenterOf,
   commitAction,
   computeIntersections,
+  computeTouchTolerances,
   createGraph,
   dist,
   evaluateGraph,
@@ -293,4 +294,24 @@ test('Undo, redo, and resetPlayerObjects preserve atomic steps and givens', () =
   assert.equal(resetPlayerObjects(g), true);
   assert.equal(getStepCount(g), 0);
   assert.equal(g.nodes.length, initialCount);
+});
+
+test('computeTouchTolerances keeps mouse crisp and scales mobile touch safely', () => {
+  const mouse = computeTouchTolerances(1.1, false);
+  assert.equal(mouse.pointTol, 16);
+  assert.equal(mouse.intersectTol, 15);
+  assert.equal(mouse.lineTol, 14);
+  assert.equal(mouse.dragTol, 22);
+
+  const phone = computeTouchTolerances(0.4, true);
+  assert.ok(phone.pointTol > mouse.pointTol && phone.pointTol <= 38);
+  assert.ok(phone.intersectTol > mouse.intersectTol && phone.intersectTol <= 36);
+  assert.ok(phone.onObjectTol > mouse.onObjectTol && phone.onObjectTol <= 28);
+  assert.ok(phone.lineTol > mouse.lineTol && phone.lineTol <= 32);
+  assert.ok(phone.dragTol > mouse.dragTol && phone.dragTol <= 44);
+  assert.equal(phone.gridTol, 26);
+
+  const tiny = computeTouchTolerances(0.1, true);
+  assert.equal(tiny.pointTol, 38);
+  assert.equal(tiny.dragTol, 44);
 });

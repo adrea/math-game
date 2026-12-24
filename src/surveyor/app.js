@@ -6,6 +6,7 @@ import {
   collectAllIntersections,
   commitAction,
   computeIntersections,
+  computeTouchTolerances,
   createGraph,
   dist,
   evaluateGraph,
@@ -110,6 +111,8 @@ const state = {
   downInfo: null, // { worldX, worldY, startedPending }
   hoverWorld: null,
   hoverSnap: null,
+  touchAim: null, // { pointerId, mode, worldX, worldY, cancelled, snap, lineHit, role }
+  lastPointerType: 'mouse',
   lastSnapKey: '',
   hintTier: 0, // 0 closed, 1..3 shown
   ghostVisible: false,
@@ -163,6 +166,8 @@ const els = {
   layerPreview: $('layerPreview'),
   layerLabels: $('layerLabels'),
   layerFeedback: $('layerFeedback'),
+  layerLoupe: $('layerLoupe'),
+  loupeClipCircle: $('loupeClipCircle'),
   phaseChip: $('phaseChip'),
   toastBanner: $('toastBanner'),
   replayBanner: $('replayBanner'),
@@ -177,6 +182,7 @@ const els = {
   scoutSlider: $('scoutSlider'),
   scoutBestText: $('scoutBestText'),
   scoutDiffText: $('scoutDiffText'),
+  promptPill: $('promptPill'),
   promptText: $('promptText'),
   toolBar: $('toolBar'),
   btnUndo: $('btnUndo'),
@@ -375,6 +381,8 @@ function clearTimers() {
     clearTimeout(state.coord.phaseTimer);
     state.coord.phaseTimer = null;
   }
+  state.touchAim = null;
+  renderLoupe();
   stopReplay(false);
 }
 
@@ -416,6 +424,7 @@ function loadLevel(indexOrId) {
   state.dragInfo = null;
   state.downInfo = null;
   state.hoverSnap = null;
+  state.touchAim = null;
   state.hintTier = 0;
   state.solvedInAttempt = false;
   state.celebrationActive = false;
@@ -1076,17 +1085,75 @@ function playProofReplay() {
 }
 
 // -------------------- Pointer Interactions --------------------
-function getSmartLineOrPointTarget(worldX, worldY) {
+function getCssPerWorld() {
+  const rect = els.svg.getBoundingClientRect();
+  return (rect.width || VIEWBOX.width) / VIEWBOX.width;
+}
+
+function tryVibrate(ms = 10) {
+  try {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    navigator.vibrate(ms);
+  } catch {
+    // ignore unsupported vibration API
+  }
+}
+
+function isOutsideBoard(w) {
+  return w.x < -14 || w.x > VIEWBOX.width + 14 || w.y < -14 || w.y > VIEWBOX.height + 14;
+}
+
+function describeSnapBadge(aim) {
+  if (!aim) return '';
+  if (aim.cancelled) return '松手取消';
+  if (aim.mode === 'coord') {
+    return aim.snap && aim.snap.snapKind === 'grid'
+      ? `(${aim.snap.gx}, ${aim.snap.gy})`
+      : '滑动选星位';
+  }
+  if (aim.role === 'line' && aim.lineHit) {
+    return aim.lineHit.node && aim.lineHit.node.label
+      ? `直线 ${aim.lineHit.node.label}`
+      : '已选直线';
+  }
+  const s = aim.snap;
+  if (!s) return '自由落点';
+  if (s.snapKind === 'point') {
+    if (s.node && s.node.sublabel) return `${s.node.label} ${s.node.sublabel}`;
+    return (s.node && s.node.label) || '已有桩点';
+  }
+  if (s.snapKind === 'intersect') return '精准交点';
+  if (s.snapKind === 'sameRadius') return '等距锁扣';
+  if (s.snapKind === 'onObject') {
+    return s.node && s.node.label ? `在线 ${s.node.label} 上` : '吸附线上';
+  }
+  return '自由落点';
+}
+
+function getSnapKey(snap, lineHit = null) {
+  if (lineHit) return `ln:${lineHit.lineId}`;
+  if (!snap) return '';
+  if (snap.snapKind === 'point') return `pt:${snap.pointId}`;
+  if (snap.snapKind === 'intersect') return `in:${snap.obj1Id}:${snap.obj2Id}:${snap.index}`;
+  if (snap.snapKind === 'grid') return `gr:${snap.gx},${snap.gy}`;
+  if (snap.snapKind === 'sameRadius') return 'sr';
+  if (snap.snapKind === 'onObject') return `on:${snap.parentId}`;
+  return '';
+}
+
+function getSmartLineOrPointTarget(worldX, worldY, isTouch = false) {
+  const tol = computeTouchTolerances(getCssPerWorld(), isTouch);
   const ptSnap = findSnapTarget(state.graph, state.evalMap, worldX, worldY, {
-    pointTol: 15,
+    pointTol: isTouch ? tol.pointTol : 15,
     skipIntersections: false,
-    intersectTol: 14,
+    intersectTol: isTouch ? tol.intersectTol : 14,
     skipOnObject: true,
   });
-  const lineHit = findNearestLine(state.graph, state.evalMap, worldX, worldY, 13);
+  const lineHit = findNearestLine(state.graph, state.evalMap, worldX, worldY, isTouch ? tol.lineTol : 13);
 
   if (ptSnap.snapKind === 'point' || ptSnap.snapKind === 'intersect') {
-    if (!lineHit || ptSnap.d <= 12) {
+    if (!lineHit || ptSnap.d <= (isTouch ? tol.pointTol * 0.75 : 12)) {
       return { role: 'point', snap: ptSnap };
     }
   }
@@ -1096,33 +1163,109 @@ function getSmartLineOrPointTarget(worldX, worldY) {
   return { role: 'point', snap: ptSnap };
 }
 
+function computeTouchAimTarget(mode, w) {
+  const tol = computeTouchTolerances(getCssPerWorld(), true);
+  if (mode === 'coord') {
+    const snap = findSnapTarget(state.graph, state.evalMap, w.x, w.y, {
+      grid: state.level.grid,
+      gridTol: tol.gridTol,
+      skipIntersections: true,
+      skipOnObject: true,
+    });
+    return {
+      role: 'point',
+      snap: snap.snapKind === 'grid' ? snap : null,
+      lineHit: null,
+    };
+  }
+  if (mode === 'linePointFirst') {
+    const target = getSmartLineOrPointTarget(w.x, w.y, true);
+    if (target.role === 'line') {
+      return { role: 'line', snap: null, lineHit: target.lineHit };
+    }
+    return { role: 'point', snap: target.snap, lineHit: null };
+  }
+  if (mode === 'linePointSecond' && state.pending) {
+    if (state.pending.role === 'line') {
+      const ptSnap = findSnapTarget(state.graph, state.evalMap, w.x, w.y, {
+        pointTol: tol.pointTol,
+        intersectTol: tol.intersectTol,
+        onObjectTol: tol.onObjectTol,
+      });
+      if (ptSnap.snapKind === 'point' || ptSnap.snapKind === 'intersect' || ptSnap.snapKind === 'onObject') {
+        return { role: 'point', snap: ptSnap, lineHit: null };
+      }
+      const lineHit = findNearestLine(state.graph, state.evalMap, w.x, w.y, tol.lineTol);
+      if (lineHit) {
+        return { role: 'line', snap: null, lineHit };
+      }
+      return { role: 'point', snap: ptSnap, lineHit: null };
+    }
+    const lineHit = findNearestLine(state.graph, state.evalMap, w.x, w.y, tol.lineTol);
+    return { role: lineHit ? 'line' : 'point', snap: null, lineHit };
+  }
+
+  const snapOpts = {
+    tool: state.activeTool,
+    pointTol: tol.pointTol,
+    intersectTol: tol.intersectTol,
+    onObjectTol: tol.onObjectTol,
+    sameRadiusTol: tol.sameRadiusTol,
+  };
+  if (mode === 'twoPointSecond' && state.activeTool === 'circle' && state.pending && state.pending.snap) {
+    snapOpts.centerPos = state.pending.snap;
+  }
+  return {
+    role: 'point',
+    snap: findSnapTarget(state.graph, state.evalMap, w.x, w.y, snapOpts),
+    lineHit: null,
+  };
+}
+
+function updateTouchAim(pointerId, mode, w, isStart = false) {
+  const cancelled = isOutsideBoard(w);
+  const res = computeTouchAimTarget(mode, w);
+  state.touchAim = {
+    pointerId,
+    mode,
+    worldX: w.x,
+    worldY: w.y,
+    cancelled,
+    snap: cancelled ? null : res.snap,
+    lineHit: cancelled ? null : res.lineHit,
+    role: res.role,
+  };
+  state.hoverSnap = cancelled ? null : res.snap;
+  const key = cancelled ? '' : getSnapKey(res.snap, res.lineHit);
+  if (key && key !== state.lastSnapKey) {
+    playSnap();
+    if (!isStart) tryVibrate(10);
+  }
+  state.lastSnapKey = key;
+  renderPreview();
+}
+
 function handlePointerDown(e) {
-  if (e.button === 2) {
+  state.lastPointerType = e.pointerType || 'mouse';
+  const isTouch = state.lastPointerType === 'touch';
+
+  if (!isTouch && e.button === 2) {
     state.pending = null;
     updatePrompt();
     renderPreview();
     return;
   }
+  if (isTouch) e.preventDefault();
   if (state.replayActiveId !== null) stopReplay(true);
 
   const w = clientToWorld(e.clientX, e.clientY);
   state.hoverWorld = w;
 
-  if (state.level.coordinateMode) {
-    const snap = findSnapTarget(state.graph, state.evalMap, w.x, w.y, {
-      grid: state.level.grid,
-      gridTol: 26,
-      skipIntersections: true,
-      skipOnObject: true,
-    });
-    handleCoordinateClick(snap);
-    return;
-  }
-
-  // Drag tool
-  if (state.activeTool === 'drag') {
+  // Touch drag tool uses enlarged hit radius; no loupe needed while dragging landmarks
+  if (state.activeTool === 'drag' && !state.level.coordinateMode) {
+    const tol = computeTouchTolerances(getCssPerWorld(), isTouch);
     const hit = findSnapTarget(state.graph, state.evalMap, w.x, w.y, {
-      pointTol: 22,
+      pointTol: tol.dragTol,
       skipIntersections: true,
       skipOnObject: true,
       filterPoint: (node) => node.draggable || (!node.given && node.def.type === 'free'),
@@ -1132,6 +1275,33 @@ function handlePointerDown(e) {
       els.svg.setPointerCapture?.(e.pointerId);
       updateHeaderUI();
     }
+    return;
+  }
+
+  // Touchscreen: slide-to-aim with brass loupe, commit on pointerup
+  if (isTouch) {
+    let mode;
+    if (state.level.coordinateMode) mode = 'coord';
+    else if (state.activeTool === 'point') mode = 'point';
+    else if (state.activeTool === 'perpLine' || state.activeTool === 'reflect') {
+      mode = state.pending ? 'linePointSecond' : 'linePointFirst';
+    } else {
+      mode = state.pending ? 'twoPointSecond' : 'twoPointFirst';
+    }
+    els.svg.setPointerCapture?.(e.pointerId);
+    updateTouchAim(e.pointerId, mode, w, true);
+    return;
+  }
+
+  // Desktop mouse behavior (preserved verbatim)
+  if (state.level.coordinateMode) {
+    const snap = findSnapTarget(state.graph, state.evalMap, w.x, w.y, {
+      grid: state.level.grid,
+      gridTol: 26,
+      skipIntersections: true,
+      skipOnObject: true,
+    });
+    handleCoordinateClick(snap);
     return;
   }
 
@@ -1145,7 +1315,7 @@ function handlePointerDown(e) {
   // Order-independent Line + Point tools (perpLine, reflect)
   if (state.activeTool === 'perpLine' || state.activeTool === 'reflect') {
     if (!state.pending) {
-      const target = getSmartLineOrPointTarget(w.x, w.y);
+      const target = getSmartLineOrPointTarget(w.x, w.y, false);
       if (target.role === 'line') {
         state.pending = { role: 'line', lineId: target.lineId };
         state.downInfo = { worldX: w.x, worldY: w.y, startedPending: true };
@@ -1224,6 +1394,11 @@ function handlePointerMove(e) {
     return;
   }
 
+  if (state.touchAim && e.pointerId === state.touchAim.pointerId) {
+    updateTouchAim(e.pointerId, state.touchAim.mode, w, false);
+    return;
+  }
+
   if (state.level.coordinateMode) {
     const snap = findSnapTarget(state.graph, state.evalMap, w.x, w.y, {
       grid: state.level.grid,
@@ -1243,14 +1418,7 @@ function handlePointerMove(e) {
   const snap = findSnapTarget(state.graph, state.evalMap, w.x, w.y, snapOpts);
   state.hoverSnap = snap;
 
-  const snapKey =
-    snap.snapKind === 'point'
-      ? `pt:${snap.pointId}`
-      : snap.snapKind === 'intersect'
-        ? `in:${snap.obj1Id}:${snap.obj2Id}:${snap.index}`
-        : snap.snapKind === 'sameRadius'
-          ? 'sr'
-          : '';
+  const snapKey = getSnapKey(snap);
   if (snapKey && snapKey !== state.lastSnapKey && state.activeTool !== 'drag') {
     playSnap();
   }
@@ -1264,6 +1432,85 @@ function handlePointerUp(e) {
     state.dragInfo = null;
     els.svg.releasePointerCapture?.(e.pointerId);
     updateHeaderUI();
+    return;
+  }
+
+  if (state.touchAim && e.pointerId === state.touchAim.pointerId) {
+    const aim = state.touchAim;
+    state.touchAim = null;
+    state.hoverSnap = null;
+    state.lastSnapKey = '';
+    els.svg.releasePointerCapture?.(e.pointerId);
+
+    if (aim.cancelled) {
+      updatePrompt();
+      renderPreview();
+      return;
+    }
+
+    if (aim.mode === 'coord') {
+      if (aim.snap && aim.snap.snapKind === 'grid') {
+        handleCoordinateClick(aim.snap);
+      }
+      renderPreview();
+      return;
+    }
+
+    if (aim.mode === 'point') {
+      if (aim.snap) placeExplicitPoint(aim.snap);
+      renderPreview();
+      return;
+    }
+
+    if (aim.mode === 'twoPointFirst') {
+      if (aim.snap) {
+        state.pending = { role: 'anchor', snap: aim.snap };
+      }
+      updatePrompt();
+      renderPreview();
+      return;
+    }
+
+    if (aim.mode === 'twoPointSecond') {
+      if (state.pending && aim.snap) {
+        completeTwoPointTool(state.activeTool, state.pending.snap, aim.snap);
+      }
+      updatePrompt();
+      renderPreview();
+      return;
+    }
+
+    if (aim.mode === 'linePointFirst') {
+      if (aim.role === 'line' && aim.lineHit) {
+        state.pending = { role: 'line', lineId: aim.lineHit.lineId };
+      } else if (aim.snap && (aim.snap.snapKind === 'point' || aim.snap.snapKind === 'intersect')) {
+        state.pending = { role: 'point', snap: aim.snap };
+      } else {
+        showToast('请先按住并滑动到一条直线或一个点（如村庄、浮标、营地）！', 'info', 2200);
+      }
+      updatePrompt();
+      renderPreview();
+      return;
+    }
+
+    if (aim.mode === 'linePointSecond' && state.pending) {
+      if (state.pending.role === 'line') {
+        if (aim.role === 'line' && aim.lineHit) {
+          state.pending = { role: 'line', lineId: aim.lineHit.lineId };
+        } else if (aim.snap) {
+          completeLinePointTool(state.activeTool, state.pending.lineId, aim.snap);
+        }
+      } else if (aim.role === 'line' && aim.lineHit) {
+        completeLinePointTool(state.activeTool, aim.lineHit.lineId, state.pending.snap);
+      } else {
+        showToast('请滑动到作为基准/对称轴的直线（例如岸线 l）。', 'info', 2200);
+      }
+      updatePrompt();
+      renderPreview();
+      return;
+    }
+
+    renderPreview();
     return;
   }
 
@@ -1297,6 +1544,17 @@ function handlePointerUp(e) {
   }
 }
 
+function handlePointerCancel(e) {
+  state.touchAim = null;
+  state.dragInfo = null;
+  state.downInfo = null;
+  state.hoverSnap = null;
+  state.lastSnapKey = '';
+  els.svg.releasePointerCapture?.(e.pointerId);
+  updateHeaderUI();
+  renderPreview();
+}
+
 // -------------------- World Backdrop & Renderers --------------------
 function renderAll() {
   renderBackdrop();
@@ -1322,6 +1580,9 @@ function renderBackdrop() {
     renderCoordinateBackdrop(g, lv);
     return;
   }
+
+  // Parchment base fill inside boardScene so rounded clip and loupe <use> stay opaque
+  svgEl('rect', { x: 0, y: 0, width: 900, height: 540, fill: 'url(#parchmentBgGrad)' }, g);
 
   // Subtle parchment drafting grid + double frame
   svgEl('rect', { x: 0, y: 0, width: 900, height: 540, fill: 'url(#draftGrid)' }, g);
@@ -1448,6 +1709,9 @@ function renderBackdrop() {
 function renderCoordinateBackdrop(g, lv) {
   const { originX, originY, unit, minGx, maxGx, minGy, maxGy } = lv.grid;
   const phase = lv.phases[state.coord.phaseIdx];
+
+  // Night sky base fill inside boardScene so rounded clip and loupe <use> stay opaque
+  svgEl('rect', { x: 0, y: 0, width: 900, height: 540, fill: 'url(#starSkyGrad)' }, g);
 
   // Subtle decorative background stars
   const deco = [
@@ -2006,13 +2270,28 @@ function renderPreview() {
   const g = els.layerPreview;
   clearLayer(g);
 
-  // Coordinate hover preview
+  const cssPerWorld = getCssPerWorld();
+  const aim = state.touchAim;
+
+  // Coordinate hover / touch-aim preview
   if (state.level.coordinateMode) {
-    if (!state.hoverSnap || state.hoverSnap.snapKind !== 'grid') return;
+    if (!state.hoverSnap || state.hoverSnap.snapKind !== 'grid') {
+      renderLoupe();
+      return;
+    }
     const { originX, originY } = state.level.grid;
     const s = state.hoverSnap;
     svgEl('line', { x1: s.x, y1: s.y, x2: s.x, y2: originY, stroke: 'rgba(231,182,84,0.45)', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, g);
     svgEl('line', { x1: s.x, y1: s.y, x2: originX, y2: s.y, stroke: 'rgba(231,182,84,0.45)', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, g);
+    if (aim && !aim.cancelled) {
+      const haloR = Math.max(38, Math.min(84, 38 / cssPerWorld));
+      svgEl('circle', {
+        cx: s.x, cy: s.y, r: haloR,
+        fill: 'rgba(231, 182, 84, 0.12)',
+        stroke: '#e7b654',
+        'stroke-width': 2.6,
+      }, g);
+    }
     svgEl('circle', { cx: s.x, cy: s.y, r: 9, fill: 'rgba(231,182,84,0.2)', stroke: '#e7b654', 'stroke-width': 1.8 }, g);
 
     const isOccupied = state.level.phases.some((ph, pIdx) => {
@@ -2020,11 +2299,12 @@ function renderPreview() {
       if (ph.givens.some((gv) => gv.gx === s.gx && gv.gy === s.gy)) return true;
       return ph.targets.some((t, i) => t.gx === s.gx && t.gy === s.gy && state.coord.found.has(`${ph.id}:${i}`));
     });
-    if (!isOccupied) {
+    if (!isOccupied && !aim) {
       const lx = s.gx > 5 ? s.x - 36 : s.x + 28;
       const ly = s.gy >= 3 ? s.y + 20 : s.y - 18;
       drawHaloText(g, lx, ly, `(${s.gx}, ${s.gy})`, { dark: true, size: 12, fill: '#ffe79e' });
     }
+    renderLoupe();
     return;
   }
 
@@ -2068,7 +2348,7 @@ function renderPreview() {
             'stroke-width': p2.snapKind === 'sameRadius' ? 2.4 : 1.9,
             'stroke-dasharray': '6 4',
           }, g);
-          if (p2.snapKind === 'sameRadius') {
+          if (p2.snapKind === 'sameRadius' && !aim) {
             drawHaloText(g, p2.x, p2.y - 16, '等距锁扣', { size: 11, fill: '#1d7c63' });
           }
         } else if (state.activeTool === 'perpBisector' && dist(p1, p2) > 3) {
@@ -2085,6 +2365,47 @@ function renderPreview() {
     }
   }
 
+  // Live reflection / perpendicular preview when touching a line while a point is pending
+  if (aim && !aim.cancelled && state.pending && state.pending.role === 'point' && aim.role === 'line' && aim.lineHit) {
+    const lv = aim.lineHit.val;
+    if (state.activeTool === 'reflect' && lv) {
+      const rp = reflectPointAcrossLine(state.pending.snap, lv);
+      if (rp) {
+        svgEl('line', { x1: state.pending.snap.x, y1: state.pending.snap.y, x2: rp.x, y2: rp.y, stroke: '#1d7c63', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, g);
+        svgEl('circle', { cx: rp.x, cy: rp.y, r: 7, fill: 'rgba(29,124,99,0.5)', stroke: '#fbf6eb', 'stroke-width': 1.6 }, g);
+      }
+    } else if (state.activeTool === 'perpLine' && lv) {
+      const dir = { x1: state.pending.snap.x, y1: state.pending.snap.y, dx: -lv.dy, dy: lv.dx };
+      const seg = clipInfiniteLine(dir);
+      if (seg) {
+        svgEl('line', { x1: seg.x1, y1: seg.y1, x2: seg.x2, y2: seg.y2, stroke: '#1d7c63', 'stroke-width': 2.2, 'stroke-dasharray': '6 4' }, g);
+      }
+    }
+  }
+
+  // Touch finger-overflow halo & line target highlight
+  if (aim && !aim.cancelled) {
+    if (aim.role === 'line' && aim.lineHit && aim.lineHit.val) {
+      const seg = clipInfiniteLine(aim.lineHit.val);
+      if (seg) {
+        svgEl('line', {
+          x1: seg.x1, y1: seg.y1, x2: seg.x2, y2: seg.y2,
+          stroke: '#e7b654', 'stroke-width': 5, opacity: 0.55,
+        }, g);
+      }
+    } else if (aim.snap && ['point', 'intersect', 'sameRadius', 'onObject'].includes(aim.snap.snapKind)) {
+      const s = aim.snap;
+      const haloR = Math.max(38, Math.min(84, 38 / cssPerWorld));
+      const isGold = s.snapKind === 'intersect';
+      svgEl('circle', {
+        cx: s.x, cy: s.y, r: haloR,
+        fill: isGold ? 'rgba(231, 182, 84, 0.14)' : 'rgba(29, 124, 99, 0.12)',
+        stroke: isGold ? '#e7b654' : '#1d7c63',
+        'stroke-width': 2.6,
+      }, g);
+    }
+  }
+
   // Hover snap reticle
   if (state.hoverSnap && state.activeTool !== 'drag') {
     const s = state.hoverSnap;
@@ -2098,6 +2419,161 @@ function renderPreview() {
       }, g);
     }
   }
+
+  renderLoupe();
+}
+
+function estimateBadgeWidth(text, fontSize) {
+  let units = 0;
+  for (const ch of text) {
+    units += ch.charCodeAt(0) > 127 ? 1.05 : 0.62;
+  }
+  return Math.max(fontSize * 4.2, units * fontSize + fontSize * 1.4);
+}
+
+function renderLoupe() {
+  const g = els.layerLoupe;
+  if (!g) return;
+  clearLayer(g);
+
+  const aim = state.touchAim;
+  if (els.promptPill) {
+    els.promptPill.classList.toggle('touch-hidden', Boolean(aim));
+  }
+  if (els.phaseChip) {
+    els.phaseChip.classList.toggle('touch-hidden', Boolean(aim));
+  }
+  if (!aim) return;
+
+  const cssPerWorld = getCssPerWorld();
+  const Z = 2.15;
+  const R = Math.max(72, Math.min(138, 56 / cssPerWorld));
+  const fx = Math.max(0, Math.min(VIEWBOX.width, aim.worldX));
+  const fy = Math.max(0, Math.min(VIEWBOX.height, aim.worldY));
+
+  // Smart vertical / horizontal dodge so loupe never hides under the finger or clips off-screen
+  const svgRect = els.svg.getBoundingClientRect();
+  const topHeadroomWorld = Math.max(0, (svgRect.top - 10) / cssPerWorld);
+  const minLy = R - Math.min(topHeadroomWorld, 95);
+  const offsetY = R + Math.max(46, Math.min(105, 52 / cssPerWorld));
+
+  let lx;
+  let ly;
+  if (fy - offsetY >= minLy) {
+    lx = Math.max(R + 8, Math.min(VIEWBOX.width - R - 8, fx));
+    ly = fy - offsetY;
+  } else {
+    const sideOffset = R + Math.max(58, Math.min(130, 62 / cssPerWorld));
+    lx = fx < VIEWBOX.width * 0.5
+      ? Math.min(VIEWBOX.width - R - 8, fx + sideOffset)
+      : Math.max(R + 8, fx - sideOffset);
+    ly = Math.max(minLy, Math.min(VIEWBOX.height - R - 10, fy + 16));
+  }
+
+  if (els.loupeClipCircle) {
+    els.loupeClipCircle.setAttribute('cx', String(lx));
+    els.loupeClipCircle.setAttribute('cy', String(ly));
+    els.loupeClipCircle.setAttribute('r', String(R));
+  }
+
+  const locked = !aim.cancelled && (
+    (aim.role === 'line' && Boolean(aim.lineHit)) ||
+    (aim.snap && aim.snap.snapKind !== 'free')
+  );
+  const accentColor = aim.cancelled ? '#df6c5a' : locked ? '#e7b654' : '#34a0b2';
+  const crossColor = aim.cancelled
+    ? '#bf4e3a'
+    : locked
+      ? (aim.snap && aim.snap.snapKind === 'intersect' ? '#c58628' : '#1d7c63')
+      : (state.level.coordinateMode ? '#e7b654' : '#1a334d');
+
+  // Drop shadow base + outer dark rim
+  const rimWidth = Math.max(3, Math.min(8, 3 / cssPerWorld));
+  svgEl('circle', {
+    cx: lx, cy: ly, r: R + rimWidth * 0.65,
+    fill: state.level.coordinateMode ? '#142233' : '#1b2936',
+    filter: 'url(#loupeShadow)',
+  }, g);
+
+  // Clipped 2.15× magnified scene mirror
+  const clipped = svgEl('g', { 'clip-path': 'url(#loupeClip)' }, g);
+  svgEl('circle', {
+    cx: lx, cy: ly, r: R,
+    fill: state.level.coordinateMode ? '#162333' : '#f4ead7',
+  }, clipped);
+
+  const useEl = svgEl('use', {
+    transform: `translate(${lx}, ${ly}) scale(${Z}) translate(${-fx}, ${-fy})`,
+  }, clipped);
+  useEl.setAttribute('href', '#boardScene');
+  useEl.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#boardScene');
+
+  // Precision crosshair inside loupe projected onto locked target (clamped inside rim)
+  let lockX = fx;
+  let lockY = fy;
+  if (!aim.cancelled) {
+    if (aim.role === 'line' && aim.lineHit) {
+      lockX = aim.lineHit.x;
+      lockY = aim.lineHit.y;
+    } else if (aim.snap) {
+      lockX = aim.snap.x;
+      lockY = aim.snap.y;
+    }
+  }
+  let cx = lx + Z * (lockX - fx);
+  let cy = ly + Z * (lockY - fy);
+  const dx = cx - lx;
+  const dy = cy - ly;
+  const distC = Math.hypot(dx, dy);
+  const maxCrossR = R - 18;
+  if (distC > maxCrossR) {
+    cx = lx + (dx / distC) * maxCrossR;
+    cy = ly + (dy / distC) * maxCrossR;
+  }
+
+  const arm = Math.max(12, Math.min(26, 10 / cssPerWorld));
+  const gap = Math.max(4, Math.min(8, 3.2 / cssPerWorld));
+  const strokeW = Math.max(1.8, Math.min(4.2, 1.7 / cssPerWorld));
+  svgEl('line', { x1: cx - arm, y1: cy, x2: cx - gap, y2: cy, stroke: crossColor, 'stroke-width': strokeW, 'stroke-linecap': 'round' }, clipped);
+  svgEl('line', { x1: cx + gap, y1: cy, x2: cx + arm, y2: cy, stroke: crossColor, 'stroke-width': strokeW, 'stroke-linecap': 'round' }, clipped);
+  svgEl('line', { x1: cx, y1: cy - arm, x2: cx, y2: cy - gap, stroke: crossColor, 'stroke-width': strokeW, 'stroke-linecap': 'round' }, clipped);
+  svgEl('line', { x1: cx, y1: cy + gap, x2: cx, y2: cy + arm, stroke: crossColor, 'stroke-width': strokeW, 'stroke-linecap': 'round' }, clipped);
+  svgEl('circle', { cx, cy, r: Math.max(2.5, strokeW * 0.9), fill: crossColor }, clipped);
+
+  // Subtle brass bezel double ring
+  svgEl('circle', {
+    cx: lx, cy: ly, r: R + rimWidth * 0.45,
+    fill: 'none', stroke: '#1b2936', 'stroke-width': rimWidth * 1.1,
+  }, g);
+  svgEl('circle', {
+    cx: lx, cy: ly, r: R,
+    fill: 'none', stroke: accentColor, 'stroke-width': rimWidth,
+  }, g);
+
+  // Crisp snap status pill anchored to bottom rim of loupe
+  const badgeText = describeSnapBadge(aim);
+  const badgeFont = Math.max(12.5, Math.min(26, 11.5 / cssPerWorld));
+  const badgeW = estimateBadgeWidth(badgeText, badgeFont);
+  const badgeH = badgeFont * 1.72;
+  const bx = Math.max(6, Math.min(VIEWBOX.width - badgeW - 6, lx - badgeW * 0.5));
+  const by = ly + R - badgeH * 0.36;
+
+  svgEl('rect', {
+    x: bx, y: by, width: badgeW, height: badgeH, rx: badgeH * 0.5,
+    fill: aim.cancelled ? 'rgba(84, 30, 24, 0.95)' : 'rgba(18, 29, 41, 0.94)',
+    stroke: accentColor,
+    'stroke-width': Math.max(1.5, rimWidth * 0.5),
+  }, g);
+  const labelEl = svgEl('text', {
+    x: bx + badgeW * 0.5,
+    y: by + badgeH * 0.5,
+    'text-anchor': 'middle',
+    'dominant-baseline': 'central',
+    fill: aim.cancelled ? '#ffd8d2' : '#f8f0df',
+    'font-size': badgeFont,
+    'font-weight': 700,
+  }, g);
+  labelEl.textContent = badgeText;
 }
 
 function renderLabels() {
@@ -2239,6 +2715,7 @@ function bindEvents() {
   els.svg.addEventListener('pointerdown', handlePointerDown);
   els.svg.addEventListener('pointermove', handlePointerMove);
   els.svg.addEventListener('pointerup', handlePointerUp);
+  els.svg.addEventListener('pointercancel', handlePointerCancel);
   els.svg.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     if (state.pending) {
@@ -2248,6 +2725,7 @@ function bindEvents() {
     }
   });
   els.svg.addEventListener('pointerleave', () => {
+    if (state.touchAim) return;
     state.hoverSnap = null;
     renderPreview();
   });
@@ -2425,5 +2903,6 @@ window.__SURVEYOR_DEBUG__ = {
     unlockedTools: [...state.progress.unlockedTools],
     coordPhase: state.coord.phaseIdx,
     coordFound: state.coord.found.size,
+    loupeVisible: Boolean(state.touchAim),
   }),
 };

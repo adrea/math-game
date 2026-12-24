@@ -551,6 +551,30 @@ export function nearestPointOnObject(worldX, worldY, node, val) {
   return null;
 }
 
+export function computeTouchTolerances(cssPerWorld = 1, isTouch = false) {
+  if (!isTouch) {
+    return {
+      pointTol: 16,
+      intersectTol: 15,
+      onObjectTol: 12,
+      lineTol: 14,
+      gridTol: 26,
+      sameRadiusTol: 10,
+      dragTol: 22,
+    };
+  }
+  const scale = Math.max(0.25, Math.min(2.0, cssPerWorld || 1));
+  return {
+    pointTol: Math.min(38, Math.max(22, 28 / scale)),
+    intersectTol: Math.min(36, Math.max(20, 26 / scale)),
+    onObjectTol: Math.min(28, Math.max(16, 20 / scale)),
+    lineTol: Math.min(32, Math.max(18, 24 / scale)),
+    gridTol: 26,
+    sameRadiusTol: Math.min(22, Math.max(14, 16 / scale)),
+    dragTol: Math.min(44, Math.max(28, 34 / scale)),
+  };
+}
+
 export function findSnapTarget(graph, evalMap, worldX, worldY, options = {}) {
   const pointTol = options.pointTol ?? 16;
   const intersectTol = options.intersectTol ?? 15;
