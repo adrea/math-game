@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>失落测绘局：镜湖之城 · 八上轴对称尺规解谜</title>
+  <meta name="description" content="人教版八年级上册轴对称章节动态几何解谜游戏：用直尺与圆规修复镜湖地图，涵盖垂直平分线、外心、轴对称点、坐标对称、等边三线合一与将军饮马最短路径。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23182430'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23f2e8d4' stroke='%23e7b654' stroke-width='3'/%3E%3Cline x1='32' y1='10' x2='32' y2='54' stroke='%231d6f7f' stroke-width='2.5' stroke-dasharray='4 3'/%3E%3Cpolygon points='32,16 44,44 20,44' fill='none' stroke='%231a334d' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='16' r='3.5' fill='%23c58628'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./src/surveyor/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="./index.html" id="btnBackHub">← 合集</a>
+        <h1 class="brand-title">
+          失落测绘局
+          <span class="brand-chapter">镜湖之城 · 轴对称</span>
+        </h1>
+      </div>
+
+      <nav class="level-strip" id="levelStrip" aria-label="关卡导航"></nav>
+
+      <div class="topbar-right">
+        <button class="header-btn" id="btnOpenCodex" type="button" title="打开轴对称定理图鉴">定理图鉴</button>
+        <button class="header-btn" id="btnToggleSound" type="button" title="切换音效">音效：开</button>
+      </div>
+    </header>
+
+    <!-- 委托任务栏 -->
+    <section class="mission-ribbon" aria-label="当前委托">
+      <div class="mission-copy">
+        <div class="mission-badge" id="missionCodeBadge">3-1</div>
+        <div class="mission-text">
+          <div class="mission-goal" id="missionGoal">加载中…</div>
+          <div class="mission-story" id="missionStory"></div>
+        </div>
+      </div>
+
+      <div class="mission-controls">
+        <div class="step-counter" id="stepCounter">
+          <span>步数</span>
+          <strong id="stepCountVal">0</strong>
+          <span class="step-target" id="stepTargetVal">3★ ≤ 3步</span>
+        </div>
+        <button class="ribbon-btn hidden" id="btnGhostGuide" type="button" title="显示或隐藏影子笔迹示范">影子笔迹</button>
+        <button class="ribbon-btn hidden" id="btnToggleScout" type="button" title="拖动斥候沿镜河试跑比较路程">试跑测距</button>
+        <button class="ribbon-btn" id="btnHint" type="button" title="逐层获取灵感提示 (H)">灵感提示</button>
+        <button class="ribbon-btn primary" id="btnTestBuild" type="button" title="在地图上试测你的作图结果">试测验证</button>
+      </div>
+    </section>
+
+    <!-- 动态几何绘图板 -->
+    <main class="stage-wrap">
+      <div class="drafting-frame" id="draftingFrame">
+        <svg id="draftSvg" viewBox="0 0 900 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="失落测绘局交互几何绘图区">
+          <defs>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(52,160,178,0.18)" />
+              <stop offset="100%" stop-color="rgba(29,111,127,0.34)" />
+            </linearGradient>
+            <linearGradient id="mirrorWorldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(29,111,127,0.14)" />
+              <stop offset="100%" stop-color="rgba(22,52,70,0.22)" />
+            </linearGradient>
+            <linearGradient id="cliffGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c9b492" />
+              <stop offset="100%" stop-color="#9b8462" />
+            </linearGradient>
+            <radialGradient id="fogGrad" cx="50%" cy="50%" r="58%">
+              <stop offset="0%" stop-color="rgba(235,230,218,0.72)" />
+              <stop offset="100%" stop-color="rgba(199,209,214,0.52)" />
+            </radialGradient>
+            <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff4c4" stop-opacity="1" />
+              <stop offset="45%" stop-color="#e7b654" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#e7b654" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="draftGrid" width="45" height="45" patternUnits="userSpaceOnUse">
+              <path d="M45 0 L0 0 0 45" fill="none" stroke="rgba(26,51,77,0.055)" stroke-width="0.9" />
+            </pattern>
+            <clipPath id="boardClip">
+              <rect x="0" y="0" width="900" height="540" />
+            </clipPath>
+          </defs>
+
+          <g clip-path="url(#boardClip)">
+            <g id="layerBackdrop"></g>
+            <g id="layerFog" class="fog-group"></g>
+            <g id="layerGhost"></g>
+            <g id="layerConstructed"></g>
+            <g id="layerCelebration"></g>
+            <g id="layerVirtual"></g>
+            <g id="layerPoints"></g>
+            <g id="layerPreview"></g>
+            <g id="layerLabels"></g>
+            <g id="layerFeedback"></g>
+          </g>
+        </svg>
+
+        <div class="phase-chip" id="phaseChip"></div>
+        <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+        <div class="replay-banner" id="replayBanner"></div>
+
+        <aside class="hint-card" id="hintCard" aria-label="灵感提示">
+          <div class="hint-card-head">
+            <span id="hintTitle">灵感提示 1/3</span>
+            <button class="hint-close" id="btnCloseHint" type="button" aria-label="关闭提示">×</button>
+          </div>
+          <p id="hintBody"></p>
+          <button class="hint-ghost-btn" id="btnHintEnableGhost" type="button" style="display:none;">开启影子笔迹示范</button>
+        </aside>
+
+        <div class="scout-hud" id="scoutHud" aria-label="饮马路径试跑对比">
+          <div class="scout-hud-row">
+            <strong>斥候沿河试跑</strong>
+            <span id="scoutLenText">当前路程 — 步</span>
+          </div>
+          <div class="scout-bar-track" title="当前折线长度与最短路程对比">
+            <div class="scout-bar-cur" id="scoutBarCur" style="width: 72%;"></div>
+          </div>
+          <input class="scout-slider" id="scoutSlider" type="range" min="0" max="100" value="25" aria-label="沿河移动试跑渡口位置" />
+          <div class="scout-hud-row" style="color: #b9c8d6;">
+            <span id="scoutBestText">理论最短：—</span>
+            <span id="scoutDiffText">拖动滑块比较</span>
+          </div>
+        </div>
+
+        <div class="canvas-prompt-pill" id="promptPill">
+          <span class="prompt-dot"></span>
+          <span id="promptText">选择下方尺规工具开始测绘</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部黄铜工具台 -->
+    <footer class="tool-dock" aria-label="尺规工具台">
+      <div class="dock-group">
+        <button class="util-btn" id="btnUndo" type="button" title="撤销上一步 (Ctrl+Z)">撤销</button>
+        <button class="util-btn" id="btnRedo" type="button" title="重做 (Ctrl+Y)">重做</button>
+        <button class="util-btn" id="btnReset" type="button" title="清空当前关卡作图">清空</button>
+      </div>
+
+      <div class="dock-tools" id="toolBar" role="toolbar" aria-label="尺规工具"></div>
+
+      <div class="dock-group">
+        <button class="util-btn accent" id="btnReplay" type="button" title="逐步回放作图并查看白话说明">回放作图</button>
+        <button class="util-btn accent" id="btnNextLevelQuick" type="button" style="display:none;">下一关 →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 通关庆典弹窗 -->
+  <div class="modal-backdrop" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="parchment-modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker" id="victoryKicker">镜湖区域修复完成</div>
+          <h2 class="modal-title" id="victoryTitle">委托达成</h2>
+        </div>
+        <button class="modal-close" id="btnCloseVictory" type="button" aria-label="关闭弹窗">×</button>
+      </div>
+
+      <div class="victory-stars">
+        <div class="stars-row" id="victoryStars">★★★</div>
+        <div class="victory-meta" id="victoryMeta">用了 3 步</div>
+      </div>
+
+      <div class="proof-box">
+        <strong>一句话为什么成立</strong>
+        <p id="victoryProof"></p>
+      </div>
+
+      <div class="unlock-callout" id="unlockCallout">
+        <span style="font-size:20px;">✦</span>
+        <span id="unlockCalloutText"></span>
+      </div>
+
+      <p class="explore-note" id="victoryExploreTip"></p>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="btnVictoryReplay" type="button">回放作图</button>
+        <button class="modal-btn" id="btnVictoryExplore" type="button">留下拖拽探索</button>
+        <button class="modal-btn primary" id="btnVictoryNext" type="button">下一关 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 定理图鉴弹窗 -->
+  <div class="modal-backdrop" id="codexModal" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+    <div class="parchment-modal wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker">测绘局典籍 · 八上第十三章</div>
+          <h2 class="modal-title" id="codexTitle">轴对称定理图鉴</h2>
+        </div>
+        <button class="modal-close" id="btnCloseCodex" type="button" aria-label="关闭图鉴">×</button>
+      </div>
+      <div class="codex-grid" id="codexGrid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/surveyor/app.js"></script>
+</body>
+</html>
